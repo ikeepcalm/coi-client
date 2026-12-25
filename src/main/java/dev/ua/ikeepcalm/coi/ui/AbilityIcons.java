@@ -31,8 +31,8 @@ public class AbilityIcons {
     private static final String FALLBACK_CATEGORY = "uncategorized";
 
     /** The face of a shut slot: laid over an icon it greys it out without showing an edge. */
-    private static final int SHUT_VEIL = 0xB837312D;
-    private static final int COOLDOWN_VEIL = 0x78FFFFFF;
+    private static final int SHUT_VEIL = 0xB82C2740;
+    private static final int COOLDOWN_VEIL = 0xB40C0A12;
 
     private AbilityIcons() {
     }
@@ -51,7 +51,7 @@ public class AbilityIcons {
         if (cooldown > 0) {
             int height = Math.max(1, Math.round(size * binding.cooldownShare()));
             graphics.fill(x, y + size - height, x + size, y + size, COOLDOWN_VEIL);
-            graphics.centeredText(font, shortTime(cooldown), x + size / 2 + 1, y + size / 2 - 4, 0xFFFFFFFF);
+            graphics.centeredText(font, shortTime(cooldown), x + size / 2 + 1, y + size / 2 - 4, BookArt.CREAM);
         }
         AbilityInfo info = binding.info();
         if (info == null) return;

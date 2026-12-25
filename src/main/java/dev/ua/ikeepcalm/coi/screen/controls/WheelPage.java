@@ -54,16 +54,8 @@ class WheelPage extends BoardPage {
             if (bound != null && slot == hovered) drawRemoveButton(graphics, slot);
         }
         String count = Integer.toString(ring.slots());
-        graphics.text(font, count, middleX - font.width(count) / 2, middleY + 13, BookArt.INK, false);
+        graphics.text(font, count, middleX - font.width(count) / 2, middleY + 13, BookArt.CREAM, false);
         if (hovered >= 0) drawName(graphics, bound(hovered));
-    }
-
-    @Override
-    void drawRemoveButton(GuiGraphicsExtractor graphics, int slot) {
-        if (screen.held != null) return;
-        ScreenRectangle button = removeButton(slot);
-        BookArt.sprite(graphics, "row", button.left(), button.top(), button.width(), button.height());
-        super.drawRemoveButton(graphics, slot);
     }
 
     private void drawName(GuiGraphicsExtractor graphics, Binding bound) {
@@ -76,7 +68,7 @@ class WheelPage extends BoardPage {
         int textY = middleY + 5 - lines.size() * 10;
         for (int i = 0; i < lines.size(); i++) {
             int textX = middleX - font.width(lines.get(i)) / 2;
-            graphics.text(font, lines.get(i), textX, textY + i * 10, i < names ? BookArt.INK : BookArt.FADED, false);
+            graphics.text(font, lines.get(i), textX, textY + i * 10, i < names ? BookArt.CREAM : BookArt.QUIET, false);
         }
     }
 }

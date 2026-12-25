@@ -169,7 +169,7 @@ abstract class BoardPage extends Page {
             String head = groupHead(info, onePathway);
             if (!head.equals(group)) {
                 tileY += TILE + GROUP_GAP;
-                graphics.text(font, BookArt.cut(font, head, shelf.width - ScrollArea.BAR), shelf.x, tileY + 1, BookArt.INK, false);
+                graphics.text(font, BookArt.cut(font, head, shelf.width - ScrollArea.BAR), shelf.x, tileY + 1, BookArt.CREAM, false);
                 tileY += GROUP_HEAD;
                 column = 0;
                 group = head;
@@ -209,8 +209,8 @@ abstract class BoardPage extends Page {
         int textWidth = leftWidth - 2 * PAD - 22;
         AbilityInfo info = subject.info();
         AbilityIcons.draw(graphics, font, subject, stripX, stripY + 6, 16);
-        graphics.text(font, BookArt.cut(font, subject.name(), textWidth), stripX + 20, stripY + 5, BookArt.INK, false);
-        graphics.text(font, BookArt.cut(font, facts(info), textWidth), stripX + 20, stripY + 15, BookArt.FADED, false);
+        graphics.text(font, BookArt.cut(font, subject.name(), textWidth), stripX + 20, stripY + 5, BookArt.CREAM, false);
+        graphics.text(font, BookArt.cut(font, facts(info), textWidth), stripX + 20, stripY + 15, BookArt.QUIET, false);
 
         choices.clear();
         moreChoices = null;

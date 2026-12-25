@@ -72,7 +72,7 @@ class PassivesPage extends Page {
         drawSearch(graphics);
         List<AbilityInfo> all = passives("");
         long on = all.stream().filter(passive -> passive.active() || passive.isAlwaysOn()).count();
-        graphics.text(font, count(on, all.size()), countX, y + 10, BookArt.INK, false);
+        graphics.text(font, count(on, all.size()), countX, y + 10, BookArt.CREAM, false);
 
         List<AbilityInfo> found = passives(query);
         placeRows(found);
@@ -116,7 +116,7 @@ class PassivesPage extends Page {
         } else if (passive.isAlwaysOn()) {
             Component always = Component.translatable("screen.coi.always_on");
             end -= font.width(always);
-            graphics.text(font, always, end, middle - 4, BookArt.FADED, false);
+            graphics.text(font, always, end, middle - 4, BookArt.QUIET, false);
         } else {
             BookArt.sign(graphics, PassiveSwitches.isWaiting(passive) ? "switch_wait" : passive.active() ? "switch_on" : "switch_off",
                     end - SWITCH_WIDTH / 2, middle);
@@ -130,10 +130,10 @@ class PassivesPage extends Page {
         int textY = middle - 4 - (lines.size() - 1) * 5;
         if (passive.isUnavailable()) {
             textY -= 5;
-            graphics.text(font, BookArt.cut(font, passive.lockReason().getString(), textEnd - textX), textX, textY + 10, BookArt.FADED, false);
+            graphics.text(font, BookArt.cut(font, passive.lockReason().getString(), textEnd - textX), textX, textY + 10, BookArt.QUIET, false);
         }
         for (String line : lines) {
-            graphics.text(font, line, textX, textY, BookArt.INK, false);
+            graphics.text(font, line, textX, textY, BookArt.CREAM, false);
             textY += 10;
         }
     }

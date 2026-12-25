@@ -139,7 +139,8 @@ public class ControlsScreen extends Screen {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
-        BookArt.sprite(graphics, "book", bookX, bookY, bookWidth, bookHeight);
+        // the brass stands two pixels outside, or it would touch the tabs
+        BookArt.sprite(graphics, "book", bookX - 2, bookY - 2, bookWidth + 4, bookHeight + 4);
         page.draw(graphics, mouseX, mouseY);
         super.extractRenderState(graphics);
         drawHint(graphics, mouseX, mouseY);
@@ -155,7 +156,7 @@ public class ControlsScreen extends Screen {
         List<String> lines = BookArt.wrap(font, hint.getString(), bookWidth - 24, 2);
         int y = bookY + bookHeight - FOOT / 2 - 5 * lines.size();
         for (String line : lines) {
-            graphics.text(font, line, bookX + 12, y, refused || notice != null ? BookArt.WARNING : BookArt.CREAM);
+            graphics.text(font, line, bookX + 12, y, refused || notice != null ? BookArt.WARNING : BookArt.CREAM, false);
             y += 10;
         }
     }

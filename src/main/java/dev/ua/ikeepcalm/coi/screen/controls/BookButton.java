@@ -19,6 +19,7 @@ import java.util.List;
 class BookButton extends AbstractButton {
 
     static final int GAP = 4;
+    private static final int DULL = 0xA014111C;
 
     private final Runnable onPress;
     private String sign;
@@ -50,8 +51,9 @@ class BookButton extends AbstractButton {
         int middle = getY() + getHeight() / 2;
         if (sign != null) BookArt.sign(graphics, sign, left + signWidth / 2, middle);
         if (worded) {
-            graphics.text(font, getMessage(), left + signWidth + gap, middle - 4, active && chosen ? BookArt.GOLD : BookArt.CREAM);
+            graphics.text(font, getMessage(), left + signWidth + gap, middle - 4, active && chosen ? BookArt.GOLD : BookArt.CREAM, false);
         }
+        if (!active) graphics.fill(getX() + 3, getY() + 3, getRight() - 3, getBottom() - 4, DULL);
         if (isHovered() && tip != null) {
             BookArt.tooltip(graphics, font, List.of(tip.getVisualOrderText()), graphics.mouseX(), graphics.mouseY());
         }

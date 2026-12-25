@@ -18,12 +18,12 @@ import java.util.Optional;
 
 public class BookArt {
 
-    public static final int CREAM = 0xFFF2E6CC;
-    public static final int GOLD = 0xFFFFD870;
-    public static final int WARNING = 0xFFFFB08A;
-    public static final int INK = 0xFF4A2C14;
-    public static final int FADED = 0xFF8A6440;
-    public static final int BLANK = 0xFF96785A;
+    // the colours of the server's HUD; on ink a text gets no shadow: it would be lighter than the plate and blur the letters
+    public static final int CREAM = 0xFFF8ECCF;
+    public static final int QUIET = 0xFFAAA4C4;
+    public static final int GOLD = 0xFFECC758;
+    public static final int WARNING = 0xFFE77A6E;
+    public static final int ON_GOLD = 0xFF1A1208;
 
     private static final Identifier TOOLTIP = Identifier.fromNamespaceAndPath("coi-client", "controls");
 
@@ -34,7 +34,11 @@ public class BookArt {
     }
 
     public static void sprite(GuiGraphicsExtractor graphics, String name, int x, int y, int width, int height) {
-        graphics.blitSprite(GuiPipeline.TEXTURED, id(name), x, y, width, height);
+        sprite(graphics, name, x, y, width, height, 0xFFFFFFFF);
+    }
+
+    public static void sprite(GuiGraphicsExtractor graphics, String name, int x, int y, int width, int height, int tint) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, id(name), x, y, width, height, tint);
     }
 
     public static void sign(GuiGraphicsExtractor graphics, String name, int middleX, int middleY) {
@@ -46,7 +50,7 @@ public class BookArt {
     public static void choice(GuiGraphicsExtractor graphics, Font font, String text, ScreenRectangle place, boolean chosen, boolean hovered) {
         String sprite = (chosen ? "button_green" : "button") + (hovered ? "_hover" : "");
         sprite(graphics, sprite, place.left(), place.top(), place.width(), place.height());
-        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + (place.height() - 8) / 2, CREAM);
+        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + (place.height() - 8) / 2, CREAM, false);
     }
 
     public static int width(String name) {

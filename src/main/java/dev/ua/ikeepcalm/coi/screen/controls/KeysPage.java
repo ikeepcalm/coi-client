@@ -27,7 +27,6 @@ class KeysPage extends RowsPage {
     private static final int CAP_WIDTH = 22;
     private static final int CAP_HEIGHT = 20;
     private static final int CAP_TEXT = 16;
-    private static final int CAP_INK = 0xFF3C3A36;
     private static final int NOBODY = -1;
 
     private int waiting = NOBODY;
@@ -51,7 +50,7 @@ class KeysPage extends RowsPage {
         this.mouseY = mouseY;
         super.drawBoard(graphics, mouseX, mouseY);
         String count = Component.translatable("screen.coi.key_count", AbilityBindings.slots(board)).getString();
-        graphics.text(font, count, boardX + (boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT - 2, BookArt.INK, false);
+        graphics.text(font, count, boardX + (boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT - 2, BookArt.CREAM, false);
     }
 
     private static ScreenRectangle cap(ScreenRectangle row) {
@@ -65,7 +64,7 @@ class KeysPage extends RowsPage {
             int wide = row.width() - 6;
             BookArt.sprite(graphics, "key_wait", cap.left(), cap.top(), wide, CAP_HEIGHT);
             String prompt = BookArt.cut(font, Component.translatable("screen.coi.press_a_key").getString(), wide - 6);
-            graphics.text(font, prompt, cap.left() + (wide - font.width(prompt) + 1) / 2, cap.top() + 4, BookArt.INK, false);
+            graphics.text(font, prompt, cap.left() + (wide - font.width(prompt) + 1) / 2, cap.top() + 4, BookArt.ON_GOLD, false);
             return;
         }
         KeyMapping key = CoiKeyBindings.abilityKey(slot);
@@ -74,7 +73,7 @@ class KeysPage extends RowsPage {
         boolean hovered = slotAt(mouseX, mouseY) == slot && cap.containsPoint(mouseX, mouseY) && screen.held == null;
         BookArt.sprite(graphics, red ? "key_clash" : hovered ? "key_hover" : "key", cap.left(), cap.top(), CAP_WIDTH, CAP_HEIGHT);
         String text = capText(key);
-        graphics.text(font, text, cap.left() + (CAP_WIDTH - font.width(text) + 1) / 2, cap.top() + 4, red ? BookArt.CREAM : CAP_INK, false);
+        graphics.text(font, text, cap.left() + (CAP_WIDTH - font.width(text) + 1) / 2, cap.top() + 4, BookArt.CREAM, false);
         if (hovered && waiting == NOBODY) drawKeyTip(graphics, key, clashes, mouseX, mouseY);
     }
 
@@ -112,8 +111,13 @@ class KeysPage extends RowsPage {
     @Override
     void drawBoundMark(GuiGraphicsExtractor graphics, int slot, int x, int y) {
         KeyMapping key = CoiKeyBindings.abilityKey(slot);
-        if (key.isUnbound()) super.drawBoundMark(graphics, slot, x, y);
-        else graphics.text(font, capText(key), x + 1, y + TILE - 8, BookArt.CREAM);
+        if (key.isUnbound()) {
+            super.drawBoundMark(graphics, slot, x, y);
+            return;
+        }
+        String text = capText(key);
+        BookArt.sprite(graphics, "tray", x, y + TILE - 9, font.width(text) + 3, 9);
+        graphics.text(font, text, x + 2, y + TILE - 8, BookArt.CREAM, false);
     }
 
     @Override

@@ -1,21 +1,45 @@
-"""Draws the sprites of the mod's own screens (controls book, settings, wheel) in the look of the server's grimoire,
-with the grimoire's drawing kit from the CircleOfImagination clone next to this repo.
+"""Draws the sprites of the mod's own screens (controls window, ability wheel, drawing list, title buttons, server entry) in the look of the
+server's HUD: ink plates, brass rims lit from the top left, gold for what is chosen.
 
-    MC_CLIENT_JAR=<client.jar> python tools/controls_art.py [sheet.png]
+    [MYSTERRIA_HOME=<folder with the clones>] python tools/controls_art.py [sheet.png]
 
 Writes src/main/resources/assets/coi-client/textures/gui/sprites/controls/ and the tooltip beside it. A sprite with a border is stretched by the
-game as a nine-slice (its .mcmeta); the others are drawn at their own size.
+game as a nine-slice (its .mcmeta); the others are drawn at their own size. The helpers that draw round and outlined shapes come from the
+CircleOfImagination clone, which is looked for next to this repo.
 """
 import json
+import os
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parent / 'CircleOfImagination' / 'tools' / 'gui'))
-from grim_parts import *
+HOME = pathlib.Path(os.environ.get('MYSTERRIA_HOME') or ROOT.parent)
+sys.path.insert(0, str(HOME / 'CircleOfImagination' / 'tools' / 'gui'))
+import grim_sym
+from grim_sym import *
 
 OUT = ROOT / 'src/main/resources/assets/coi-client/textures/gui/sprites/controls'
 SPRITES = {}
+
+# The HUD's own ramps, dark to light: mysterria-hud tools/gui/settings.py, for GOLD and VIOLET tools/hint_art.py.
+BRASS = ramp('#1a1208', '#3f2c10', '#6b4d1c', '#96732c', '#c09a48', '#e8cf8a')
+INK = ramp('#050408', '#0c0a12', '#14111c', '#1d1928', '#2c2740', '#443d5e')
+BLOOD = ramp('#1d0606', '#3d0c0c', '#5e1414', '#7e1d1b', '#a3302a', '#c9584c')
+VERDI = ramp('#06140f', '#0f2e23', '#1a4a39', '#286a52', '#3f8f70', '#7fc39d')
+GOLD = ramp('#231703', '#7a5710', '#a67c1c', '#d1a634', '#ecc758', '#fbe99a')
+VIOLET = ramp('#120c1f', '#281b44', '#3f2c66', '#584088', '#7a5fae', '#b7a2dc')
+CREAM = ramp('#4a3220', '#9c7446', '#c4a06a', '#e0c492', '#f4eeda', '#ffffff')
+SLATE = ramp('#050408', '#14111c', '#443d5e', '#6a6485', '#aaa4c4', '#dcd7ec')
+WHITE = (255, 255, 255, 255)
+
+# The symbols keep their shapes and take the HUD's materials.
+grim_sym.INK = BRASS[O]
+grim_sym.BRASS = BRASS
+grim_sym.BONE = CREAM
+grim_sym.STEEL = SLATE
+grim_sym.GREEN = VERDI
+grim_sym.RED = BLOOD
+grim_sym.SLATE = ramp('#050408', '#0c0a12', '#14111c', '#443d5e', '#6a6485', '#aaa4c4')
 
 
 def sprite(name, im, border=None):
@@ -28,132 +52,195 @@ def sprite(name, im, border=None):
 
 
 class Box:
-    """A small canvas with filled and hollow rectangles."""
+    """A small canvas with filled rectangles and rings that are lit from one side."""
     def __init__(self, w, h=None): self.im = canvas(w, h or w); self.d = ImageDraw.Draw(self.im); self.w, self.h = self.im.size
     def rect(self, x, y, w, h, c): self.d.rectangle((x, y, x + w - 1, y + h - 1), fill=c); return self
-    def rim(self, i, c): self.d.rectangle((i, i, self.w - 1 - i, self.h - 1 - i), outline=c); return self
     def fill(self, i, c): return self.rect(i, i, self.w - 2 * i, self.h - 2 * i, c)
+    def ring(self, i, top, left, right, bottom):
+        n, m = self.w - 2 * i, self.h - 2 * i
+        return self.rect(i, i, 1, m, left).rect(i + n - 1, i, 1, m, right).rect(i, i, n, 1, top).rect(i, i + m - 1, n, 1, bottom)
     def nip(self):
         for x, y in ((0, 0), (self.w - 1, 0), (0, self.h - 1), (self.w - 1, self.h - 1)): self.im.putpixel((x, y), (0, 0, 0, 0))
         return self
 
 
+HEAD, FOOT = 36, 26                                         # the header band with its rule and the foot: ControlsScreen.HEAD and FOOT, 2 px outside
+
+
 def book():
-    b = Box(40); n = 40
-    b.fill(0, INK).fill(1, COVER[O]).fill(2, COVER[B])
-    b.rect(2, 2, n - 4, 1, COVER[H]).rect(2, 2, 1, n - 4, COVER[H]).rect(2, n - 3, n - 4, 1, COVER[D]).rect(n - 3, 2, 1, n - 4, COVER[D])
-    for sx, x0 in ((1, 3), (-1, n - 4)):
-        for sy, y0 in ((1, 3), (-1, n - 4)):
+    """The /hud window: black line, three pixels of brass, notched corners, a header band over a brass rule. The brass darkens downwards in
+    the steps of the stretched middle."""
+    b = Box(28, HEAD + 4 + FOOT); w, h = b.w, b.h
+    b.fill(0, (0, 0, 0, 255)).fill(1, BRASS[O])
+    for y in range(2, h - 2):
+        tone = BRASS[L if y < HEAD else B if y < HEAD + 3 else S]
+        b.rect(2, y, 1, 1, BRASS[H]).rect(3, y, 2, 1, tone).rect(w - 5, y, 2, 1, tone).rect(w - 3, y, 1, 1, BRASS[S])
+    b.rect(2, 2, w - 4, 1, BRASS[H]).rect(3, 3, w - 6, 2, BRASS[L]).rect(3, h - 5, w - 6, 3, BRASS[S])
+    b.fill(5, BRASS[O]).fill(6, INK[B])
+    b.rect(6, 6, w - 12, HEAD - 9, INK[D]).rect(6, HEAD - 3, w - 12, 1, BRASS[S]).rect(6, HEAD - 2, w - 12, 1, BRASS[O]).rect(6, HEAD - 1, w - 12, 1, INK[S])
+    b.rect(6, h - FOOT + 1, w - 12, 1, INK[O]).rect(6, h - FOOT + 2, w - 12, FOOT - 8, INK[D])
+    for x, dx in ((1, 1), (w - 2, -1)):
+        for y, dy in ((1, 1), (h - 2, -1)):
             for i in range(7):
-                for j in range(2):
-                    b.im.putpixel((x0 + sx * i, y0 + sy * j), GOLD[L if j == 0 else S]); b.im.putpixel((x0 + sx * j, y0 + sy * i), GOLD[L if j == 0 else S])
-    return b.nip().im
-
-
-def page():
-    b = Box(20)
-    b.fill(0, PAGE[O]).rect(1, 1, 18, 18, PAGE[S]).rect(1, 1, 18, 16, PAGE[O]).rect(1, 1, 18, 15, PAGE[H]).rect(2, 2, 16, 13, PAGE[L]).rect(1, 17, 18, 1, PAGE[B])
+                for j in range(3):
+                    c = BRASS[O if i in (0, 6) or j in (0, 2) else L]
+                    b.im.putpixel((x + dx * i, y + dy * j), c); b.im.putpixel((x + dx * j, y + dy * i), c)
+            b.im.putpixel((x + dx, y + dy), BRASS[H])
     return b.im
 
 
-def tray(): b = Box(12); b.fill(0, CLOTHN[O]).fill(1, CLOTHN[D]).rect(1, 10, 10, 1, CLOTHN[B]).rect(1, 1, 10, 1, CLOTHN[O]); return b.im
+def page(): return Box(20).fill(0, INK[B]).ring(0, INK[O], INK[O], INK[L], INK[L]).ring(1, INK[S], INK[S], INK[B], INK[B]).im
 
 
-def button(rp, rim=GOLD, pressed=False):
-    b = Box(20)
-    b.fill(0, rim[O]).fill(1, rim[B]).rect(1, 1, 18, 1, rim[H]).rect(1, 18, 18, 1, rim[S]).fill(2, rp[O])
-    if pressed: b.fill(3, rp[S]).rect(3, 3, 14, 2, rp[D]).rect(3, 16, 14, 1, rp[B])
-    else: b.fill(3, rp[B]).rect(3, 3, 14, 1, rp[H]).rect(3, 4, 1, 11, rp[L]).rect(16, 4, 1, 11, rp[S]).rect(3, 15, 14, 1, rp[S]).rect(3, 16, 14, 1, rp[D])
+def well(size, face=INK[D]): return Box(size).fill(0, face).ring(0, INK[O], INK[O], INK[L], INK[L]).im
+
+
+def button(face, rim, lit=None):
+    """The server's button (mysterria-resources tools/gui/vanilla.py, bevel): face is its upper, middle and lower colour, rim its light from the
+    top down."""
+    b = Box(20); top, left, low, right, dark = rim
+    b.fill(0, BRASS[O]).rect(1, 1, 18, 18, low).rect(1, 1, 17, 17, top).rect(1, 2, 17, 16, left).rect(2, 17, 16, 1, low).rect(2, 18, 17, 1, dark).rect(18, 2, 1, 17, right)
+    b.rect(2, 2, 16, 15, BRASS[O]).rect(3, 3, 14, 13, face[1]).rect(3, 3, 14, 2, face[0]).rect(3, 12, 14, 4, face[2])
+    if lit: b.rect(3, 3, 14, 1, lit)
     return b.nip().im
 
 
-def flat(): b = Box(12); b.fill(0, SHUT[O]).fill(1, SHUT[S]).rect(1, 1, 10, 1, SHUT[D]).rect(1, 10, 10, 1, SHUT[B]); return b.nip().im
+PLAIN = BRASS[H], BRASS[L], BRASS[B], BRASS[S], BRASS[D]
+LIT = CREAM[L], BRASS[H], BRASS[L], BRASS[B], BRASS[S]
+CHOSEN = GOLD[H], GOLD[L], GOLD[B], GOLD[S], GOLD[D]
 
 
-def tile(rim, face=CLOTHN[D], low=CLOTHN[B]):
-    """The place of one ability: 20 px, sunk."""
-    b = Box(20); b.fill(0, CLOTHN[O]).rim(1, rim).fill(2, face).rect(2, 2, 16, 1, CLOTHN[O]).rect(2, 17, 16, 1, low); return b.im
+def lacquer(rp, up=0): return rp[L + up], rp[B + up], rp[S + up]
 
 
-def row(face, rim):
-    b = Box(16); b.fill(0, rim).fill(1, face[0]).rect(1, 1, 14, 1, face[1]).rect(1, 14, 14, 1, face[2]); return b.nip().im
+def shut():
+    im = button([INK[D]] * 3, PLAIN); dull = Image.blend(im, Image.new('RGBA', im.size, INK[S]), .6); dull.putalpha(im.getchannel('A')); return dull
 
 
-def keycap(rp):
-    """A key of a keyboard: light top, darker skirt."""
-    b = Box(20); b.fill(0, INK).fill(1, rp[S]).rect(1, 1, 18, 1, rp[L]).rect(1, 16, 18, 3, rp[D]).rect(3, 2, 14, 13, rp[L]).rect(3, 2, 14, 1, rp[H]).rect(3, 14, 14, 1, rp[B]); return b.nip().im
+def tile(ring, face, line=INK[O]):
+    """The place of one ability: 20 px, the icon covers all but the outer two."""
+    return Box(20).fill(0, face).ring(0, line, line, line, line).ring(1, *ring).im
 
 
-def disc_(d, rim, face, foot, top):
-    p = Pic(d, d); c = d / 2
-    p.ell(ramp('#140b07', '#140b07', '#140b07', '#140b07', '#140b07', '#140b07'), 0, 0, d, d, flat=B)
-    p.ell(rim, 1, 1, d - 1, d - 1); p.ell(STRAP, 3, 3, d - 3, d - 3, flat=O, line=False)
-    on = p.mask('ell', ((4, 4), (d - 4, d - 4)))
-    for x, y in on:
-        p.im.putpixel((x, y), top if (x, y - 1) not in on else foot if (x, y + 1) not in on or (x, y + 2) not in on else face)
-    return p.im
+def chosen_tile():
+    """The selection of the HUD's hotbar."""
+    return Box(20).fill(0, INK[D]).ring(0, GOLD[L], GOLD[B], GOLD[B], GOLD[D]).ring(1, GOLD[S], GOLD[S], GOLD[S], GOLD[S]).im
+
+
+def row(ring, face, line=INK[O]): return Box(16).fill(0, face).ring(0, line, line, line, line).ring(1, *ring).nip().im
+
+
+EDGE = INK[H], INK[H], INK[S], INK[S]                         # the violet-grey light of the /hud window's slots
+
+
+def keycap(face, rim, foot):
+    """A key of a keyboard, as the HUD's hint cards draw one: the top it is pressed on over the foot it stands on."""
+    b = Box(20).fill(0, BRASS[O]).rect(1, 1, 18, 14, face).rect(1, 1, 18, 1, rim[0]).rect(1, 2, 1, 13, rim[1]).rect(18, 2, 1, 13, rim[2]).rect(1, 14, 18, 1, rim[2])
+    return b.rect(1, 15, 18, 1, BRASS[O]).rect(1, 16, 18, 1, foot[0]).rect(1, 17, 18, 1, foot[1]).rect(1, 18, 18, 1, foot[2]).nip().im
+
+
+def plate(rim, face, light, line=BRASS[O]):
+    """A round place of the wheel, 40 px: a two-pixel rim lit from the top left around a flat face. rim is its light from the lit side on."""
+    im = canvas(40, 40)
+    for y in range(40):
+        for x in range(40):
+            u, v = x - 19.5, y - 19.5; r = math.hypot(u, v); away = (u + v) / (r or 1)
+            c = None if r > 20 else line if r > 18.9 or 16 < r <= 17 else rim[0 if away < -1 else 1 if away < 0 else 2 if away < 1 else 3] if r > 17 else light if r > 15 and away < -.35 else face
+            if c: im.putpixel((x, y), c)
+    return im
 
 
 def tip():
-    """Behind a tooltip: the game draws it 9 px wider than the padded text on every side."""
-    b = Box(40); b.fill(6, INK).fill(7, GOLD[B]).rect(7, 7, 26, 1, GOLD[H]).rect(7, 32, 26, 1, GOLD[S]).fill(8, CLOTHN[S])
+    """Behind a tooltip: ink in one brass line that darkens downwards. The game draws it 9 px wider than the padded text on every side."""
+    b = Box(40).fill(6, BRASS[O]).fill(8, INK[D])
+    for y in range(7, 33):
+        c = BRASS[L if y < 20 else B if y < 28 else S]; b.rect(7, y, 1, 1, c).rect(32, y, 1, 1, c)
+    b.rect(7, 7, 26, 1, BRASS[L]).rect(7, 32, 26, 1, BRASS[S])
     for x, y in ((6, 6), (33, 6), (6, 33), (33, 33)): b.im.putpixel((x, y), (0, 0, 0, 0))
     return b.im
 
 
-def field(): b = Box(12); b.fill(0, GOLD[O]).fill(1, GOLD[B]).fill(2, PAGE[H]).rect(2, 2, 8, 1, PAGE[S]); return b.im
+def hint_card(lit):
+    """The HUD's hint card as wide as a server entry: the name in the band, the two lines under the rule, the server's picture in the well."""
+    b = Box(56, 40); w, h = b.w, b.h
+    top, low, inner = (WHITE, GOLD[H], GOLD[L]) if lit else (BRASS[H], BRASS[S], BRASS[B])
+    b.fill(0, BRASS[O]).fill(1, low).rect(1, 1, w - 3, 1, top).rect(1, 1, 1, h - 3, top).fill(2, inner).fill(3, INK[O]).fill(4, INK[S])
+    b.rect(4, 4, w - 8, 10, VIOLET[D] if lit else INK[D]).rect(4, 4, w - 8, 1, VIOLET[B] if lit else INK[L]).rect(4, 14, w - 8, 1, BRASS[L if lit else S])
+    b.rect(4, 4, 32, 32, INK[D]).rect(36, 4, 1, 32, BRASS[L if lit else S])
+    cap, cap_low = (WHITE, GOLD[H]) if lit else (BRASS[H], BRASS[B])
+    for x, dx in ((0, 1), (w - 1, -1)):
+        for y, dy in ((0, 1), (h - 1, -1)):
+            for i in range(8):
+                for j in range(3):
+                    c = BRASS[O] if j == 0 or i == 7 else cap if j == 1 else cap_low
+                    if i >= j: b.im.putpixel((x + dx * i, y + dy * j), c); b.im.putpixel((x + dx * j, y + dy * i), c)
+    return b.nip().im
 
 
-def sign(rows): return outlined(pixels(rows, {'#': BONE[H], 's': BONE[S]}), INK)
+def sign(rows): return outlined(pixels(rows, {'#': CREAM[L], 's': CREAM[B]}), BRASS[O])
 
 
 def glass():
-    p = Pic(12, 12); p.line(WOOD, 2.4, (7.6, 7.6), (11, 11)); p.ell(BRASS, 0, 0, 9, 9); p.ell(SKY, 1.7, 1.7, 7.3, 7.3, flat=L, line=False); p.dot(SKY[H], (3, 3), (4, 3), (3, 4)); return p.done()
+    p = Pic(12, 12); p.line(BRASS, 2.4, (7.6, 7.6), (11, 11)); p.ell(BRASS, 0, 0, 9, 9); p.ell(SLATE, 1.7, 1.7, 7.3, 7.3, flat=B, line=False); p.dot(CREAM[L], (3, 3), (4, 3), (3, 4)); return p.done()
 
 
 def keyboard():
     """Three keys in a corner, as on a keyboard."""
     im = canvas(17, 13)
     for x, y in ((5, 0), (0, 6), (6, 6), (12, 6)):
-        k = canvas(5, 6); d = ImageDraw.Draw(k); d.rectangle((0, 0, 4, 5), fill=BONE[S]); d.rectangle((0, 0, 4, 3), fill=BONE[L]); d.rectangle((0, 0, 4, 0), fill=BONE[H]); im.alpha_composite(k, (x, y))
-    return outlined(im, INK)
+        k = Box(5, 6).fill(0, BRASS[B]).rect(0, 0, 5, 4, CREAM[L]).rect(0, 0, 5, 1, CREAM[H]).rect(0, 5, 5, 1, BRASS[S]).im; im.alpha_composite(k, (x, y))
+    return outlined(im, BRASS[O])
 
 
 def ring():
     """Eight beads around a middle: the ability wheel."""
     p = Pic(16, 16); p.ell(BRASS, 6, 6, 10, 10)
     for i in range(8):
-        a = math.radians(45 * i); x, y = 8 + 6 * math.cos(a), 8 + 6 * math.sin(a); p.ell(FIRE if i == 6 else BONE, x - 1.9, y - 1.9, x + 1.9, y + 1.9)
+        a = math.radians(45 * i); x, y = 8 + 6 * math.cos(a), 8 + 6 * math.sin(a); p.ell(GOLD if i == 6 else CREAM, x - 1.9, y - 1.9, x + 1.9, y + 1.9)
     return p.done()
 
 
-def drawing(): return quill(.58)
-def toggles(): return switch(1)
+def dressed(draw, **ramps):
+    """The symbol with some of its materials changed."""
+    before = {n: getattr(grim_sym, n) for n in ramps}; vars(grim_sym).update(ramps); im = draw(); vars(grim_sym).update(before); return im
 
 
-sprite('book', book(), 12); sprite('page', page(), dict(left=3, top=3, right=3, bottom=5)); sprite('tray', tray(), 3)
-sprite('button', button(STRAP), 5); sprite('button_hover', button(ramp('#2c1609', '#573416', '#744a22', '#8f5f30', '#ad7a48', '#d9ab70'), GOLD), 5)
-sprite('button_down', button(STRAP, pressed=True), 5); sprite('button_shut', flat(), 3)
-sprite('button_green', button(PINE_F), 5); sprite('button_green_hover', button(ramp('#0a2812', '#1a4a24', '#276832', '#388442', '#5cab58', '#a4dc92')), 5)
-sprite('tile', tile(CLOTHN[S])); sprite('tile_hover', tile(GOLD[H], CLOTHN[S])); sprite('tile_empty', tile(CLOTHN[O], CLOTHN[O], CLOTHN[D])); sprite('tile_held', tile(FIRE[L], CLOTHN[O], CLOTHN[D]))
-sprite('row', row((PAGE[H], PAGE[H], PAGE[B]), PAGE[S]), 3); sprite('row_hover', row(((255, 249, 232, 255), (255, 255, 255, 255), PAGE[B]), GOLD[S]), 3); sprite('row_shut', row((PAGE[B], PAGE[B], PAGE[B]), PAGE[S]), 3)
-sprite('key', keycap(BONE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_hover', keycap(ramp('#5a4210', '#b98a24', '#d8c48c', '#e8dcb8', '#fff9e8', '#ffffff')), dict(left=4, top=3, right=4, bottom=5)); sprite('key_wait', keycap(FIRE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_clash', keycap(RED), dict(left=4, top=3, right=4, bottom=5))
-sprite('paper', row((PAPER[H], (255, 255, 255, 255), PAPER[B]), PAPER[D]), 3); sprite('field', field(), 3)
-sprite('slot_round', disc_(40, BRASS, STRAP[B], STRAP[D], STRAP[H])); sprite('slot_round_hover', disc_(40, FIRE, STRAP[L], STRAP[S], (255, 233, 190, 255)))
-sprite('slot_round_shut', disc_(40, SHUT, SHUT[S], SHUT[D], SHUT[B])); sprite('slot_round_empty', disc_(40, CLOTHN, CLOTHN[D], CLOTHN[O], CLOTHN[S]))
-sprite('scroll_track', tray(), 3); sprite('scroll_thumb', row((GOLD[B], GOLD[H], GOLD[S]), GOLD[O]), 3)
-sprite('switch_on', switch(1)); sprite('switch_off', switch(0)); sprite('switch_wait', switch(.5)); sprite('lock', lock())
-sprite('lamp', outlined(pixels(['.hh.', 'hLLb', 'LLLb', '.bb.'], dict(h=GREEN[H], L=GREEN[L], b=GREEN[B])), INK))
-sprite('modes', outlined(pixels(['h..h..h', 'b..b..b'], dict(h=BONE[H], b=BONE[S])), INK))
-sprite('bound', outlined(pixels(['hl', 'lb'], dict(h=GOLD[H], l=GOLD[L], b=GOLD[B])), INK))
-sprite('gear', gear(.6)); sprite('close', close(.6)); sprite('glass', glass())
+def remove():
+    b = Box(9).fill(0, BLOOD[O]).fill(1, BLOOD[B]).rect(1, 1, 7, 2, BLOOD[L]).rect(1, 7, 7, 1, BLOOD[S])
+    b.im.alpha_composite(pixels(['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], {'#': CREAM[L]}), (2, 2)); return b.nip().im
+
+
+sprite('book', book(), dict(left=12, top=HEAD, right=12, bottom=FOOT)); sprite('page', page(), 3)
+sprite('button', button((INK[B], INK[B], INK[S]), PLAIN), 5); sprite('button_hover', button([INK[L]] * 3, LIT), 5)
+sprite('button_down', button([VIOLET[S]] * 3, CHOSEN, VIOLET[L]), 5); sprite('button_shut', shut(), 5)
+sprite('button_green', button(lacquer(VERDI), PLAIN), 5); sprite('button_green_hover', button(lacquer(VERDI, 1), LIT), 5)
+sprite('tile', tile(EDGE, INK[B])); sprite('tile_hover', tile((BRASS[H], BRASS[L], BRASS[B], BRASS[B]), INK[L], BRASS[O]))
+sprite('tile_empty', tile((INK[O], INK[O], INK[S], INK[S]), INK[D])); sprite('tile_held', chosen_tile())
+sprite('row', row(EDGE, INK[B]), 3); sprite('row_hover', row((BRASS[H], BRASS[L], BRASS[S], BRASS[S]), INK[L], BRASS[O]), 3); sprite('row_shut', row([INK[B]] * 4, INK[S]), 3)
+CAP = dict(left=4, top=3, right=4, bottom=5)
+sprite('key', keycap(INK[L], (SLATE[B], INK[H], INK[B]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
+sprite('key_hover', keycap(INK[H], (BRASS[H], BRASS[L], BRASS[B]), (BRASS[H], BRASS[L], BRASS[B])), CAP)
+sprite('key_wait', keycap(GOLD[B], (GOLD[H], GOLD[L], GOLD[S]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
+sprite('key_clash', keycap(BLOOD[L], (BLOOD[H], BLOOD[H], BLOOD[B]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
+sprite('paper', well(16), 3); sprite('field', well(12), 3)
+sprite('slot_round', plate((BRASS[H], BRASS[L], BRASS[B], BRASS[S]), INK[B], INK[H])); sprite('slot_round_hover', plate((GOLD[H], GOLD[L], GOLD[L], GOLD[B]), VIOLET[S], VIOLET[L], GOLD[O]))
+sprite('slot_round_shut', plate((SLATE[B], INK[H], INK[H], INK[L]), INK[S], INK[B], INK[O])); sprite('slot_round_empty', plate((BRASS[S], BRASS[S], BRASS[D], BRASS[D]), INK[D], INK[O]))
+sprite('tray', well(12), 3); sprite('scroll_track', well(12), 3); sprite('scroll_thumb', row((BRASS[H], BRASS[H], BRASS[S], BRASS[S]), BRASS[L], BRASS[O]), 3)
+sprite('switch_on', switch(1)); sprite('switch_wait', dressed(lambda: switch(.5), GREEN=BRASS))
+sprite('switch_off', dressed(lambda: switch(0), BONE=SLATE, RED=INK)); sprite('lock', lock())
+sprite('lamp', outlined(pixels(['.hh.', 'hLLb', 'LLLb', '.bb.'], dict(h=CREAM[L], L=VERDI[H], b=VERDI[L])), INK[O]))
+sprite('modes', outlined(pixels(['h..h..h', 'b..b..b'], dict(h=CREAM[L], b=CREAM[B])), INK[O]))
+sprite('bound', outlined(pixels(['hl', 'lb'], dict(h=GOLD[H], l=GOLD[L], b=GOLD[B])), INK[O]))
+# without its outermost outline, which would bite into the rim of the button
+sprite('gear', dressed(lambda: gear(.6), STEEL=ramp('#050408', '#443d5e', '#6a6485', '#9a93b6', '#c4bfd8', '#ffffff')).crop((1, 1, 17, 17))); sprite('close', close(.6)); sprite('glass', glass())
 sprite('plus', sign(['..##..', '..##..', '######', 'ss##ss', '..##..', '..ss..'])); sprite('minus', sign(['######', 'ssssss']))
-sprite('tab_keys', keyboard()); sprite('tab_wheel', ring()); sprite('tab_drawing', drawing()); sprite('tab_passives', toggles())
+sprite('tab_keys', keyboard()); sprite('tab_wheel', ring()); sprite('tab_drawing', quill(.58)); sprite('tab_passives', switch(1))
 sprite('../tooltip/controls_background', tip(), 12); sprite('../tooltip/controls_frame', canvas(40, 40))
-sprite('remove', outlined(pixels(['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], {'#': RED[L]}), INK))
+sprite('remove', remove())
+sprite('server', hint_card(False), dict(left=38, top=16, right=9, bottom=9)); sprite('server_chosen', hint_card(True), dict(left=38, top=16, right=9, bottom=9))
 
 if len(sys.argv) > 1:
-    sheet = Image.new('RGBA', (300, 260), (110, 120, 100, 255)); x = y = 6; tall = 0
+    sheet = Image.new('RGBA', (300, 360), (29, 25, 40, 255)); x = y = 6; tall = 0
     for n, im in SPRITES.items():
         if x + im.width > 294: x, y, tall = 6, y + tall + 6, 0
         sheet.alpha_composite(im, (x, y)); x += im.width + 6; tall = max(tall, im.height)

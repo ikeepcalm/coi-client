@@ -51,7 +51,7 @@ public class BindingRow {
         int pitch = Math.min(10, inside / lines.size());
         int textY = row.top() + (row.height() - lines.size() * pitch) / 2 + 1;
         for (int i = 0; i < lines.size(); i++) {
-            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound == null ? BookArt.BLANK : i < names ? BookArt.INK : BookArt.FADED, false);
+            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound != null && i < names ? BookArt.CREAM : BookArt.QUIET, false);
         }
     }
 }

@@ -45,7 +45,7 @@ public enum GestureType {
             {0.866f, 0.75f}, {0.5f, 0.933f}, {0f, 1f}
     });
 
-    public static final int PAPER = 22;
+    public static final int PLATE = 22;
     private static final int SHAPE = 12;
 
     private final String id;
@@ -95,15 +95,15 @@ public enum GestureType {
         return variants;
     }
 
-    /** On a small sheet of {@link #PAPER} pixels. */
-    public void drawOnPaper(GuiGraphicsExtractor graphics, int x, int y) {
-        BookArt.sprite(graphics, "paper", x, y, PAPER, PAPER);
-        int margin = (PAPER - SHAPE) / 2;
+    /** On a small plate of {@link #PLATE} pixels. */
+    public void drawOnPlate(GuiGraphicsExtractor graphics, int x, int y) {
+        BookArt.sprite(graphics, "paper", x, y, PLATE, PLATE);
+        int margin = (PLATE - SHAPE) / 2;
         for (int i = 1; i < preview.length; i++) {
             EffectPaint.line(graphics,
                     x + margin + preview[i - 1][0] * SHAPE, y + margin + preview[i - 1][1] * SHAPE,
                     x + margin + preview[i][0] * SHAPE, y + margin + preview[i][1] * SHAPE,
-                    BookArt.INK, 2);
+                    BookArt.CREAM, 2);
         }
     }
 }
