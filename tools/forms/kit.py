@@ -410,11 +410,15 @@ class Form:
 
     # -- output
     def export(self):
-        rects, atlas, lit, size = self.pack()
-        base, veil = atlas.copy(), atlas.copy()
+        rects, atlas, lit, size, behind = self.pack()
+        # what shines is in the glow layer only: drawn twice, it would be dull at night
+        shown = np.where(lit[..., None], 0, atlas).astype(np.uint8)
         solid = atlas[..., 3] >= 250
+        base, veil = shown.copy(), shown.copy()
         base[~solid] = 0
-        veil[solid | lit] = 0  # the glow layer alone draws what shines, or it is drawn twice and dull at night
+        veil[solid] = 0
+        shines = lit & solid & ~behind
+        base[shines] = atlas[shines]  # but a solid pixel needs its place in the depth of the picture
         glow = atlas.copy()
         glow[~lit] = 0
         out = ASSETS / 'textures/entity/forms'
@@ -512,15 +516,29 @@ class Form:
                 break
             size *= 2
             assert size <= 1024, 'texture too large'
-        atlas, lit = np.zeros((size, size, 4), np.uint8), np.zeros((size, size), bool)
+        atlas, lit, behind = np.zeros((size, size, 4), np.uint8), np.zeros((size, size), bool), np.zeros((size, size), bool)
         for i, (_, _, c) in enumerate(boxes):
             (u, v), (w, h, d) = spots[i], c['size']
-            for face, p in c['pictures'].items():
-                x, y = {'top': (u + d, v), 'bottom': (u + d + w, v), 'right': (u, v + d), 'front': (u + d, v + d),
-                        'left': (u + d + w, v + d), 'back': (u + 2 * d + w, v + d)}[face]
+            place = {'top': (u + d, v), 'bottom': (u + d + w, v), 'right': (u, v + d), 'front': (u + d, v + d),
+                     'left': (u + d + w, v + d), 'back': (u + 2 * d + w, v + d)}
+            for face, p in list(c['pictures'].items()):
+                x, y = place[face]
                 atlas[y:y + p.h, x:x + p.w] = p.px
-                lit[y:y + p.h, x:x + p.w] = p.lit & (p.px[..., 3] > 0)
-        return [spots[i] for i in range(len(boxes))], atlas, lit, size
+                shines = p.lit & (p.px[..., 3] > 0)
+                lit[y:y + p.h, x:x + p.w] = shines
+                if 0 not in c['size'] or not shines.any():
+                    continue
+                # the game draws the glow of a face on its outer side only, so a sheet gets a second one for its back
+                behind[y:y + p.h, x:x + p.w] = shines
+                other = {'front': 'back', 'right': 'left', 'top': 'bottom'}[face]
+                x, y = place[other]
+                turned = slice(None, None, 1 if face == 'top' else -1)
+                picture = p.px[:, turned].copy()
+                picture[~shines[:, turned]] = 0
+                atlas[y:y + p.h, x:x + p.w] = picture
+                lit[y:y + p.h, x:x + p.w] = behind[y:y + p.h, x:x + p.w] = shines[:, turned]
+                c['pictures'][other] = p
+        return [spots[i] for i in range(len(boxes))], atlas, lit, size, behind
 
 
 def wave(size, shift=0., times=1, mid=0.):

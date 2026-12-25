@@ -15,6 +15,9 @@ A player in a mythical form is drawn as one animated creature instead of their o
 Submission is deferred and one model serves every player, so `setupAnim` reads only the render state.
 
 Up to three textures per form: `<id>.png` (solid), `<id>_glow.png` (full bright), `<id>_veil.png` (see-through).
+The glow uses the game's `eyes` type, the only vanilla one without shading by direction. It shows a face from its outer
+side only, so `kit.py` gives a flat glowing sheet a mirrored second face, and see-through pixels that shine are in the glow
+picture alone.
 
 | Animation | Plays |
 |---|---|

@@ -38,11 +38,13 @@ class Model:
         self.id, self.data = id, json.loads((ASSETS / f'forms/{id}.json').read_text())
         folder = ASSETS / 'textures/entity/forms'
         n = self.data['texture'][0]
-        self.tex, self.glow = np.zeros((n, n, 4)), np.zeros((n, n), bool)
+        self.tex, self.glow, self.base = np.zeros((n, n, 4)), np.zeros((n, n), bool), np.zeros((n, n), bool)
         for layer in self.data['layers']:
             im = np.asarray(Image.open(folder / (id + ('' if layer == 'solid' else '_' + layer) + '.png')).convert('RGBA')).astype(float)
             if layer == 'glow':
                 self.glow = im[..., 3] > 0
+            else:
+                self.base |= im[..., 3] > 0
             self.tex = np.where(im[..., 3:] > 0, im, self.tex)
 
     def quads(self, poses):
@@ -165,7 +167,9 @@ def draw(model, poses, view, size, at=None, far=None, night=False, figure=False,
         u = np.where(ok, rect[0] + i * rect[2], 0).astype(int)
         v = np.where(ok, rect[1] + j * rect[3], 0).astype(int)
         c = model.tex[v, u]
-        shine = np.where(model.glow[v, u], 1., light)[..., None]
+        if side >= 0:  # the game leaves out the glow of a face seen from its inner side
+            c = np.where((model.glow & ~model.base)[v, u][..., None], 0, c)
+        shine = np.where(model.glow[v, u] & (side < 0), 1., light)[..., None]
         solid = ok & (c[..., 3] >= 250)
         depth[y0:y1, x0:x1][solid], colour[y0:y1, x0:x1][solid] = d[solid], (c[..., :3] * shine)[solid]
         thin = ok & (c[..., 3] > 8) & ~solid

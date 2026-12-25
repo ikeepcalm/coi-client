@@ -298,7 +298,7 @@ for s, n in SIDES:
     lock('head', (s * 4.6, 36, -37.4), (s * 9.4, 27.6, -30), 5, COAT.but(lit=.46), rim='#434a61')
     f.sheet('head', (s * 3.1, 37.7, -47.8), (12, 3), lambda c: c.art(['TtTtTtTtTtTt', 'T.t.T.t.T.t.', 'T...T.......'], dict(t='#b7a785', T='#f6f0d8')), axis='x')
     fang('head', (s * 1.9, 39.4, -52.9), (s * 2.1, 34.4, -52.1))
-    root, up, open_ = np.array([s * 5, 48, -34.4]), unit((s * .8, .56, .75)), unit((s * .1, .1, -1))  # laid back, clear of the neck, the open side turned out
+    root, up, open_ = np.array([s * 5, 48, -34.4]), unit((s * .3, 1, .4)), unit((s * .3, .3, -1))  # upright: laid to the side they look like the brim of a hat
     open_ = unit(open_ - open_ @ up * up)
     f.bone('ear_' + n, 'head', root, degrees(np.stack([np.cross(up, -open_), up, -open_], 1)))
     for e in (1, -1):  # two halves that lean together to the tip
