@@ -87,7 +87,7 @@ public class FormModel extends Model<AvatarRenderState> {
             Identifier texture = Identifier.fromNamespaceAndPath("coi-client",
                     "textures/entity/forms/" + id + (name.equals("solid") ? "" : "_" + name) + ".png");
             layers.put(name, switch (name) {
-                case "glow" -> RenderTypes.entityTranslucentEmissive(texture);
+                case "glow" -> RenderTypes.eyes(texture);
                 case "veil" -> RenderTypes.entityTranslucent(texture);
                 default -> RenderTypes.entityCutout(texture);
             });

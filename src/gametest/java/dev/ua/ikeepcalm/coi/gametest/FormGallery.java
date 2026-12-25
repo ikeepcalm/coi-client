@@ -58,9 +58,9 @@ public class FormGallery implements FabricClientGameTest {
     }
 
     private void closeUp(String form) {
-        stand(form, -4, 0, 145, "minecraft:diamond_sword");
+        stand(form, -4, 0, 172, "minecraft:diamond_sword");
         stand(form, 4, 0, 325, "");
-        shoot("form_" + form, 0, 2.2, -11, 0, 0);
+        shoot("form_" + form, 0, 2.2, -9, 0, 0);
         command("time set 18000");
         shoot("form_" + form + "_night", -4, 2.5, -8, 0, 0);
         command("time set 5000");
