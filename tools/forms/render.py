@@ -43,8 +43,7 @@ class Model:
             im = np.asarray(Image.open(folder / (id + ('' if layer == 'solid' else '_' + layer) + '.png')).convert('RGBA')).astype(float)
             if layer == 'glow':
                 self.glow = im[..., 3] > 0
-            else:
-                self.tex = np.where(im[..., 3:] > 0, im, self.tex)
+            self.tex = np.where(im[..., 3:] > 0, im, self.tex)
 
     def quads(self, poses):
         """(corner, u edge, v edge, uv rect, normal, culled) in units of author space. `poses`: [(animation, time 0..1, weight)]."""
@@ -154,7 +153,8 @@ def draw(model, poses, view, size, at=None, far=None, night=False, figure=False,
         with np.errstate(divide='ignore', invalid='ignore'):
             d = side / (ray @ n)
         q = eye + ray * d[..., None] - o
-        i, j = q @ a / (a @ a), q @ b / (b @ b)
+        ab, aa, bb = a @ b, a @ a, b @ b  # a squashed bone skews its faces, so the edges need not be at right angles
+        i, j = ((q @ a) * bb - (q @ b) * ab) / (aa * bb - ab * ab), ((q @ b) * aa - (q @ a) * ab) / (aa * bb - ab * ab)
         ok = (i >= 0) & (i < 1) & (j >= 0) & (j < 1) & (d > 0) & (d < depth[y0:y1, x0:x1] + 1e-6)
         if not ok.any():
             continue

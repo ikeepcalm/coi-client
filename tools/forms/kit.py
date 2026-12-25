@@ -414,7 +414,7 @@ class Form:
         base, veil = atlas.copy(), atlas.copy()
         solid = atlas[..., 3] >= 250
         base[~solid] = 0
-        veil[solid] = 0
+        veil[solid | lit] = 0  # the glow layer alone draws what shines, or it is drawn twice and dull at night
         glow = atlas.copy()
         glow[~lit] = 0
         out = ASSETS / 'textures/entity/forms'
