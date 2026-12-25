@@ -3,7 +3,7 @@ package dev.ua.ikeepcalm.coi.domain.appearance.trait;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceTraitRenderer;
-import dev.ua.ikeepcalm.coi.domain.form.FormPrimitives;
+import dev.ua.ikeepcalm.coi.domain.appearance.TraitPrimitives;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
  * the skin pixel that would have been at that spot on the flat model, so the new geometry
  * inherits whatever skin the player is wearing.
  */
-public class FemaleTraitsRenderer implements AppearanceTraitRenderer, FormPrimitives {
+public class FemaleTraitsRenderer implements AppearanceTraitRenderer, TraitPrimitives {
 
     private static final float PIXEL = 1.0f / 16.0f;
     private static final float TEXTURE_SIZE = 64.0f;

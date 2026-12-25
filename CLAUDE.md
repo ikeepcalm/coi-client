@@ -62,7 +62,9 @@ change the script, not the pictures.
 8. **Log through `util/CoiLog`.**
 9. **Every lang key is in both `en_us.json` and `uk_ua.json`**, and there are only these two languages.
    `LocaleTest` compares them.
-10. **Comment only a trap.**
+10. **A mythical creature looks like the novel says** (`docs/FORMS_LORE.md`), and its JSON and PNGs are
+    written by `tools/forms/<id>.py`: never edit them by hand. → `docs/MYTHICAL_FORMS.md`
+11. **Comment only a trap.**
 
 ## Documentation
 
@@ -72,4 +74,4 @@ change the script, not the pictures.
 | [NETWORK_PROTOCOL.md](docs/NETWORK_PROTOCOL.md) | anything on the wire                                               |
 | [CONFIG.md](docs/CONFIG.md)                     | a setting, a saved binding or a lang key                           |
 | [TITLE_SCREEN.md](docs/TITLE_SCREEN.md)         | the title screen or its haunting                                   |
-| [MYTHICAL_FORMS.md](docs/MYTHICAL_FORMS.md)     | mythical forms                                                     |
+| [MYTHICAL_FORMS.md](docs/MYTHICAL_FORMS.md)     | mythical forms: how they are drawn and played, how to draw one     |
