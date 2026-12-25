@@ -51,7 +51,7 @@ def lay(c, back, plate, fray, seed):
     for y in range(c.h):
         for x in range(c.w):
             if not ink[y, x]:
-                c.set(x, y, back(y), glow=back is not dark, alpha=plate[int(near[y, x])])
+                c.set(x, y, back(y), glow=True, alpha=plate[int(near[y, x])])  # dark, but in one layer with the eyes: the game sorts only within a layer
 
 
 def dark(y):
@@ -439,7 +439,7 @@ def skull(points, stars=()):
     return draw
 
 
-SKULL = Mat(INK[1:], 'plain', veil=.55, lit=.36, edge=0, soft=.2)
+SKULL = Mat(INK[1:], 'plain', glow=True, veil=.55, lit=.36, edge=0, soft=.2)
 HORN, BROW, TIP = (10, 8.4, -6), (0, 4.4, -14.2), (0, -6.4, -19.5)
 SIDE = [(7, 7), (0, 9), (-6, 8.4), (-13, 4), (-13.6, -5.2), (-8, -5), (2, -4), (7, -3)]     # z, y: seen from the right
 FRONT = [(0, 9), (7, 9), (10, 8.6), (13.3, 4), (13.4, -.5), (11.4, -4), (0, -6)]

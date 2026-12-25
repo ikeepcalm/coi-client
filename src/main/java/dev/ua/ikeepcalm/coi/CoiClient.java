@@ -78,7 +78,9 @@ public class CoiClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             DiscordPresenceManager.tick();
-            if (client.player != null) PassiveSwitches.tick(System.currentTimeMillis(), CoiNetworking::switchPassive);
+            if (client.player == null) return;
+            PassiveSwitches.tick(System.currentTimeMillis(), CoiNetworking::switchPassive);
+            MythicalFormManager.frameSelf(client.player);
         });
     }
 

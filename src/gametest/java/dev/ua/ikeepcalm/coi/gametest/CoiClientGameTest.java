@@ -23,9 +23,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
@@ -173,6 +176,15 @@ public class CoiClientGameTest implements FabricClientGameTest {
         send("mythical", "{\"target\":\"" + uuid + "\",\"pathway\":\"visionary\",\"complete\":true,\"active\":true}");
         context.waitTicks(10);
         context.takeScreenshot("mythical_partial");
+        context.runOnClient(client -> check(client.player.getAttributeValue(Attributes.CAMERA_DISTANCE) > 6, "the camera steps back"));
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(5);
+        context.takeScreenshot("mythical_inventory");
+        context.setScreen(() -> null);
+        world.getServer().runCommand("effect give @p minecraft:invisibility 60 0 true");
+        context.waitTicks(10);
+        context.takeScreenshot("mythical_invisible");
+        world.getServer().runCommand("effect clear @p");
         context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
     }
 

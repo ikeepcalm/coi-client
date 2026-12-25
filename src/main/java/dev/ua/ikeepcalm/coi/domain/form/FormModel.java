@@ -55,6 +55,7 @@ import java.util.Set;
 public class FormModel extends Model<AvatarRenderState> {
 
     private static final float GROW_TICKS = 12;
+    private static final float PLAYER_HEIGHT = 1.8F;
 
     /** Names as seen from outside the upright creature; Minecraft's model space has y pointing down. */
     private static final Map<String, Direction> SIDES = Map.of("top", Direction.DOWN, "bottom", Direction.UP, "front",
@@ -190,6 +191,11 @@ public class FormModel extends Model<AvatarRenderState> {
 
     public float nameTagHeight() {
         return nameTagHeight;
+    }
+
+    /** The scale at which it is as high as a player. */
+    public float playerSize() {
+        return PLAYER_HEIGHT / nameTagHeight;
     }
 
     @Override

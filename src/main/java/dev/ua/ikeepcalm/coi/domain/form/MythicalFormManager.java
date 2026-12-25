@@ -2,7 +2,6 @@ package dev.ua.ikeepcalm.coi.domain.form;
 
 import com.google.gson.JsonObject;
 import dev.ua.ikeepcalm.coi.util.JsonRead;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
@@ -27,7 +26,6 @@ public class MythicalFormManager {
             "priest", "sun", "tower", "tyrant", "visionary");
 
     private static final float AIR_TICKS = 6;
-    private static final float PLAYER_HEIGHT = 1.8F;
     private static final Identifier CAMERA = Identifier.fromNamespaceAndPath("coi-client", "mythical_form");
 
     private static final Map<String, Worn> TRANSFORMED = new ConcurrentHashMap<>();
@@ -58,19 +56,19 @@ public class MythicalFormManager {
         } else if (!id.equals(getForm(playerUuid))) {
             TRANSFORMED.put(playerUuid, new Worn(id));
         }
-        frameSelf();
     }
 
-    /** Steps the player's own third person camera back until their creature fits in the picture. */
-    private static void frameSelf() {
-        LocalPlayer self = Minecraft.getInstance().player;
-        AttributeInstance distance = self == null ? null : self.getAttribute(Attributes.CAMERA_DISTANCE);
+    /** Steps the player's own third person camera back until their creature fits. Every tick: a respawn drops the modifier. */
+    public static void frameSelf(LocalPlayer self) {
+        AttributeInstance distance = self.getAttribute(Attributes.CAMERA_DISTANCE);
         if (distance == null) return;
-        distance.removeModifier(CAMERA);
         String form = getForm(self.getUUID().toString());
-        if (form == null) return;
-        distance.addTransientModifier(new AttributeModifier(CAMERA, model(form).nameTagHeight() / PLAYER_HEIGHT - 1,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (form == null) {
+            distance.removeModifier(CAMERA);
+        } else {
+            distance.addOrUpdateTransientModifier(new AttributeModifier(CAMERA, 1 / model(form).playerSize() - 1,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
     }
 
     private static FormModel model(String id) {
@@ -88,21 +86,24 @@ public class MythicalFormManager {
 
     public static void clearAll() {
         TRANSFORMED.clear();
-        frameSelf();
     }
 
     /** Null when the player is in no form. */
     public static FormView view(Avatar player, float age) {
         Worn worn = TRANSFORMED.get(player.getUUID().toString());
         if (worn == null) return null;
-        // the entity counts its age from zero again after a respawn or a world change
-        if (worn.since < 0 || age < worn.last) {
-            worn.since = worn.since < 0 ? age : age - 1000;
+        if (worn.since < 0) {
+            worn.since = worn.last = age;
+        } else if (age < worn.last - 2) {
+            // the entity counts its age from zero again after a respawn or a world change
+            worn.since = age - 1000;
             worn.last = age;
         }
         boolean up = player.isUnderWater() || !player.onGround() && !player.isPassenger();
-        worn.air = Math.clamp(worn.air + (up ? 1 : -1) * (age - worn.last) / AIR_TICKS, 0, 1);
-        worn.last = age;
+        // the portrait in the inventory is up to a tick ahead of the world, so the age also steps back a little
+        float step = Math.max(0, age - worn.last);
+        worn.air = Math.clamp(worn.air + (up ? 1 : -1) * step / AIR_TICKS, 0, 1);
+        worn.last += step;
         return new FormView(model(worn.pathway), age - worn.since, worn.air);
     }
 }

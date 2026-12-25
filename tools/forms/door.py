@@ -193,7 +193,7 @@ def bar(bone, middle, size, inward, light):
         for y in range(c.h):
             for x in range(c.w):
                 out = face in ('front', 'back') and (r * (x + .5 - c.w / 2) + d * (y + .5 - c.h / 2)) @ inward < 0
-                c.set(x, y, edge if out else line, glow=not out, alpha=150 if out else 255)
+                c.set(x, y, edge if out else line, glow=True, alpha=150 if out else 255)
     f.box(bone, middle, size, {}, draw=draw)
 
 
@@ -212,7 +212,7 @@ f.bone('leaf', 'door3', (w / 2, high, z), (0, 15, 0))
 
 def sky(c):
     for y in range(c.h):
-        c.rect(0, y, c.w, 1, ('#2a3ca4', '#243394', '#1e2a84', '#1a2374')[min(3, y * 4 // c.h)], alpha=135)
+        c.rect(0, y, c.w, 1, ('#2a3ca4', '#243394', '#1e2a84', '#1a2374')[min(3, y * 4 // c.h)], glow=True, alpha=135)  # in one layer with the body: the game sorts only within a layer
     for x, y in ((8, 4), (15, 9), (9, 16), (17, 23), (5, 27), (12, 32)):
         c.set(x, y, '#ffffff' if y % 3 else '#b9a4ff', glow=True)
     for x, y in ((4, 10), (5, 9), (5, 10), (5, 11), (6, 10)):
@@ -239,7 +239,7 @@ f.sheet('light', (0, high, z + .4), (w, h), dawn)
 def glow(c):
     """The glow of a Worm of Star resembles an illusory door."""
     c.rect(0, 0, c.w, c.h, '#8fbcff', glow=True, alpha=140)
-    c.rect(1, 1, c.w - 2, c.h - 2, '#437ff6', alpha=45)
+    c.rect(1, 1, c.w - 2, c.h - 2, '#437ff6', glow=True, alpha=45)
 
 
 # free worms, each in a glow like a little door: place, radius, turn, how far it swims through the frames
