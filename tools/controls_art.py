@@ -110,7 +110,7 @@ LIT = CREAM[L], BRASS[H], BRASS[L], BRASS[B], BRASS[S]
 CHOSEN = GOLD[H], GOLD[L], GOLD[B], GOLD[S], GOLD[D]
 
 
-def lacquer(rp, up=0): return rp[L + up], rp[B + up], rp[S + up]
+def lacquer(rp): return rp[B], rp[B], rp[S]                   # its light is one line, or the letters of a low button would stand in it
 
 
 def shut():
@@ -160,21 +160,18 @@ def tip():
     return b.im
 
 
-def hint_card(lit):
-    """The HUD's hint card as wide as a server entry: the name in the band, the two lines under the rule, the server's picture in the well."""
-    b = Box(56, 40); w, h = b.w, b.h
-    top, low, inner = (WHITE, GOLD[H], GOLD[L]) if lit else (BRASS[H], BRASS[S], BRASS[B])
-    b.fill(0, BRASS[O]).fill(1, low).rect(1, 1, w - 3, 1, top).rect(1, 1, 1, h - 3, top).fill(2, inner).fill(3, INK[O]).fill(4, INK[S])
-    b.rect(4, 4, w - 8, 10, VIOLET[D] if lit else INK[D]).rect(4, 4, w - 8, 1, VIOLET[B] if lit else INK[L]).rect(4, 14, w - 8, 1, BRASS[L if lit else S])
-    b.rect(4, 4, 32, 32, INK[D]).rect(36, 4, 1, 32, BRASS[L if lit else S])
-    cap, cap_low = (WHITE, GOLD[H]) if lit else (BRASS[H], BRASS[B])
+def hint_card(rim, caps, band, light, rule):
+    """The HUD's hint card in the 36 px of a server entry, with a rim of one line: the name in the band, the two lines under the rule, the
+    server's picture in the well."""
+    b = Box(56, 36); w, h = b.w, b.h; top, low = rim
+    b.fill(0, BRASS[O]).ring(1, top, top, low, low).fill(2, INK[S])
+    b.rect(2, 2, w - 4, 10, band).rect(2, 2, w - 4, 1, light).rect(2, 12, w - 4, 1, rule)
+    b.rect(2, 2, 32, 32, INK[D]).rect(34, 2, 1, 32, rule)
     for x, dx in ((0, 1), (w - 1, -1)):
         for y, dy in ((0, 1), (h - 1, -1)):
-            for i in range(8):
-                for j in range(3):
-                    c = BRASS[O] if j == 0 or i == 7 else cap if j == 1 else cap_low
-                    if i >= j: b.im.putpixel((x + dx * i, y + dy * j), c); b.im.putpixel((x + dx * j, y + dy * i), c)
-    return b.nip().im
+            for i in range(1, 8):
+                c = caps if i < 7 else BRASS[O]; b.im.putpixel((x + dx * i, y + dy), c); b.im.putpixel((x + dx, y + dy * i), c)
+    return b.im
 
 
 def sign(rows): return outlined(pixels(rows, {'#': CREAM[L], 's': CREAM[B]}), BRASS[O])
@@ -182,6 +179,14 @@ def sign(rows): return outlined(pixels(rows, {'#': CREAM[L], 's': CREAM[B]}), BR
 
 def glass():
     p = Pic(12, 12); p.line(BRASS, 2.4, (7.6, 7.6), (11, 11)); p.ell(BRASS, 0, 0, 9, 9); p.ell(SLATE, 1.7, 1.7, 7.3, 7.3, flat=B, line=False); p.dot(CREAM[L], (3, 3), (4, 3), (3, 4)); return p.done()
+
+
+def cog(rp):
+    """13 px and no outline, so that the face of its button shows all round it."""
+    rows = ['.....###.....', '.##..###..##.', '.###########.', '..#########..', '..###...###..', '####.....####', '####.....####', '####.....####', '..###...###..', '..#########..', '.###########.', '.##..###..##.', '.....###.....']
+    on = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}; im = canvas(13, 13)
+    for x, y in on: im.putpixel((x, y), rp[H if (x, y - 1) not in on else S if (x, y + 1) not in on else L if (x - 1, y) not in on else B])
+    return im
 
 
 def keyboard():
@@ -213,12 +218,12 @@ def remove():
 sprite('book', book(), dict(left=12, top=HEAD, right=12, bottom=FOOT)); sprite('page', page(), 3)
 sprite('button', button((INK[B], INK[B], INK[S]), PLAIN), 5); sprite('button_hover', button([INK[L]] * 3, LIT), 5)
 sprite('button_down', button([VIOLET[S]] * 3, CHOSEN, VIOLET[L]), 5); sprite('button_shut', shut(), 5)
-sprite('button_green', button(lacquer(VERDI), PLAIN), 5); sprite('button_green_hover', button(lacquer(VERDI, 1), LIT), 5)
+sprite('button_green', button(lacquer(VERDI), PLAIN, VERDI[L]), 5); sprite('button_green_hover', button(lacquer(VERDI), LIT, VERDI[H]), 5)
 sprite('tile', tile(EDGE, INK[B])); sprite('tile_hover', tile((BRASS[H], BRASS[L], BRASS[B], BRASS[B]), INK[L], BRASS[O]))
 sprite('tile_empty', tile((INK[O], INK[O], INK[S], INK[S]), INK[D])); sprite('tile_held', chosen_tile())
 sprite('row', row(EDGE, INK[B]), 3); sprite('row_hover', row((BRASS[H], BRASS[L], BRASS[S], BRASS[S]), INK[L], BRASS[O]), 3); sprite('row_shut', row([INK[B]] * 4, INK[S]), 3)
 CAP = dict(left=4, top=3, right=4, bottom=5)
-sprite('key', keycap(INK[L], (SLATE[B], INK[H], INK[B]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
+sprite('key', keycap(INK[H], (SLATE[B], SLATE[B], INK[L]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
 sprite('key_hover', keycap(INK[H], (BRASS[H], BRASS[L], BRASS[B]), (BRASS[H], BRASS[L], BRASS[B])), CAP)
 sprite('key_wait', keycap(GOLD[B], (GOLD[H], GOLD[L], GOLD[S]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
 sprite('key_clash', keycap(BLOOD[L], (BLOOD[H], BLOOD[H], BLOOD[B]), (BRASS[L], BRASS[B], BRASS[S])), CAP)
@@ -231,13 +236,15 @@ sprite('switch_off', dressed(lambda: switch(0), BONE=SLATE, RED=INK)); sprite('l
 sprite('lamp', outlined(pixels(['.hh.', 'hLLb', 'LLLb', '.bb.'], dict(h=CREAM[L], L=VERDI[H], b=VERDI[L])), INK[O]))
 sprite('modes', outlined(pixels(['h..h..h', 'b..b..b'], dict(h=CREAM[L], b=CREAM[B])), INK[O]))
 sprite('bound', outlined(pixels(['hl', 'lb'], dict(h=GOLD[H], l=GOLD[L], b=GOLD[B])), INK[O]))
-# without its outermost outline, which would bite into the rim of the button
-sprite('gear', dressed(lambda: gear(.6), STEEL=ramp('#050408', '#443d5e', '#6a6485', '#9a93b6', '#c4bfd8', '#ffffff')).crop((1, 1, 17, 17))); sprite('close', close(.6)); sprite('glass', glass())
+sprite('gear', cog(ramp('#050408', '#443d5e', '#6a6485', '#9a93b6', '#c4bfd8', '#ffffff'))); sprite('gear_chosen', cog(GOLD)); sprite('close', mark((13, 13), (((2, 2), (10, 10)), ((10, 2), (2, 10))), 2)); sprite('glass', glass())
 sprite('plus', sign(['..##..', '..##..', '######', 'ss##ss', '..##..', '..ss..'])); sprite('minus', sign(['######', 'ssssss']))
 sprite('tab_keys', keyboard()); sprite('tab_wheel', ring()); sprite('tab_drawing', quill(.58)); sprite('tab_passives', switch(1))
 sprite('../tooltip/controls_background', tip(), 12); sprite('../tooltip/controls_frame', canvas(40, 40))
 sprite('remove', remove())
-sprite('server', hint_card(False), dict(left=38, top=16, right=9, bottom=9)); sprite('server_chosen', hint_card(True), dict(left=38, top=16, right=9, bottom=9))
+CARD = dict(left=36, top=14, right=9, bottom=9)
+sprite('server', hint_card((BRASS[B], BRASS[S]), BRASS[H], INK[B], INK[L], BRASS[S]), CARD)
+sprite('server_hover', hint_card((BRASS[H], BRASS[L]), CREAM[L], INK[L], INK[H], BRASS[B]), CARD)
+sprite('server_chosen', hint_card((WHITE, GOLD[H]), WHITE, VIOLET[S], VIOLET[L], BRASS[L]), CARD)
 
 if len(sys.argv) > 1:
     sheet = Image.new('RGBA', (300, 360), (29, 25, 40, 255)); x = y = 6; tall = 0

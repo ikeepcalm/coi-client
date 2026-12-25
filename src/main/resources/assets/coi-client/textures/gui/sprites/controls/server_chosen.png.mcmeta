@@ -3,10 +3,10 @@
     "scaling": {
       "type": "nine_slice",
       "width": 56,
-      "height": 40,
+      "height": 36,
       "border": {
-        "left": 38,
-        "top": 16,
+        "left": 36,
+        "top": 14,
         "right": 9,
         "bottom": 9
       },
