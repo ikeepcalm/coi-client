@@ -28,13 +28,11 @@ public class AbilityRegistry {
     private static final Map<String, AbilityInfo> abilityInfoMap = new HashMap<>();
 
     private static final Map<String, Long> cooldownEnds = new HashMap<>();
-    private static long gcdEnd;
 
     public static void reset() {
         abilityInfoMap.clear();
         AbilityCategories.clear();
         cooldownEnds.clear();
-        gcdEnd = 0;
     }
 
     public static void handleAbilities(JsonObject root) {
@@ -78,9 +76,8 @@ public class AbilityRegistry {
                 .icon(JsonRead.string(json, "icon"));
     }
 
-    /** Carries either a global cooldown or one ability's changes. */
+    /** One ability's changes; a packet without a key is a global cooldown, which nothing here shows. */
     public static void handleState(JsonObject json) {
-        if (json.has("gcdTicks")) gcdEnd = System.currentTimeMillis() + JsonRead.intOf(json, "gcdTicks") * 50L;
         String key = JsonRead.string(json, "key");
         if (key.isEmpty()) return;
         AbilityCategories.read(key, json);
@@ -108,10 +105,6 @@ public class AbilityRegistry {
     /** Mode cooldowns live in {@link AbilityCategories}; this is the ability's own. */
     public static long cooldownRemainingMillis(String abilityId) {
         return Math.max(0, cooldownEnds.getOrDefault(abilityId, 0L) - System.currentTimeMillis());
-    }
-
-    public static long gcdRemainingMillis() {
-        return Math.max(0, gcdEnd - System.currentTimeMillis());
     }
 
     public static Collection<AbilityInfo> getAbilities() {

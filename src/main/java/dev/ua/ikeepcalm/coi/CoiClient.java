@@ -32,6 +32,8 @@ public class CoiClient implements ClientModInitializer {
 
     private static void registerConnectionEvents() {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            // a proxy that reconfigures the connection fires no DISCONNECT for the server left behind
+            resetServerState();
             CoiNetworking.sendHello();
             CoiNetworking.requestAbilitiesFromServer();
             var server = client.getCurrentServer();
@@ -41,10 +43,11 @@ public class CoiClient implements ClientModInitializer {
             );
         });
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+        // a broken connection fires this on the network thread, while the render thread reads the state
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             resetServerState();
             DiscordPresenceManager.onDisconnect();
-        });
+        }));
     }
 
     /**
@@ -67,16 +70,16 @@ public class CoiClient implements ClientModInitializer {
     }
 
     /**
-     * The mod's one client-tick subscription, so the order is readable in one place.
+     * The mod's only client-tick subscriptions, so the order is readable in one place.
      */
-    private static void registerTickHandler() {
+    private static void registerTickHandlers() {
+        // before the game reads its own keys: on a shared key its dialog would open first and keep the wheel shut
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            if (client.player != null) CoiKeyBindings.tickKeys(client);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             DiscordPresenceManager.tick();
-
-            if (client.player == null) return;
-
-            CoiKeyBindings.tickKeys(client);
-            PassiveSwitches.tick(System.currentTimeMillis(), CoiNetworking::switchPassive);
+            if (client.player != null) PassiveSwitches.tick(System.currentTimeMillis(), CoiNetworking::switchPassive);
         });
     }
 
@@ -87,7 +90,7 @@ public class CoiClient implements ClientModInitializer {
         AbilityBindings.load(FabricLoader.getInstance().getConfigDir().resolve("coi_abilities.json"));
         CoiNetworking.registerPayloads();
         CoiKeyBindings.registerKeybindings();
-        registerTickHandler();
+        registerTickHandlers();
         FormModelLayers.register();
         registerConnectionEvents();
 

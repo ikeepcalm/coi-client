@@ -14,25 +14,15 @@ import java.util.Set;
  */
 public class ServerCapabilities {
 
-    /**
-     * The empty string, not this, means "no reply at all".
-     */
-    private static final String UNKNOWN_VERSION = "unknown";
-
-    private static String pluginVersion = "";
-    private static int protocol = 0;
     private static Set<String> features = Set.of();
-    private static boolean known = false;
 
     private ServerCapabilities() {
     }
 
     public static void handle(JsonObject root) {
-        pluginVersion = JsonRead.string(root, "pluginVersion", UNKNOWN_VERSION);
-        protocol = JsonRead.intOf(root, "protocol", 1);
         features = readFeatures(root);
-        known = true;
-        CoiLog.LOG.info("Server capabilities: version {}, protocol {}, features {}", pluginVersion, protocol, features);
+        CoiLog.LOG.info("Server capabilities: version {}, protocol {}, features {}",
+                JsonRead.string(root, "pluginVersion", "unknown"), JsonRead.intOf(root, "protocol", 1), features);
     }
 
     private static Set<String> readFeatures(JsonObject root) {
@@ -48,22 +38,7 @@ public class ServerCapabilities {
         return features.contains(feature);
     }
 
-    public static boolean known() {
-        return known;
-    }
-
-    public static String pluginVersion() {
-        return pluginVersion;
-    }
-
-    public static int protocol() {
-        return protocol;
-    }
-
     public static void reset() {
-        pluginVersion = "";
-        protocol = 0;
         features = Set.of();
-        known = false;
     }
 }

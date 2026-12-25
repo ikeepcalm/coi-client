@@ -59,6 +59,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
         context.waitTicks(20);
         context.takeScreenshot("servers");
         context.setScreen(TitleScreen::new);
+        context.runOnClient(client -> AbilityRegistry.handleAbilities(JsonParser.parseString(abilities()).getAsJsonObject()));
 
         try (TestSingleplayerContext created = context.worldBuilder().create()) {
             world = created;
@@ -80,6 +81,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
     }
 
     private void handshake() {
+        context.runOnClient(client -> check(AbilityRegistry.getAbilities().isEmpty(), "joining forgets the server before"));
         JsonObject hello = last("hello");
         check(hello.get("protocol").getAsInt() == 3 && !hello.get("calm").getAsBoolean(), "hello " + hello);
 
@@ -98,7 +100,6 @@ public class CoiClientGameTest implements FabricClientGameTest {
             check(radiance.active() && radiance.toggleable(), "passive state");
             check("sun".equals(radiance.pathway()) && radiance.sequence() == 9, "entry pathway and sequence");
             check(AbilityRegistry.cooldownRemainingMillis(FLARE) > 20_000, "cooldown");
-            check(AbilityRegistry.gcdRemainingMillis() > 0, "gcd");
             check("noon".equals(AbilityCategories.selected("sun:sun-halo")), "selected mode");
             check("sun".equals(BeyonderState.getPathway()) && BeyonderState.getSequence() == 4, "conditions");
         });

@@ -44,7 +44,6 @@ public class AbilityInfo {
      * Wire values of the {@code kind} field.
      */
     public static final String KIND_ACTIVE = "active";
-    public static final String KIND_ACTIVATED = "activated";
     public static final String KIND_PASSIVE = "passive";
 
     public boolean isUnavailable() {

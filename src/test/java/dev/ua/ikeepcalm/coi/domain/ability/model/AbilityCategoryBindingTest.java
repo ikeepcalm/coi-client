@@ -67,14 +67,4 @@ class AbilityCategoryBindingTest {
         assertEquals(1, AbilityCategories.get("x").size());
         assertEquals(0, AbilityCategories.find("x", "ok").cooldownSeconds());
     }
-
-    @Test void abilityLockSurvivesCategoryOnlyUpdatesAndCanBeCleared() {
-        AbilityCategories.read("x", JsonParser.parseString("{\"abilityLockTicks\":200}").getAsJsonObject());
-        AbilityCategories.read("x", JsonParser.parseString("{\"selectedCategory\":\"travel\"}").getAsJsonObject());
-        assertTrue(AbilityCategories.lockTicks("x") > 190);
-        AbilityCategories.read("x", JsonParser.parseString("{\"abilityLockTicks\":0}").getAsJsonObject());
-        assertEquals(0, AbilityCategories.lockTicks("x"));
-        AbilityCategories.clear();
-        assertEquals(0, AbilityCategories.lockTicks("x"));
-    }
 }

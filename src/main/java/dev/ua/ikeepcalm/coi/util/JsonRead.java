@@ -33,14 +33,6 @@ public class JsonRead {
         return present(root, key) ? root.get(key).getAsInt() : fallback;
     }
 
-    public static long longOf(JsonObject root, String key) {
-        return longOf(root, key, 0L);
-    }
-
-    public static long longOf(JsonObject root, String key, long fallback) {
-        return present(root, key) ? root.get(key).getAsLong() : fallback;
-    }
-
     public static double dbl(JsonObject root, String key) {
         return dbl(root, key, 0);
     }

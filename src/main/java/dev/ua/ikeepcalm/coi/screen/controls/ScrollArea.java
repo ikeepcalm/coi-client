@@ -31,10 +31,6 @@ class ScrollArea {
         return y - offset;
     }
 
-    void reset() {
-        offset = 0;
-    }
-
     private int hidden() {
         return Math.max(0, contentHeight - height);
     }
