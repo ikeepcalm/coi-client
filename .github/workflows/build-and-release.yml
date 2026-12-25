@@ -81,14 +81,14 @@ jobs:
             
             ### Features
             - **6 Ability Slots**: Now supports up to 6 bound abilities (Z, X, C, V, B, N).
-            - **Ability Wheel**: Quick access to your abilities using the **G** key.
+            - **Ability Wheel**: Quick access to your abilities using the **H** key.
             - **Visual Effects**: Implemented a robust system for server-triggered effects (Vignette, Heartbeat, Cracks, Glitch, Blood Rain, Frost, etc.).
             - **Customizable HUD**: Modern overlay with real-time cooldown tracking and smooth animations.
             - **In-game Configuration**: Easy-to-use screens for ability binding and HUD customization.
             
             ### Controls
             - **Z, X, C, V, B, N**: Use abilities in slots 1–6.
-            - **G**: Open the interactive Ability Wheel.
+            - **H**: Open the interactive Ability Wheel.
             - **K**: Open the Ability Binding menu (where you can also access HUD settings).
             
             ### Installation

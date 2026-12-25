@@ -7,7 +7,7 @@ A Minecraft Fabric mod that adds a customizable ability system to Minecraft, all
 ## Features
 
 - **Ability System**: Bind up to 6 different abilities to customizable keybindings (Z, X, C, V, B, N)
-- **Ability Wheel**: Quick access to abilities via an interactive wheel (G)
+- **Ability Wheel**: Quick access to abilities via an interactive wheel (H)
 - **Visual HUD**: Displays your bound abilities with cooldown timers and visual effects
 - **Visual Effects System**: Supports server-triggered visual effects like vignettes, heartbeats, and screen cracks
 - **Customizable Interface**: Adjust the HUD position, size, spacing, and visual elements
@@ -34,7 +34,7 @@ A Minecraft Fabric mod that adds a customizable ability system to Minecraft, all
 The mod comes with the following default keybindings:
 
 - **Z, X, C, V, B, N**: Use abilities in slots 1–6
-- **G**: Open Ability Wheel
+- **H**: Open Ability Wheel
 - **K**: Open Ability Binding menu
 
 You can change these keybindings in the Minecraft controls settings under the "Circle of Imagination" category.
@@ -45,7 +45,7 @@ You can change these keybindings in the Minecraft controls settings under the "C
 2. Select an ability from the dropdown for each slot
 3. Access HUD settings via the button in the binding menu to customize your interface
 4. Click "Save" to apply your changes
-5. Use the abilities in-game with the corresponding keybindings or the Ability Wheel (G)
+5. Use the abilities in-game with the corresponding keybindings or the Ability Wheel (H)
 
 ### Visual Effects
 

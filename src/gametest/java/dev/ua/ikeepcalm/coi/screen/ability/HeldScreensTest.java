@@ -1,5 +1,6 @@
 package dev.ua.ikeepcalm.coi.screen.ability;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
@@ -7,7 +8,9 @@ import dev.ua.ikeepcalm.coi.gametest.ScreenTest;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.screen.GestureScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -38,6 +41,9 @@ public class HeldScreensTest extends ScreenTest {
         casting();
         modes();
         moving();
+        sneaking();
+        cancelling();
+        sharedKey();
         drawing();
         for (int[] size : new int[][]{{1920, 1080, 4}, {1920, 1080, 3}, {1920, 1080, 2}, {1280, 720, 3}, {960, 720, 3}}) {
             size(size[0], size[1], size[2]);
@@ -129,6 +135,57 @@ public class HeldScreensTest extends ScreenTest {
         check(walked > 1, "the player walks while the wheel is open: " + walked);
     }
 
+    private void sneaking() {
+        context.runOnClient(client -> client.options.toggleCrouch().set(true));
+        context.getInput().holdKeyFor(options -> options.keyShift, 2);
+        open();
+        context.waitTicks(5);
+        check(isSneaking(), "a toggled sneak lasts while the wheel is open");
+        context.getInput().holdKey(options -> options.keyShift);
+        for (int tick = 0; tick < 5; tick++) {
+            context.waitTick();
+            check(tick == 0 || !isSneaking(), "a held key turns it round once");
+        }
+        context.getInput().releaseKey(options -> options.keyShift);
+        release();
+        check(!isSneaking(), "and it stays that way");
+        context.runOnClient(client -> client.options.toggleCrouch().set(false));
+    }
+
+    private boolean isSneaking() {
+        return context.computeOnClient(client -> client.options.keyShift.isDown());
+    }
+
+    private void cancelling() {
+        open();
+        point(towards(0, 1));
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        // what Windows and Linux do when the mouse is grabbed again
+        context.runOnClient(client -> KeyMapping.setAll());
+        context.waitTicks(4);
+        check(context.computeOnClient(client -> client.gui.screen() == null), "Escape puts the held wheel away for good");
+        context.getInput().releaseKey(CoiKeyBindings.abilityWheel);
+        context.waitTicks(4);
+        used(null, "and casts nothing");
+    }
+
+    // the test world has a quick action, as Mysterria does
+    private void sharedKey() {
+        context.getInput().holdKeyFor(options -> options.keyQuickActions, 2);
+        check(context.computeOnClient(client -> client.gui.screen() instanceof DialogScreen<?>), "the quick actions keep their own key");
+        context.setScreen(() -> null);
+        wheelKey(InputConstants.KEY_G);
+        cast(0, 1, "{\"key\":\"sun:holy-light\"}", "on a shared key the wheel comes first");
+        wheelKey(InputConstants.KEY_H);
+    }
+
+    private void wheelKey(int key) {
+        context.runOnClient(client -> {
+            CoiKeyBindings.abilityWheel.setKey(InputConstants.Type.KEYBOARD.getOrCreate(key));
+            KeyMapping.resetMapping();
+        });
+    }
+
     private void drawing() {
         draw(new double[][]{{-60, -50}, {0, 60}, {60, -50}});
         shot("drawing");
@@ -141,6 +198,16 @@ public class HeldScreensTest extends ScreenTest {
         context.takeScreenshot("drawing_unavailable");
         finishDrawing();
         used(null, "a shape whose ability is not available casts nothing");
+
+        server.accept("abilities", abilities().replace("\"locked\":false", "\"locked\":true,\"lockedBy\":\"Locked by Curse of Silence\""));
+        draw(new double[][]{{-60, -50}, {0, 60}, {60, -50}});
+        shot("drawing_all_locked");
+        context.getInput().releaseKey(CoiKeyBindings.gestureCast);
+        context.waitTicks(3);
+        context.takeScreenshot("drawing_locked");
+        finishDrawing();
+        used("{\"key\":\"sun:light-and-fire\"}", "the server says why a drawn one is locked");
+        server.accept("abilities", abilities());
     }
 
     private void draw(double[][] corners) {

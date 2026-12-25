@@ -30,8 +30,8 @@ import java.nio.FloatBuffer;
  * As many ability keys as {@link Board#KEYS} can hold are registered up front even though
  * only {@code activeAbilitySlots} of them are read: a keymapping can only be registered at
  * init, so lowering the slot count hides a binding rather than removing it. Presses are
- * edge-triggered by hand rather than through {@code consumeClick}, because the wheel and the
- * gesture screen need to know the key is still <em>held</em>.
+ * edge-triggered by hand rather than through {@code consumeClick}, because a key that is still
+ * <em>held</em> when a screen closes must not count as pressed again.
  */
 public class CoiKeyBindings {
 
@@ -39,7 +39,9 @@ public class CoiKeyBindings {
     private static final int PRESS_CONTROLS = Board.KEYS.most();
     private static final int PRESS_DEBUG_SCREEN = PRESS_CONTROLS + 1;
     private static final int PRESS_NEXT_SET = PRESS_CONTROLS + 2;
-    private static final int TRACKED_KEYS = PRESS_CONTROLS + 3;
+    private static final int PRESS_WHEEL = PRESS_CONTROLS + 3;
+    private static final int PRESS_GESTURE = PRESS_CONTROLS + 4;
+    private static final int TRACKED_KEYS = PRESS_CONTROLS + 5;
 
     private static final int[] DEFAULT_ABILITY_KEYS = {
             InputConstants.KEY_Z,
@@ -73,7 +75,8 @@ public class CoiKeyBindings {
         }
 
         abilityMenu = register("screen.coi.ability_binding", InputConstants.KEY_K, category);
-        abilityWheel = register("key.coi.ability_wheel", InputConstants.KEY_G, category);
+        // not G: that is the game's Quick Actions key, which opens Mysterria's emotes
+        abilityWheel = register("key.coi.ability_wheel", InputConstants.KEY_H, category);
         gestureCast = register("key.coi.gesture", InputConstants.KEY_LALT, category);
         nextSet = register("key.coi.next_set", InputConstants.UNKNOWN.getValue(), category);
 
@@ -100,13 +103,10 @@ public class CoiKeyBindings {
             onPress(PRESS_DEBUG_SCREEN, debugMenu, () -> client.gui.setScreen(new AppearanceDebugScreen(null)));
         }
 
-        if (abilityWheel.isDown() && client.gui.screen() == null) {
-            client.gui.setScreen(new AbilityWheelScreen());
-        }
-
-        if (gestureCast.isDown() && client.gui.screen() == null && !AbilityBindings.isEmpty(Board.DRAWING)) {
-            client.gui.setScreen(new GestureScreen());
-        }
+        onPress(PRESS_WHEEL, abilityWheel, () -> client.gui.setScreen(new AbilityWheelScreen()));
+        onPress(PRESS_GESTURE, gestureCast, () -> {
+            if (!AbilityBindings.isEmpty(Board.DRAWING)) client.gui.setScreen(new GestureScreen());
+        });
     }
 
     private static void chooseNextSet(LocalPlayer player) {
@@ -114,15 +114,12 @@ public class CoiKeyBindings {
         player.sendOverlayMessage(Component.translatable("screen.coi.set_chosen", AbilityBindings.SETS.get(AbilityBindings.set())));
     }
 
-    /** Runs {@code action} on the frame the key goes down, not again until it is released. */
+    /** Runs {@code action} on the tick the key goes down, not again until the finger has left it. */
     private static void onPress(int index, KeyMapping key, Runnable action) {
-        if (!key.isDown()) {
-            keyPressed[index] = false;
-            return;
-        }
-        if (keyPressed[index]) return;
-        keyPressed[index] = true;
-        action.run();
+        boolean pressed = key.isDown() && !keyPressed[index];
+        // a screen releases every keymapping, and closing it presses the held ones again (not on macOS)
+        keyPressed[index] = key.isDown() || isKeyDown(key);
+        if (pressed) action.run();
     }
 
     public static void useAbility(String stored) {

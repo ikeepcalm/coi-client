@@ -58,6 +58,15 @@ class AbilityRegistryTest {
         assertEquals("Подорож", new Binding("door:c#category=ZGF3bg - Travel · Dawn").name());
     }
 
+    @Test void aLockedOneSaysWhyAndItsModesKeepTheirNames() {
+        AbilityInfo travel = AbilityRegistry.getAbilityInfo("door:c");
+        Binding home = Binding.choices(travel).get(1);
+        assertEquals("Дім", home.detail().getString());
+        travel.locked(true).lockedBy("Печатка");
+        assertEquals("Печатка", home.detail().getString());
+        assertEquals("Дім", home.label().getString());
+    }
+
     @Test void switchesAreSentApartAndWaitForTheAnswer() {
         AbilityInfo off = AbilityRegistry.getAbilityInfo("sun:b");
         AbilityInfo on = AbilityRegistry.getAbilityInfo("sun:a");

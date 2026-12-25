@@ -73,7 +73,7 @@ public class Binding {
     }
 
     /** Casts in whatever mode the server has selected. */
-    private boolean isPlain() {
+    public boolean isPlain() {
         return category.isEmpty() && !leftClick;
     }
 
@@ -84,7 +84,11 @@ public class Binding {
 
     /** What it is called among its {@link #choices}. */
     public Component label() {
-        return isPlain() ? Component.translatable("screen.coi.mode_current") : detail();
+        return isPlain() ? Component.translatable("screen.coi.mode_current") : modeName();
+    }
+
+    private Component modeName() {
+        return leftClick ? Component.translatable("screen.coi.mode_left_click") : Component.literal(mode().name());
     }
 
     public String name() {
@@ -95,10 +99,11 @@ public class Binding {
         return mode < 0 ? remembered : remembered.substring(0, mode);
     }
 
+    /** The line under its name: why it cannot be cast, else its mode. */
     public Component detail() {
         if (!isAvailable()) return Component.translatable("screen.coi.unavailable");
-        if (leftClick) return Component.translatable("screen.coi.mode_left_click");
-        if (!category.isEmpty()) return Component.literal(mode().name());
+        if (isShut()) return info().lockReason();
+        if (!isPlain()) return modeName();
         if (!AbilityCategories.get(abilityId).isEmpty()) return Component.translatable("screen.coi.mode_current");
         return AbilityInfo.KIND_ACTIVE.equals(info().kind()) ? Component.empty() : Component.translatable("screen.coi.on_off");
     }

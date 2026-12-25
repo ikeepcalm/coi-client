@@ -4,7 +4,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
-import dev.ua.ikeepcalm.coi.screen.ScreenInput;
+import dev.ua.ikeepcalm.coi.screen.MovementKeys;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
 import dev.ua.ikeepcalm.coi.ui.BookArt;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
@@ -29,6 +29,7 @@ public class AbilityWheelScreen extends Screen {
     private static final int LINE = 10;
 
     private final long openTime = System.currentTimeMillis();
+    private MovementKeys movement;
     private int ticksOpen;
     private int middleX;
     private int middleY;
@@ -51,6 +52,7 @@ public class AbilityWheelScreen extends Screen {
     @Override
     protected void init() {
         this.minecraft.mouseHandler.releaseMouse();
+        if (movement == null) movement = new MovementKeys(this.minecraft.options);
         middleX = width / 2;
         middleY = height / 2;
         int slots = AbilityBindings.slots(Board.WHEEL);
@@ -62,7 +64,7 @@ public class AbilityWheelScreen extends Screen {
     @Override
     public void tick() {
         ticksOpen++;
-        ScreenInput.keepMovementKeysAlive(this.minecraft);
+        movement.tick();
 
         if (ticksOpen > 2 && !CoiKeyBindings.isKeyDown(CoiKeyBindings.abilityWheel)) {
             Binding chosen = chosen();
@@ -145,8 +147,7 @@ public class AbilityWheelScreen extends Screen {
         drawLines(graphics, names, foot - names.size() * LINE, EffectPaint.argb(chosen == null ? BookArt.CREAM : BookArt.GOLD, alpha));
         if (chosen == null) return;
         boolean locked = chosen.isAvailable() && chosen.isShut();
-        Component detail = locked ? chosen.info().lockReason() : chosen.detail();
-        drawLines(graphics, BookArt.wrap(font, detail.getString(), room, 2), foot + 2,
+        drawLines(graphics, BookArt.wrap(font, chosen.detail().getString(), room, 2), foot + 2,
                 EffectPaint.argb(locked ? BookArt.WARNING : BookArt.CREAM, alpha));
     }
 

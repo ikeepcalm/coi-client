@@ -52,7 +52,7 @@ public class GestureScreen extends Screen {
     private Component resultText;
     private int resultColor = 0xFFFFFF;
     private int ticksOpen = 0;
-    private boolean cursorPositioned = false;
+    private MovementKeys movement;
 
     public GestureScreen() {
         super(Component.translatable("screen.coi.gesture_draw_hint"));
@@ -62,8 +62,8 @@ public class GestureScreen extends Screen {
     protected void init() {
         super.init();
         this.minecraft.mouseHandler.releaseMouse();
-        if (!cursorPositioned) {
-            cursorPositioned = true;
+        if (movement == null) {
+            movement = new MovementKeys(this.minecraft.options);
             positionCursorAboveCrosshair();
         }
     }
@@ -77,7 +77,7 @@ public class GestureScreen extends Screen {
     @Override
     public void tick() {
         ticksOpen++;
-        ScreenInput.keepMovementKeysAlive(this.minecraft);
+        movement.tick();
 
         if (phase == Phase.DRAWING) {
             if (ticksOpen > 2 && !CoiKeyBindings.isKeyDown(CoiKeyBindings.gestureCast)) {
@@ -110,7 +110,12 @@ public class GestureScreen extends Screen {
             return;
         }
 
+        // a locked one is asked for all the same: the server says why it refuses
         CoiKeyBindings.useAbility(ability.stored());
+        if (ability.isShut()) {
+            fail(ability.info().lockReason());
+            return;
+        }
         phase = Phase.SUCCESS;
         resultTime = System.currentTimeMillis();
         resultColor = AbilityInfo.pathwayColor(ability.abilityId()) & 0xFFFFFF;
