@@ -4,14 +4,15 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityCategories;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
+import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.ServerCapabilities;
 import dev.ua.ikeepcalm.coi.network.payload.JsonPayload;
 import dev.ua.ikeepcalm.coi.screen.GestureScreen;
-import dev.ua.ikeepcalm.coi.screen.ability.AbilityBindingScreen;
 import dev.ua.ikeepcalm.coi.screen.ability.AbilityWheelScreen;
+import dev.ua.ikeepcalm.coi.screen.controls.ControlsScreen;
 import dev.ua.ikeepcalm.coi.screen.debug.AppearanceDebugScreen;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -28,7 +29,7 @@ import java.nio.FloatBuffer;
 /**
  * The mod's keymappings and what pressing one does.
  * <p>
- * All {@link AbilityBindings#MAX_ABILITIES} ability keys are registered up front even though
+ * As many ability keys as {@link Board#KEYS} can hold are registered up front even though
  * only {@code activeAbilitySlots} of them are read: a keymapping can only be registered at
  * init, so lowering the slot count hides a binding rather than removing it. Presses are
  * edge-triggered by hand rather than through {@code consumeClick}, because the wheel and the
@@ -37,11 +38,11 @@ import java.nio.FloatBuffer;
 public class CoiKeyBindings {
 
     // Indices into the edge-trigger array past the ability keys, not ability slots
-    private static final int PRESS_BINDING_SCREEN = AbilityBindings.MAX_ABILITIES;
-    private static final int PRESS_DEBUG_SCREEN = AbilityBindings.MAX_ABILITIES + 1;
-    private static final int TRACKED_KEYS = AbilityBindings.MAX_ABILITIES + 2;
+    private static final int PRESS_CONTROLS = Board.KEYS.most();
+    private static final int PRESS_DEBUG_SCREEN = PRESS_CONTROLS + 1;
+    private static final int PRESS_NEXT_SET = PRESS_CONTROLS + 2;
+    private static final int TRACKED_KEYS = PRESS_CONTROLS + 3;
 
-    /** Slots 7+ default unbound: the player assigns keys in vanilla Controls. */
     private static final int[] DEFAULT_ABILITY_KEYS = {
             InputConstants.KEY_Z,
             InputConstants.KEY_X,
@@ -52,11 +53,12 @@ public class CoiKeyBindings {
     };
 
     private static final boolean[] keyPressed = new boolean[TRACKED_KEYS];
-    private static final KeyMapping[] abilityKeys = new KeyMapping[AbilityBindings.MAX_ABILITIES];
+    private static final KeyMapping[] abilityKeys = new KeyMapping[Board.KEYS.most()];
 
     public static KeyMapping abilityMenu;
     public static KeyMapping abilityWheel;
     public static KeyMapping gestureCast;
+    public static KeyMapping nextSet;
     /** Null outside the development environment. */
     public static KeyMapping debugMenu;
 
@@ -66,7 +68,7 @@ public class CoiKeyBindings {
     public static void registerKeybindings() {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.parse("category.coi.abilities"));
 
-        for (int i = 0; i < AbilityBindings.MAX_ABILITIES; i++) {
+        for (int i = 0; i < abilityKeys.length; i++) {
             int defaultKey = i < DEFAULT_ABILITY_KEYS.length
                     ? DEFAULT_ABILITY_KEYS[i] : InputConstants.UNKNOWN.getValue();
             abilityKeys[i] = register("key.coi.ability" + (i + 1), defaultKey, category);
@@ -75,6 +77,7 @@ public class CoiKeyBindings {
         abilityMenu = register("screen.coi.ability_binding", InputConstants.KEY_K, category);
         abilityWheel = register("key.coi.ability_wheel", InputConstants.KEY_G, category);
         gestureCast = register("key.coi.gesture", InputConstants.KEY_LALT, category);
+        nextSet = register("key.coi.next_set", InputConstants.UNKNOWN.getValue(), category);
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             debugMenu = register("screen.coi.effect_debug", InputConstants.KEY_F8, category);
@@ -87,12 +90,13 @@ public class CoiKeyBindings {
     }
 
     public static void tickKeys(Minecraft client) {
-        for (int i = 0; i < AbilityBindings.getActiveAbilitySlots(); i++) {
+        for (int i = 0; i < AbilityBindings.slots(Board.KEYS); i++) {
             int slot = i;
-            onPress(i, abilityKeys[i], () -> useAbility(AbilityBindings.getBoundAbility(slot)));
+            onPress(i, abilityKeys[i], () -> useAbility(AbilityBindings.get(Board.KEYS, slot)));
         }
 
-        onPress(PRESS_BINDING_SCREEN, abilityMenu, () -> client.gui.setScreen(new AbilityBindingScreen(null)));
+        onPress(PRESS_CONTROLS, abilityMenu, () -> client.gui.setScreen(new ControlsScreen()));
+        onPress(PRESS_NEXT_SET, nextSet, () -> chooseNextSet(client.player));
 
         if (debugMenu != null) {
             onPress(PRESS_DEBUG_SCREEN, debugMenu, () -> client.gui.setScreen(new AppearanceDebugScreen(null)));
@@ -102,9 +106,14 @@ public class CoiKeyBindings {
             client.gui.setScreen(new AbilityWheelScreen());
         }
 
-        if (gestureCast.isDown() && client.gui.screen() == null && AbilityBindings.hasAnyGestureBound()) {
+        if (gestureCast.isDown() && client.gui.screen() == null && !AbilityBindings.isEmpty(Board.DRAWING)) {
             client.gui.setScreen(new GestureScreen());
         }
+    }
+
+    private static void chooseNextSet(LocalPlayer player) {
+        AbilityBindings.chooseSet((AbilityBindings.set() + 1) % AbilityBindings.SETS.size());
+        player.sendOverlayMessage(Component.translatable("screen.coi.set_chosen", AbilityBindings.SETS.get(AbilityBindings.set())));
     }
 
     /** Runs {@code action} on the frame the key goes down, not again until it is released. */
@@ -138,7 +147,7 @@ public class CoiKeyBindings {
         } else {
             // A passive is asked for the state wanted, so a repeated packet cannot flip it back
             AbilityInfo info = AbilityRegistry.getAbilityInfo(key);
-            if (info != null && AbilityInfo.KIND_PASSIVE.equals(info.kind())) use.addProperty("active", !info.active());
+            if (info != null && info.isPassive()) use.addProperty("active", !info.active());
         }
         ClientPlayNetworking.send(new JsonPayload(CoiNetworking.USE, use.toString()));
     }

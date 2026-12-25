@@ -3,6 +3,7 @@ package dev.ua.ikeepcalm.coi.network;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.ua.ikeepcalm.coi.CoiClient;
+import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
@@ -31,7 +32,10 @@ public class CoiNetworking {
         for (var channel : List.of(USE, REQUEST, HELLO)) {
             PayloadTypeRegistry.serverboundPlay().register(channel, JsonPayload.codec(channel));
         }
-        receive("abilities", AbilityRegistry::handleAbilities);
+        receive("abilities", json -> {
+            AbilityRegistry.handleAbilities(json);
+            AbilityBindings.tellAboutDroppedBindings();
+        });
         receive("cooldown", AbilityRegistry::handleCooldown);
         receive("state", AbilityRegistry::handleState);
         receive("conditions", BeyonderState::update);
@@ -68,6 +72,14 @@ public class CoiNetworking {
     public static void sendHello() {
         if (Minecraft.getInstance().player == null) return;
         ClientPlayNetworking.send(new JsonPayload(HELLO, ClientFeatures.helloJson()));
+    }
+
+    public static void switchPassive(String key, boolean active) {
+        if (!ClientPlayNetworking.canSend(USE)) return;
+        JsonObject use = new JsonObject();
+        use.addProperty("key", key);
+        use.addProperty("active", active);
+        ClientPlayNetworking.send(new JsonPayload(USE, use.toString()));
     }
 
     public static void requestAbilitiesFromServer() {

@@ -3,6 +3,7 @@ package dev.ua.ikeepcalm.coi.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
+import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer;
@@ -91,7 +92,7 @@ public class GestureScreen extends Screen {
             return;
         }
 
-        String ability = AbilityBindings.getGestureAbility(type);
+        String ability = AbilityBindings.get(Board.DRAWING, type.ordinal());
         if (ability == null) {
             fail(Component.translatable("screen.coi.gesture_unbound", type.displayName()));
             return;
@@ -223,7 +224,7 @@ public class GestureScreen extends Screen {
         List<GestureType> bound = new ArrayList<>();
         List<Integer> widths = new ArrayList<>();
         for (GestureType type : GestureType.values()) {
-            String ability = AbilityBindings.getGestureAbility(type);
+            String ability = AbilityBindings.get(Board.DRAWING, type.ordinal());
             if (ability == null) continue;
             bound.add(type);
             widths.add(previewSize + 5 + this.font.width(AbilityInfo.extractDisplayName(ability)));
@@ -254,7 +255,7 @@ public class GestureScreen extends Screen {
             int x = this.width / 2 - row[2] / 2;
             for (int i = row[0]; i < row[1]; i++) {
                 GestureType type = bound.get(i);
-                String name = AbilityInfo.extractDisplayName(AbilityBindings.getGestureAbility(type));
+                String name = AbilityInfo.extractDisplayName(AbilityBindings.get(Board.DRAWING, type.ordinal()));
                 type.drawPreview(graphics, x, y, previewSize, EffectPaint.argb(0xFFFFFF, shapeAlpha));
                 graphics.text(this.font, name, x + previewSize + 5, y + 2, EffectPaint.argb(0xAAAAAA, textAlpha));
                 x += widths.get(i) + gap;

@@ -5,14 +5,17 @@ import com.google.gson.JsonObject;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityCategories;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.Pathways;
+import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
 import dev.ua.ikeepcalm.coi.util.JsonRead;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * The server-provided ability catalogue and each ability's live state.
@@ -22,14 +25,12 @@ public class AbilityRegistry {
     private AbilityRegistry() {
     }
 
-    private static final List<String> availableAbilities = new ArrayList<>();
     private static final Map<String, AbilityInfo> abilityInfoMap = new HashMap<>();
 
     private static final Map<String, Long> cooldownEnds = new HashMap<>();
     private static long gcdEnd;
 
     public static void reset() {
-        availableAbilities.clear();
         abilityInfoMap.clear();
         AbilityCategories.clear();
         cooldownEnds.clear();
@@ -43,13 +44,12 @@ public class AbilityRegistry {
             AbilityInfo info = parseAbility(entry);
             if (info == null) continue;
             AbilityCategories.read(info.abilityId(), entry);
-            storeAbility(info);
+            abilityInfoMap.put(info.abilityId(), info);
             int remaining = JsonRead.intOf(entry, "cooldownRemainingTicks");
             if (remaining > 0) startCooldown(info.abilityId(), remaining);
         }
         CoiLog.LOG.info("Total abilities loaded: {}", abilityInfoMap.size());
-        AbilityBindings.validateBoundAbilities();
-        AbilityBindings.tellAboutDroppedBindings();
+        AbilityBindings.refreshNames();
     }
 
     private static AbilityInfo parseAbility(JsonObject json) {
@@ -70,24 +70,12 @@ public class AbilityRegistry {
                 .sequence(JsonRead.intOf(json, "sequence", -1))
                 .active(JsonRead.bool(json, "active"))
                 .toggleable(JsonRead.bool(json, "toggleable"))
+                .temporary(JsonRead.bool(json, "temporary"))
                 .locked(JsonRead.bool(json, "locked"))
                 .lockedBy(JsonRead.string(json, "lockedBy"))
                 .blocked(JsonRead.bool(json, "blocked"))
                 .blockedBy(JsonRead.string(json, "blockedBy"))
                 .icon(JsonRead.string(json, "icon"));
-    }
-
-    private static void storeAbility(AbilityInfo info) {
-        availableAbilities.add(AbilityInfo.formatStored(info.abilityId(), info.englishName(), AbilityInfo.ACTION_EXECUTE));
-        if (info.hasLeftClick()) {
-            availableAbilities.add(AbilityInfo.formatStored(info.abilityId(),
-                    info.englishName() + " (Left Click)", AbilityInfo.ACTION_LEFT_CLICK));
-        }
-        abilityInfoMap.put(info.abilityId(), info);
-        for (var category : AbilityCategories.get(info.abilityId())) {
-            availableAbilities.add(AbilityInfo.formatCategory(info.abilityId(),
-                    info.englishName() + " · " + category.name(), category.id()));
-        }
     }
 
     /** Carries either a global cooldown or one ability's changes. */
@@ -103,12 +91,9 @@ public class AbilityRegistry {
                     .drainPerSecond(JsonRead.dbl(json, "selectedDrainPerSecond"))
                     .cooldownSeconds(JsonRead.intOf(json, "selectedCooldownSeconds"));
         }
-        if (json.has("castCategories")) {
-            availableAbilities.removeIf(option -> key.equals(AbilityInfo.extractId(option)));
-            storeAbility(info);
-        }
         if (json.has("active")) {
             info.active(JsonRead.bool(json, "active")).refused(JsonRead.string(json, "refused"));
+            PassiveSwitches.answered(info);
         }
     }
 
@@ -133,21 +118,26 @@ public class AbilityRegistry {
         return abilityInfoMap.values();
     }
 
-    public static List<String> getAvailableAbilities() {
-        return new ArrayList<>(availableAbilities);
+    /** The player's own pathway first, then by Sequence from 9 down, then by name. */
+    public static List<AbilityInfo> search(String query) {
+        String wanted = query.strip().toLowerCase(Locale.ROOT);
+        String own = BeyonderState.getPathway();
+        return abilityInfoMap.values().stream()
+                .filter(info -> matches(info, wanted))
+                .sorted(Comparator.comparing((AbilityInfo info) -> !info.pathway().equals(own))
+                        .thenComparing(info -> info.pathway())
+                        .thenComparing(info -> info.sequence(), Comparator.reverseOrder())
+                        .thenComparing(info -> info.localizedName(), String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
-    /** The live list, not the copy {@link #getAvailableAbilities()} hands out. */
-    static List<String> entries() {
-        return availableAbilities;
+    private static boolean matches(AbilityInfo info, String wanted) {
+        return Stream.concat(Stream.of(info.localizedName(), info.englishName(), info.pathway()),
+                        AbilityCategories.get(info.abilityId()).stream().map(AbilityCategories.Category::name))
+                .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(wanted));
     }
 
     public static AbilityInfo getAbilityInfo(String abilityId) {
         return abilityInfoMap.get(abilityId);
-    }
-
-    public static boolean hasLeftClick(String abilityIdWithName) {
-        AbilityInfo info = getAbilityInfo(AbilityInfo.extractId(abilityIdWithName));
-        return info != null && info.hasLeftClick();
     }
 }

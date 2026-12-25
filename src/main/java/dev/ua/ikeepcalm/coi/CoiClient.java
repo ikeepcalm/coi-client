@@ -4,6 +4,7 @@ import dev.ua.ikeepcalm.coi.config.ClientStateStore;
 import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
+import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 import dev.ua.ikeepcalm.coi.domain.form.FormModelLayers;
@@ -18,6 +19,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -59,6 +61,7 @@ public class CoiClient implements ClientModInitializer {
         AppearanceState.reset();
         ServerCapabilities.reset();
         AbilityRegistry.reset();
+        PassiveSwitches.reset();
         IconModels.clearCache();
         MythicalFormManager.clearAll();
     }
@@ -73,6 +76,7 @@ public class CoiClient implements ClientModInitializer {
             if (client.player == null) return;
 
             CoiKeyBindings.tickKeys(client);
+            PassiveSwitches.tick(System.currentTimeMillis(), CoiNetworking::switchPassive);
         });
     }
 
@@ -80,7 +84,7 @@ public class CoiClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModConfig.load();
         ClientStateStore.load();
-        AbilityBindings.load();
+        AbilityBindings.load(FabricLoader.getInstance().getConfigDir().resolve("coi_abilities.json"));
         CoiNetworking.registerPayloads();
         CoiKeyBindings.registerKeybindings();
         registerTickHandler();

@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.minecraft.network.chat.Component;
 
 /** One entry of the server's ability list. */
 @Getter
@@ -26,6 +27,7 @@ public class AbilityInfo {
     private int sequence = -1;
     private boolean active;
     private boolean toggleable;
+    private boolean temporary;
     private boolean locked;
     private String lockedBy = "";
     private boolean blocked;
@@ -47,6 +49,24 @@ public class AbilityInfo {
 
     public boolean isUnavailable() {
         return locked || blocked;
+    }
+
+    public boolean isPassive() {
+        return KIND_PASSIVE.equals(kind);
+    }
+
+    /** A passive without a switch: it can neither be turned off nor usefully bound. */
+    public boolean isAlwaysOn() {
+        return isPassive() && !toggleable;
+    }
+
+    public Component lockReason() {
+        if (locked && !lockedBy.isEmpty()) return Component.literal(lockedBy);
+        // an id of the server's, so only the ones with a text here are named
+        return switch (blockedBy) {
+            case "hanged", "devouring", "contract" -> Component.translatable("screen.coi.blocked_" + blockedBy);
+            default -> Component.translatable("screen.coi.locked");
+        };
     }
 
     public static String formatStored(String abilityId, String displayName, String action) {

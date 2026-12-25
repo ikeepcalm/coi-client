@@ -2,10 +2,12 @@ package dev.ua.ikeepcalm.coi.ui;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
-import dev.ua.ikeepcalm.coi.ui.EffectPaint;
+import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,7 +31,41 @@ public class AbilityIcons {
     );
     private static final String FALLBACK_CATEGORY = "uncategorized";
 
+    /** The face of a shut slot: laid over an icon it greys it out without showing an edge. */
+    private static final int SHUT_VEIL = 0xB837312D;
+    private static final int COOLDOWN_VEIL = 0x78FFFFFF;
+
     private AbilityIcons() {
+    }
+
+    /** The icon, grey while it cannot be cast. */
+    public static void draw(GuiGraphicsExtractor graphics, Binding binding, int x, int y, int size) {
+        AbilityInfo info = binding.info();
+        if (info == null || !drawItemModel(graphics, info.icon(), x, y, size)) {
+            drawCategoryIcon(graphics, info, x, y, size, 255);
+        }
+        if (!binding.isAvailable() || info.isUnavailable()) graphics.fill(x, y, x + size, y + size, SHUT_VEIL);
+    }
+
+    /** The icon with everything the server says about it: locked, on, cooling down. */
+    public static void draw(GuiGraphicsExtractor graphics, Font font, Binding binding, int x, int y, int size) {
+        draw(graphics, binding, x, y, size);
+        long cooldown = binding.cooldownMillis();
+        if (cooldown > 0) {
+            int height = Math.max(1, Math.round(size * binding.cooldownShare()));
+            graphics.fill(x, y + size - height, x + size, y + size, COOLDOWN_VEIL);
+            graphics.centeredText(font, shortTime(cooldown), x + size / 2 + 1, y + size / 2 - 4, 0xFFFFFFFF);
+        }
+        AbilityInfo info = binding.info();
+        if (info == null) return;
+        if (info.isUnavailable()) BookArt.sign(graphics, "lock", x + size - 2, y + size - 3);
+        if (info.active()) BookArt.sign(graphics, "lamp", x + size + 1, y);
+    }
+
+    private static Component shortTime(long millis) {
+        long seconds = (millis + 999) / 1000;
+        return seconds < 100 ? Component.literal(Long.toString(seconds))
+                : Component.translatable("screen.coi.minutes_short", (seconds + 59) / 60);
     }
 
     public static void draw(GuiGraphicsExtractor graphics, String abilityIdWithName, int x, int y, int size, int alpha) {

@@ -1,6 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.ability;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
+import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
@@ -60,7 +61,7 @@ public class AbilityWheelScreen extends Screen {
 
         if (ticksOpen > 2 && !CoiKeyBindings.isKeyDown(CoiKeyBindings.abilityWheel)) {
             if (selectedSlot != -1) {
-                String ability = AbilityBindings.getWheelAbility(selectedSlot);
+                String ability = AbilityBindings.get(Board.WHEEL, selectedSlot);
                 if (ability != null) {
                     CoiKeyBindings.useAbility(ability);
                 }
@@ -82,7 +83,7 @@ public class AbilityWheelScreen extends Screen {
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
-        int wheelSize = AbilityBindings.getWheelSize();
+        int wheelSize = AbilityBindings.slots(Board.WHEEL);
 
         long elapsed = System.currentTimeMillis() - openTime;
         float openP = EffectPaint.clamp(elapsed / (float) OPEN_MS, 0f, 1f);
@@ -120,7 +121,7 @@ public class AbilityWheelScreen extends Screen {
             int y = centerY + (int) (Math.sin(angle) * wheelRadius() * ease);
 
             boolean isSelected = i == selectedSlot;
-            String abilityIdWithName = AbilityBindings.getWheelAbility(i);
+            String abilityIdWithName = AbilityBindings.get(Board.WHEEL, i);
             int pathway = abilityIdWithName != null
                     ? AbilityInfo.pathwayColor(AbilityInfo.extractId(abilityIdWithName)) & 0xFFFFFF
                     : 0x777777;
@@ -160,7 +161,7 @@ public class AbilityWheelScreen extends Screen {
         if (alpha < 8) return;
 
         if (selectedSlot != -1) {
-            String abilityIdWithName = AbilityBindings.getWheelAbility(selectedSlot);
+            String abilityIdWithName = AbilityBindings.get(Board.WHEEL, selectedSlot);
             if (abilityIdWithName != null) {
                 String name = AbilityInfo.extractDisplayName(abilityIdWithName);
                 int pathway = AbilityInfo.pathwayColor(AbilityInfo.extractId(abilityIdWithName)) & 0xFFFFFF;

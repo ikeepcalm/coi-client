@@ -3,9 +3,9 @@ package dev.ua.ikeepcalm.coi.gametest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.ua.ikeepcalm.coi.config.AbilityConfig;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityCategories;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
+import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
@@ -16,10 +16,9 @@ import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.payload.JsonPayload;
 import dev.ua.ikeepcalm.coi.screen.GestureScreen;
-import dev.ua.ikeepcalm.coi.screen.ability.AbilityBindingScreen;
 import dev.ua.ikeepcalm.coi.screen.ability.AbilityWheelScreen;
+import dev.ua.ikeepcalm.coi.screen.controls.ControlsScreenTest;
 import dev.ua.ikeepcalm.coi.screen.debug.AppearanceDebugScreen;
-import dev.ua.ikeepcalm.coi.screen.settings.HudSettingsScreen;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -28,8 +27,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
@@ -75,6 +72,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
             screens();
             body();
             greet();
+            new ControlsScreenTest(context, this::send, received).run();
         }
     }
 
@@ -113,30 +111,30 @@ public class CoiClientGameTest implements FabricClientGameTest {
 
     private void bindings() {
         context.runOnClient(client -> {
-            AbilityBindings.setBoundAbility(0, "sun-9-0 - Old Ability");
-            AbilityBindings.load();
-            check(AbilityBindings.getBoundAbility(0) == null, "old id dropped");
-            check(Files.exists(FabricLoader.getInstance().getConfigDir().resolve(AbilityConfig.LEGACY_BACKUP)), "backup");
+            AbilityBindings.put(Board.KEYS, 0, "sun-9-0 - Old Ability");
+            AbilityBindings.load(FabricLoader.getInstance().getConfigDir().resolve("coi_abilities.json"));
+            check(AbilityBindings.get(Board.KEYS, 0) == null, "old id dropped");
+            check(Files.exists(FabricLoader.getInstance().getConfigDir().resolve(AbilityBindings.LEGACY_BACKUP)), "backup");
 
             bind(0, RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE);
             bind(1, FLARE, "Solar Flare", AbilityInfo.ACTION_LEFT_CLICK);
-            AbilityBindings.setBoundAbility(2, AbilityInfo.formatCategory("sun:sun-halo", "Sun Halo · Dawn", "dawn"));
+            AbilityBindings.put(Board.KEYS, 2, AbilityInfo.formatCategory("sun:sun-halo", "Sun Halo · Dawn", "dawn"));
             for (int i = 0; i < 6; i++) {
                 AbilityInfo info = AbilityRegistry.getAbilityInfo(KEYS.get(i * 3));
-                AbilityBindings.setWheelAbility(i, AbilityInfo.formatStored(info.abilityId(), info.englishName(), AbilityInfo.ACTION_EXECUTE));
+                AbilityBindings.put(Board.WHEEL, i, AbilityInfo.formatStored(info.abilityId(), info.englishName(), AbilityInfo.ACTION_EXECUTE));
             }
-            AbilityBindings.setGestureAbility(GestureType.CIRCLE.ordinal(), AbilityInfo.formatStored(FLARE, "Solar Flare", AbilityInfo.ACTION_EXECUTE));
-            AbilityBindings.setGestureAbility(GestureType.V.ordinal(), AbilityInfo.formatStored(RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE));
+            AbilityBindings.put(Board.DRAWING, GestureType.CIRCLE.ordinal(), AbilityInfo.formatStored(FLARE, "Solar Flare", AbilityInfo.ACTION_EXECUTE));
+            AbilityBindings.put(Board.DRAWING, GestureType.V.ordinal(), AbilityInfo.formatStored(RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE));
         });
 
         send("abilities", "{\"abilities\":[]}");
-        context.runOnClient(client -> check(AbilityBindings.getBoundAbility(0).startsWith(RADIANCE)
-                && AbilityBindings.getWheelAbility(0) != null, "bindings survive an empty list"));
+        context.runOnClient(client -> check(AbilityBindings.get(Board.KEYS, 0).startsWith(RADIANCE)
+                && AbilityBindings.get(Board.WHEEL, 0) != null, "bindings survive an empty list"));
         send("abilities", abilities());
     }
 
     private static void bind(int slot, String key, String name, String action) {
-        AbilityBindings.setBoundAbility(slot, AbilityInfo.formatStored(key, name, action));
+        AbilityBindings.put(Board.KEYS, slot, AbilityInfo.formatStored(key, name, action));
     }
 
     private void casting() {
@@ -159,17 +157,6 @@ public class CoiClientGameTest implements FabricClientGameTest {
     }
 
     private void screens() {
-        context.setScreen(() -> new AbilityBindingScreen(null));
-        context.waitTicks(10);
-        context.takeScreenshot("binding");
-        // The first slot row, under the tabs and the banner
-        context.runOnClient(client -> client.gui.screen().mouseClicked(
-                new MouseButtonEvent(client.gui.screen().width / 2.0, 92, new MouseButtonInfo(1, 0)), false));
-        context.waitTicks(5);
-        context.takeScreenshot("picker");
-        context.setScreen(() -> new HudSettingsScreen(null));
-        context.waitTicks(5);
-        context.takeScreenshot("settings");
         context.setScreen(() -> new AppearanceDebugScreen(null));
         context.waitTicks(5);
         context.takeScreenshot("preview");
@@ -228,7 +215,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             check(AbilityRegistry.getAbilities().isEmpty() && !BeyonderState.hasIdentity(), "per-server state reset");
             check(client.player != null && MythicalFormManager.getForm(client.player.getUUID().toString()) == null, "forms reset");
-            check(AbilityBindings.getBoundAbility(0) != null, "bindings survive a server switch");
+            check(AbilityBindings.get(Board.KEYS, 0) != null, "bindings survive a server switch");
         });
     }
 

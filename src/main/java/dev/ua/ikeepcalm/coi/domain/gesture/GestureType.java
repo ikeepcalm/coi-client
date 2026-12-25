@@ -95,11 +95,15 @@ public enum GestureType {
      * Scaled into a size×size box.
      */
     public void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int size, int color) {
+        drawPreview(graphics, x, y, size, color, 1);
+    }
+
+    public void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int size, int color, int thickness) {
         for (int i = 1; i < preview.length; i++) {
             EffectPaint.line(graphics,
                     x + preview[i - 1][0] * size, y + preview[i - 1][1] * size,
                     x + preview[i][0] * size, y + preview[i][1] * size,
-                    color, 1);
+                    color, thickness);
         }
     }
 }
