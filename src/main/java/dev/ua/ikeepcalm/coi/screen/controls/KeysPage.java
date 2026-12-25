@@ -4,7 +4,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -35,7 +35,7 @@ class KeysPage extends RowsPage {
         this.mouseY = mouseY;
         super.drawBoard(graphics, mouseX, mouseY);
         String count = Component.translatable("screen.coi.key_count", AbilityBindings.slots(board)).getString();
-        graphics.text(font, count, boardX + (boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT - 2, BookArt.INK, false);
+        graphics.text(font, count, boardX + (boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT - 2, ControlsArt.CREAM, false);
     }
 
     private static ScreenRectangle cap(ScreenRectangle row) {
@@ -56,8 +56,8 @@ class KeysPage extends RowsPage {
             return;
         }
         String text = screen.keyCaps.text(key);
-        BookArt.sprite(graphics, "tray", x, y + TILE - 9, font.width(text) + 3, 9);
-        graphics.text(font, text, x + 2, y + TILE - 8, BookArt.CREAM, false);
+        ControlsArt.sprite(graphics, "tray", x, y + TILE - 9, font.width(text) + 3, 9);
+        graphics.text(font, text, x + 2, y + TILE - 8, ControlsArt.CREAM, false);
     }
 
     @Override

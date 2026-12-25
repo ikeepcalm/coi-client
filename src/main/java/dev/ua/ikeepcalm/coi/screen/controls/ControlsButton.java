@@ -1,6 +1,6 @@
 package dev.ua.ikeepcalm.coi.screen.controls;
 
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
@@ -16,9 +16,10 @@ import java.util.List;
 
 @Setter
 @Accessors(fluent = true)
-class BookButton extends AbstractButton {
+class ControlsButton extends AbstractButton {
 
     static final int GAP = 4;
+    private static final int DULL = 0xA014111C;
 
     private final Runnable onPress;
     private String sign;
@@ -27,7 +28,7 @@ class BookButton extends AbstractButton {
     private boolean green;
     private Component tip;
 
-    BookButton(int x, int y, int width, int height, Component label, Runnable onPress) {
+    ControlsButton(int x, int y, int width, int height, Component label, Runnable onPress) {
         super(x, y, width, height, label);
         this.onPress = onPress;
     }
@@ -41,19 +42,20 @@ class BookButton extends AbstractButton {
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
         boolean lit = isHovered() || isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
-        BookArt.sprite(graphics, sprite(lit), getX(), getY(), getWidth(), getHeight());
+        ControlsArt.sprite(graphics, sprite(lit), getX(), getY(), getWidth(), getHeight());
 
-        int signWidth = sign == null ? 0 : BookArt.width(sign);
+        int signWidth = sign == null ? 0 : ControlsArt.width(sign);
         int textWidth = worded ? font.width(getMessage()) : 0;
         int gap = signWidth > 0 && textWidth > 0 ? GAP : 0;
         int left = getX() + (getWidth() - signWidth - gap - textWidth) / 2;
         int middle = getY() + getHeight() / 2;
-        if (sign != null) BookArt.sign(graphics, sign, left + signWidth / 2, middle);
+        if (sign != null) ControlsArt.sign(graphics, sign, left + signWidth / 2, middle);
         if (worded) {
-            graphics.text(font, getMessage(), left + signWidth + gap, middle - 4, active && chosen ? BookArt.GOLD : BookArt.CREAM);
+            graphics.text(font, getMessage(), left + signWidth + gap, middle - 4, active && chosen ? ControlsArt.GOLD : ControlsArt.CREAM, false);
         }
+        if (!active) graphics.fill(getX() + 3, getY() + 3, getRight() - 3, getBottom() - 4, DULL);
         if (isHovered() && tip != null) {
-            BookArt.tooltip(graphics, font, List.of(tip), graphics.mouseX(), graphics.mouseY());
+            ControlsArt.tooltip(graphics, font, List.of(tip), graphics.mouseX(), graphics.mouseY());
         }
     }
 

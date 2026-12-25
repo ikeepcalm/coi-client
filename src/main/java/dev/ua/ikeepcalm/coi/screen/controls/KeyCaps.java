@@ -1,7 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.RequiredArgsConstructor;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -26,7 +26,6 @@ class KeyCaps {
     static final int WIDTH = 22;
     static final int HEIGHT = 20;
     private static final int TEXT_WIDTH = 16;
-    private static final int TEXT_INK = 0xFF3C3A36;
 
     private final ControlsScreen screen;
     private final Font font = Minecraft.getInstance().font;
@@ -52,26 +51,26 @@ class KeyCaps {
     /** @param waitingWidth how wide it grows to show its question */
     void draw(GuiGraphicsExtractor graphics, KeyMapping key, ScreenRectangle cap, int waitingWidth, boolean hovered) {
         if (isWaiting(key)) {
-            BookArt.sprite(graphics, "key_wait", cap.left(), cap.top(), waitingWidth, HEIGHT);
-            String prompt = BookArt.cut(font, Component.translatable("screen.coi.press_a_key").getString(), waitingWidth - 6);
-            graphics.text(font, prompt, cap.left() + (waitingWidth - font.width(prompt) + 1) / 2, cap.top() + 4, BookArt.INK, false);
+            ControlsArt.sprite(graphics, "key_wait", cap.left(), cap.top(), waitingWidth, HEIGHT);
+            String prompt = ControlsArt.cut(font, Component.translatable("screen.coi.press_a_key").getString(), waitingWidth - 6);
+            graphics.text(font, prompt, cap.left() + (waitingWidth - font.width(prompt) + 1) / 2, cap.top() + 4, ControlsArt.ON_GOLD, false);
             return;
         }
         List<Component> clashes = clashes(key);
         boolean red = key.isUnbound() || !clashes.isEmpty();
-        BookArt.sprite(graphics, red ? "key_clash" : hovered ? "key_hover" : "key", cap.left(), cap.top(), WIDTH, HEIGHT);
+        ControlsArt.sprite(graphics, red ? "key_clash" : hovered ? "key_hover" : "key", cap.left(), cap.top(), WIDTH, HEIGHT);
         String text = text(key);
-        graphics.text(font, text, cap.left() + (WIDTH - font.width(text) + 1) / 2, cap.top() + 4, red ? BookArt.CREAM : TEXT_INK, false);
+        graphics.text(font, text, cap.left() + (WIDTH - font.width(text) + 1) / 2, cap.top() + 4, ControlsArt.CREAM, false);
         if (hovered && !isWaiting()) drawTip(graphics, key, clashes);
     }
 
     private void drawTip(GuiGraphicsExtractor graphics, KeyMapping key, List<Component> clashes) {
         List<Component> lines = new ArrayList<>();
-        lines.add((key.isUnbound() ? Component.translatable("screen.coi.no_key") : key.getTranslatedKeyMessage().copy()).withColor(BookArt.GOLD));
+        lines.add((key.isUnbound() ? Component.translatable("screen.coi.no_key") : key.getTranslatedKeyMessage().copy()).withColor(ControlsArt.GOLD));
         for (Component clash : clashes) {
-            lines.add(Component.translatable("screen.coi.key_clash", clash).withColor(BookArt.WARNING));
+            lines.add(Component.translatable("screen.coi.key_clash", clash).withColor(ControlsArt.WARNING));
         }
-        BookArt.tooltip(graphics, font, lines, graphics.mouseX(), graphics.mouseY());
+        ControlsArt.tooltip(graphics, font, lines, graphics.mouseX(), graphics.mouseY());
     }
 
     // as in Minecraft's controls, two keys on their defaults do not clash

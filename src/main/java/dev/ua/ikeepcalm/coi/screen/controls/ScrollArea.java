@@ -1,6 +1,6 @@
 package dev.ua.ikeepcalm.coi.screen.controls;
 
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.Setter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -45,8 +45,8 @@ class ScrollArea {
 
     void drawBar(GuiGraphicsExtractor graphics) {
         if (hidden() == 0) return;
-        BookArt.sprite(graphics, "scroll_track", x + width - BAR, y, BAR, height);
-        BookArt.sprite(graphics, "scroll_thumb", x + width - BAR, y + (height - thumb()) * offset / hidden(), BAR, thumb());
+        ControlsArt.sprite(graphics, "scroll_track", x + width - BAR, y, BAR, height);
+        ControlsArt.sprite(graphics, "scroll_thumb", x + width - BAR, y + (height - thumb()) * offset / hidden(), BAR, thumb());
     }
 
     private int thumb() {

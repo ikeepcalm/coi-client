@@ -9,7 +9,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.domain.ability.service.HeldBinding;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
 import dev.ua.ikeepcalm.coi.ui.BindingRow;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -86,7 +86,7 @@ abstract class BoardPage extends Page {
     }
 
     private void addCounterButton(int buttonX, int top, String sign, String label, int slots) {
-        BookButton button = new BookButton(buttonX, top, COUNTER_WIDTH, COUNTER_HEIGHT, Component.translatable(label), () -> {
+        ControlsButton button = new ControlsButton(buttonX, top, COUNTER_WIDTH, COUNTER_HEIGHT, Component.translatable(label), () -> {
             AbilityBindings.resize(board, slots);
             screen.refresh();
         }).sign(sign).worded(false);
@@ -99,7 +99,7 @@ abstract class BoardPage extends Page {
     abstract void drawBoard(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
     void drawBoundMark(GuiGraphicsExtractor graphics, int slot, int x, int y) {
-        BookArt.sign(graphics, "bound", x + 3, y + TILE - 3);
+        ControlsArt.sign(graphics, "bound", x + 3, y + TILE - 3);
     }
 
     Binding bound(int slot) {
@@ -114,9 +114,9 @@ abstract class BoardPage extends Page {
         Binding tile = tileAt(mouseX, mouseY);
         describe(screen.held != null ? screen.held.binding() : inSlot != null ? inSlot : tile);
 
-        BookArt.sprite(graphics, "page", x, y, leftWidth, height - STRIP - GAP);
-        BookArt.sprite(graphics, "page", x, y + height - STRIP, leftWidth, STRIP);
-        BookArt.sprite(graphics, "page", boardX, y, boardWidth, height);
+        ControlsArt.sprite(graphics, "panel", x, y, leftWidth, height - STRIP - GAP);
+        ControlsArt.sprite(graphics, "panel", x, y + height - STRIP, leftWidth, STRIP);
+        ControlsArt.sprite(graphics, "panel", boardX, y, boardWidth, height);
         drawSearch(graphics);
         drawShelf(graphics, mouseX, mouseY);
         if (subject != null) drawStrip(graphics, mouseX, mouseY);
@@ -143,9 +143,9 @@ abstract class BoardPage extends Page {
         if (screen.held != null || bound(slot) == null) return;
         ScreenRectangle button = removeButton(slot);
         if (onRemoveButton(slot, mouseX, mouseY)) {
-            BookArt.sprite(graphics, "row_hover", button.left(), button.top(), button.width(), button.height());
+            ControlsArt.sprite(graphics, "row_hover", button.left(), button.top(), button.width(), button.height());
         }
-        BookArt.sign(graphics, "remove", button.left() + button.width() / 2, button.top() + button.height() / 2);
+        ControlsArt.sign(graphics, "remove", button.left() + button.width() / 2, button.top() + button.height() / 2);
     }
 
     private void describe(Binding next) {
@@ -177,7 +177,7 @@ abstract class BoardPage extends Page {
             String head = groupHead(info, onePathway);
             if (!head.equals(group)) {
                 tileY += TILE + GROUP_GAP;
-                graphics.text(font, BookArt.cut(font, head, shelf.width - ScrollArea.BAR), shelf.x, tileY + 1, BookArt.INK, false);
+                graphics.text(font, ControlsArt.cut(font, head, shelf.width - ScrollArea.BAR), shelf.x, tileY + 1, ControlsArt.CREAM, false);
                 tileY += GROUP_HEAD;
                 column = 0;
                 group = head;
@@ -204,9 +204,9 @@ abstract class BoardPage extends Page {
         tiles.put(new ScreenRectangle(tileX, tileY, TILE, TILE), tile);
         boolean held = screen.held != null && screen.held.binding().abilityId().equals(info.abilityId());
         boolean hovered = shelf.contains(mouseX, mouseY) && contains(tileX, tileY, TILE, TILE, mouseX, mouseY);
-        BookArt.sprite(graphics, held ? "tile_held" : hovered ? "tile_hover" : "tile", tileX, tileY, TILE, TILE);
+        ControlsArt.sprite(graphics, held ? "tile_held" : hovered ? "tile_hover" : "tile", tileX, tileY, TILE, TILE);
         AbilityIcons.draw(graphics, font, tile, tileX + 2, tileY + 2, 16);
-        if (tile.hasModes()) BookArt.sign(graphics, "modes", tileX + TILE - 6, tileY + TILE - 2);
+        if (tile.hasModes()) ControlsArt.sign(graphics, "modes", tileX + TILE - 6, tileY + TILE - 2);
         Integer slot = boundAt.get(info.abilityId());
         if (slot != null) drawBoundMark(graphics, slot, tileX, tileY);
     }
@@ -217,8 +217,8 @@ abstract class BoardPage extends Page {
         int textWidth = leftWidth - 2 * PAD - 22;
         AbilityInfo info = subject.info();
         AbilityIcons.draw(graphics, font, subject, stripX, stripY + 6, 16);
-        graphics.text(font, BookArt.cut(font, subject.name(), textWidth), stripX + 20, stripY + 5, BookArt.INK, false);
-        graphics.text(font, BookArt.cut(font, facts(info), textWidth), stripX + 20, stripY + 15, BookArt.FADED, false);
+        graphics.text(font, ControlsArt.cut(font, subject.name(), textWidth), stripX + 20, stripY + 5, ControlsArt.CREAM, false);
+        graphics.text(font, ControlsArt.cut(font, facts(info), textWidth), stripX + 20, stripY + 15, ControlsArt.QUIET, false);
 
         choices.clear();
         moreChoices = null;
@@ -243,19 +243,19 @@ abstract class BoardPage extends Page {
         int choiceX = x + PAD;
         for (; next < all.size(); next++) {
             Binding choice = all.get(next);
-            String text = BookArt.cut(font, choice.label().getString(), LONGEST_CHOICE);
+            String text = ControlsArt.cut(font, choice.label().getString(), LONGEST_CHOICE);
             int choiceWidth = font.width(text) + 12;
             boolean last = next == all.size() - 1 && firstChoice == 0;
             if (choiceX + choiceWidth > right - (last ? 0 : moreWidth) && choiceX > x + PAD) break;
             ScreenRectangle place = new ScreenRectangle(choiceX, choiceY, choiceWidth, CHOICE_HEIGHT);
-            BookArt.choice(graphics, font, text, place, choice.equals(subject), place.containsPoint(mouseX, mouseY));
+            ControlsArt.choice(graphics, font, text, place, choice.equals(subject), place.containsPoint(mouseX, mouseY));
             choices.put(place, choice);
             choiceX += choiceWidth + 3;
         }
         nextChoice = next == all.size() ? 0 : next;
         if (nextChoice == firstChoice) return;
         moreChoices = new ScreenRectangle(right - moreWidth, choiceY, moreWidth, CHOICE_HEIGHT);
-        BookArt.choice(graphics, font, ">", moreChoices, false, moreChoices.containsPoint(mouseX, mouseY));
+        ControlsArt.choice(graphics, font, ">", moreChoices, false, moreChoices.containsPoint(mouseX, mouseY));
     }
 
     private Binding tileAt(double mouseX, double mouseY) {

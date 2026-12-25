@@ -35,13 +35,13 @@ One source root, `src/main/java/dev/ua/ikeepcalm/coi/`, with the entry point `Co
 | `domain/`  | what the mod knows: `ability` `appearance` `beyonder` `form` `gesture`                                  |
 | `input/`   | the keymappings and what pressing one does                                                              |
 | `screen/`  | `controls/` (the K window), `ability/` (the held wheel), `GestureScreen`, `title/`, `debug/`            |
-| `ui/`      | drawing shared by the screens: `BookArt` (sprites, text colours, tooltip), `AbilityIcons`, `WheelRing`  |
+| `ui/`      | drawing shared by the screens: `ControlsArt` (sprites, text colours, tooltip), `AbilityIcons`, `WheelRing`  |
 | `mixin/`   | every mixin and accessor                                                                                |
 | `util/`    | the logger, JSON and config reads, `duck/`, `hooks/` (Discord)                                          |
 
 Unit tests are in `src/test`, the real-client test in `src/gametest` (a test of a screen sits in that
 screen's package). Sprites in `textures/gui/sprites/controls` are written by `tools/controls_art.py`:
-change the script, not the pictures.
+change the script, not the pictures. All the mod draws itself wears the look of the server's HUD: ink plates, brass rims (mysterria-hud, the `/hud` window).
 
 ## Critical rules
 

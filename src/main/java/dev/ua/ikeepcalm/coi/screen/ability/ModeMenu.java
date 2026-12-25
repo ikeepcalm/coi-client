@@ -1,7 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.ability;
 
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import dev.ua.ikeepcalm.coi.ui.WheelRing;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -99,8 +99,8 @@ class ModeMenu {
     void draw(GuiGraphicsExtractor graphics, Font font, Binding chosen) {
         for (int i = 0; i < places.size(); i++) {
             ScreenRectangle place = places.get(i);
-            String label = BookArt.cut(font, choices.get(i).label().getString(), place.width() - PADDING / 2);
-            BookArt.choice(graphics, font, label, place, choices.get(i).equals(chosen), false);
+            String label = ControlsArt.cut(font, choices.get(i).label().getString(), place.width() - PADDING / 2);
+            ControlsArt.choice(graphics, font, label, place, choices.get(i).equals(chosen), false);
         }
     }
 }

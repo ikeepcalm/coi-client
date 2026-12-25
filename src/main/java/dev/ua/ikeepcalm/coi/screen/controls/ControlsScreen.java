@@ -6,7 +6,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -47,10 +47,10 @@ public class ControlsScreen extends Screen {
     HeldBinding held;
     private Component notice;
 
-    private int bookX;
-    private int bookY;
-    private int bookWidth;
-    private int bookHeight;
+    private int windowX;
+    private int windowY;
+    private int windowWidth;
+    private int windowHeight;
 
     public ControlsScreen() {
         super(Component.translatable("screen.coi.ability_binding"));
@@ -65,20 +65,21 @@ public class ControlsScreen extends Screen {
 
     @Override
     protected void init() {
-        bookWidth = Math.min(WIDEST, width - EDGE);
-        bookHeight = Math.min(TALLEST, height - EDGE);
-        bookX = (width - bookWidth) / 2;
-        bookY = (height - bookHeight) / 2;
+        windowWidth = Math.min(WIDEST, width - EDGE);
+        windowHeight = Math.min(TALLEST, height - EDGE);
+        windowX = (width - windowWidth) / 2;
+        windowY = (height - windowHeight) / 2;
         keyCaps.forget();
         addTabs(addCorner());
-        page.place(bookX + EDGE, bookY + HEAD, bookWidth - 2 * EDGE, bookHeight - HEAD - FOOT);
+        page.place(windowX + EDGE, windowY + HEAD, windowWidth - 2 * EDGE, windowHeight - HEAD - FOOT);
     }
 
     private int addCorner() {
-        int x = bookX + bookWidth - 6 - SQUARE;
+        int x = windowX + windowWidth - 6 - SQUARE;
         add(square(x, Component.translatable("screen.coi.close"), this::onClose).sign("close").worded(false));
         x -= SQUARE + GAP;
-        add(square(x, Component.translatable("screen.coi.settings"), () -> open(settings)).sign("gear").worded(false).chosen(page == settings));
+        add(square(x, Component.translatable("screen.coi.settings"), () -> open(settings))
+                .sign(page == settings ? "gear_chosen" : "gear").worded(false).chosen(page == settings));
         x -= 2;
         for (int set = AbilityBindings.SETS.size() - 1; set >= 0; set--) {
             int chosen = set;
@@ -90,19 +91,19 @@ public class ControlsScreen extends Screen {
         return x;
     }
 
-    private BookButton square(int x, Component label, Runnable onPress) {
-        return new BookButton(x, bookY + BUTTON_Y, SQUARE, BUTTON_HEIGHT, label, onPress).tip(label);
+    private ControlsButton square(int x, Component label, Runnable onPress) {
+        return new ControlsButton(x, windowY + BUTTON_Y, SQUARE, BUTTON_HEIGHT, label, onPress).tip(label);
     }
 
     private void addTabs(int end) {
-        int x = bookX + 10;
+        int x = windowX + 10;
         int gap = padding(end - x, WIDEST_TAB_GAP, true) < TIGHTEST_PADDING ? TIGHTEST_TAB_GAP : WIDEST_TAB_GAP;
         boolean allWorded = padding(end - x, gap, true) >= TIGHTEST_PADDING;
         int padding = padding(end - x, gap, allWorded);
         for (Page tab : tabs) {
             boolean worded = allWorded || tab == page;
             int tabWidth = contentWidth(tab, worded) + 2 * padding;
-            add(new BookButton(x, bookY + BUTTON_Y, tabWidth, BUTTON_HEIGHT, tab.title(), () -> open(tab))
+            add(new ControlsButton(x, windowY + BUTTON_Y, tabWidth, BUTTON_HEIGHT, tab.title(), () -> open(tab))
                     .sign("tab_" + tab.name).worded(worded).chosen(tab == page).tip(worded ? null : tab.title()));
             x += tabWidth + gap;
         }
@@ -114,7 +115,7 @@ public class ControlsScreen extends Screen {
     }
 
     private int contentWidth(Page tab, boolean worded) {
-        return BookArt.width("tab_" + tab.name) + (worded ? BookButton.GAP + font.width(tab.title()) : 0);
+        return ControlsArt.width("tab_" + tab.name) + (worded ? ControlsButton.GAP + font.width(tab.title()) : 0);
     }
 
     void add(AbstractWidget widget) {
@@ -143,7 +144,8 @@ public class ControlsScreen extends Screen {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
-        BookArt.sprite(graphics, "book", bookX, bookY, bookWidth, bookHeight);
+        // the brass stands two pixels outside, or it would touch the tabs
+        ControlsArt.sprite(graphics, "window", windowX - 2, windowY - 2, windowWidth + 4, windowHeight + 4);
         page.draw(graphics, mouseX, mouseY);
         super.extractRenderState(graphics);
         drawHint(graphics, mouseX, mouseY);
@@ -157,10 +159,10 @@ public class ControlsScreen extends Screen {
         boolean refused = !PassiveSwitches.refusal().isEmpty();
         Component hint = refused ? Component.literal(PassiveSwitches.refusal()) : notice != null ? notice
                 : keyCaps.isWaiting() ? Component.translatable("screen.coi.hint_press_a_key") : page.hint(mouseX, mouseY);
-        List<String> lines = BookArt.wrap(font, hint.getString(), bookWidth - 24, 2);
-        int y = bookY + bookHeight - FOOT / 2 - 5 * lines.size();
+        List<String> lines = ControlsArt.wrap(font, hint.getString(), windowWidth - 24, 2);
+        int y = windowY + windowHeight - FOOT / 2 - 5 * lines.size();
         for (String line : lines) {
-            graphics.text(font, line, bookX + 12, y, refused || notice != null ? BookArt.WARNING : BookArt.CREAM);
+            graphics.text(font, line, windowX + 12, y, refused || notice != null ? ControlsArt.WARNING : ControlsArt.CREAM, false);
             y += 10;
         }
     }

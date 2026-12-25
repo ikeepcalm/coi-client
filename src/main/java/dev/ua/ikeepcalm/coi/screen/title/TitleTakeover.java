@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 /**
  * The gate, the time base, the geometry and the one accent the whole scene shares.
  * {@link #accent()} being a single value is the point: the void, the ring, the wordmark and the
- * button rails sicken together instead of four classes each holding an opinion about how red
+ * brass of the buttons sicken together instead of four classes each holding an opinion about how red
  * things have got. {@code coiTitleScreen} false falls every hook through to vanilla.
  */
 public class TitleTakeover {

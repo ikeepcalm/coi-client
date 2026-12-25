@@ -2,13 +2,13 @@
   "gui": {
     "scaling": {
       "type": "nine_slice",
-      "width": 20,
-      "height": 20,
+      "width": 56,
+      "height": 36,
       "border": {
-        "left": 3,
-        "top": 3,
-        "right": 3,
-        "bottom": 5
+        "left": 36,
+        "top": 14,
+        "right": 9,
+        "bottom": 9
       },
       "stretch_inner": true
     }

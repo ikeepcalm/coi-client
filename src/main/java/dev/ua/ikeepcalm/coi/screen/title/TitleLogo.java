@@ -44,6 +44,8 @@ public class TitleLogo {
 
     /** Vanilla's splash tilt, kept so the line still reads as the splash. */
     private static final float SPLASH_TILT = -0.34906584f;
+    private static final float BIGGEST_SPLASH = 1.8f;
+    private static final int SPLASH_GAP = 6;
 
     private record Layout(int x, int y, int w, int h) {
     }
@@ -101,9 +103,10 @@ public class TitleLogo {
     }
 
     /**
-     * Off the wordmark's own top-right corner; vanilla's fixed {@code (width / 2 + 123, 69)}
-     * lands inside a logo this size. The line comes from {@link TitleScreenHaunt}, which decides
-     * it once per launch — re-rolling here would give a different one every frame.
+     * Rises from beside the wordmark: hung on its left end, not on its middle as in vanilla, because
+     * half of a long line is wider than the logo of a small window. The line comes from
+     * {@link TitleScreenHaunt}, which decides it once per launch — re-rolling here would give a
+     * different one every frame.
      */
     static void drawSplash(GuiGraphicsExtractor graphics, Font font, int w, int h,
                            TitleTakeover.Geometry geo, int accent) {
@@ -112,18 +115,26 @@ public class TitleLogo {
         Layout layout = layout(w, h, geo);
         int textW = font.width(splash);
 
-        float pulse = 1.8f;
+        int left = layout.x() + layout.w() + SPLASH_GAP;
+        float scale = splashScale(textW, font.lineHeight, w - left - SPLASH_GAP);
+        float top = layout.y() + layout.h() * 0.6f;
+        float rise = (float) -Math.sin(SPLASH_TILT) * textW * scale;
         if (!TitleTakeover.steady()) {
-            pulse -= Math.abs((float) Math.sin(TitleTakeover.now() % 1000L / 1000f * Math.PI * 2) * 0.1f);
+            scale *= 1f - Math.abs((float) Math.sin(TitleTakeover.now() % 1000L / 1000f * Math.PI * 2) * 0.055f);
         }
-        float scale = pulse * 100f / (textW + 32);
 
         var pose = graphics.pose();
         pose.pushMatrix();
-        pose.translate(layout.x() + layout.w() * 0.92f, layout.y() + layout.h() * 0.30f);
+        pose.translate(left, Math.max(top, rise + SPLASH_GAP));
         pose.rotate(SPLASH_TILT);
         pose.scale(scale, scale);
-        graphics.text(font, splash, -textW / 2, -8, accent, true);
+        graphics.text(font, splash, 0, 0, accent, true);
         pose.popMatrix();
+    }
+
+    /** Vanilla's size, or less where the tilted line would leave the window. */
+    static float splashScale(int textW, int textH, int room) {
+        double tilted = textW * Math.cos(SPLASH_TILT) - textH * Math.sin(SPLASH_TILT);
+        return (float) Math.min(BIGGEST_SPLASH * 100 / (textW + 32), room / tilted);
     }
 }

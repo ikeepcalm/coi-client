@@ -28,11 +28,11 @@ public class BindingRow {
     public static void draw(GuiGraphicsExtractor graphics, Font font, Binding bound, ScreenRectangle row,
                             int emblemWidth, boolean hovered, String emptyTile, int corner) {
         String sprite = hovered ? "row_hover" : bound != null && bound.isShut() ? "row_shut" : "row";
-        BookArt.sprite(graphics, sprite, row.left(), row.top(), row.width(), row.height());
+        ControlsArt.sprite(graphics, sprite, row.left(), row.top(), row.width(), row.height());
 
         int tileX = row.left() + INSET + emblemWidth + GAP;
         int tileY = row.top() + (row.height() - TILE) / 2;
-        BookArt.sprite(graphics, bound != null ? "tile" : emptyTile, tileX, tileY, TILE, TILE);
+        ControlsArt.sprite(graphics, bound != null ? "tile" : emptyTile, tileX, tileY, TILE, TILE);
         if (bound != null) AbilityIcons.draw(graphics, font, bound, tileX + 2, tileY + 2, 16);
         drawName(graphics, font, bound, row, tileX + TILE + INSET, corner);
     }
@@ -45,15 +45,16 @@ public class BindingRow {
         // "Current" and "on / off" only where the name leaves a line; a fixed mode or a reason always
         boolean optional = bound != null && bound.isPlain() && !bound.isShut();
         List<String> lines = new ArrayList<>();
-        if (bound != null) lines.addAll(BookArt.wrap(font, bound.name(), textWidth, optional ? room : room - 1));
+        if (bound != null) lines.addAll(ControlsArt.wrap(font, bound.name(), textWidth, optional ? room : room - 1));
         int names = lines.size();
-        if (!detail.isEmpty() && names < room) lines.add(BookArt.cut(font, detail, textWidth));
-        lines.set(0, BookArt.cut(font, lines.getFirst(), textWidth - corner));
+        if (!detail.isEmpty() && names < room) lines.add(ControlsArt.cut(font, detail, textWidth));
+        lines.set(0, ControlsArt.cut(font, lines.getFirst(), textWidth - corner));
 
-        int pitch = Math.min(10, inside / lines.size());
+        // three lines stand closer, or the first would touch the lit edge of the row
+        int pitch = Math.min(lines.size() > 2 ? 9 : 10, inside / lines.size());
         int textY = row.top() + (row.height() - lines.size() * pitch) / 2 + 1;
         for (int i = 0; i < lines.size(); i++) {
-            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound == null ? BookArt.BLANK : i < names ? BookArt.INK : BookArt.FADED, false);
+            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound != null && !bound.isShut() && i < names ? ControlsArt.CREAM : ControlsArt.QUIET, false);
         }
     }
 }

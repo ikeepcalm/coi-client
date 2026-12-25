@@ -5,7 +5,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -48,7 +48,7 @@ class PassivesPage extends Page {
     private int addAllButton(int right, String label, boolean active) {
         Component text = Component.translatable(label);
         int buttonWidth = Math.max(width >= 400 ? 66 : 0, font.width(text) + 14);
-        screen.add(new BookButton(right - buttonWidth, y + 4, buttonWidth, 20, text, () -> PassiveSwitches.requestAll(switchable(), active))
+        screen.add(new ControlsButton(right - buttonWidth, y + 4, buttonWidth, 20, text, () -> PassiveSwitches.requestAll(switchable(), active))
                 .green(active));
         return right - buttonWidth - 4;
     }
@@ -68,11 +68,11 @@ class PassivesPage extends Page {
 
     @Override
     void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        BookArt.sprite(graphics, "page", x, y, width, height);
+        ControlsArt.sprite(graphics, "panel", x, y, width, height);
         drawSearch(graphics);
         List<AbilityInfo> all = passives("");
         long on = all.stream().filter(passive -> passive.active() || passive.isAlwaysOn()).count();
-        graphics.text(font, count(on, all.size()), countX, y + 10, BookArt.INK, false);
+        graphics.text(font, count(on, all.size()), countX, y + 10, ControlsArt.CREAM, false);
 
         List<AbilityInfo> found = passives(query);
         placeRows(found);
@@ -104,21 +104,21 @@ class PassivesPage extends Page {
 
     private void drawRow(GuiGraphicsExtractor graphics, ScreenRectangle row, AbilityInfo passive, boolean hovered) {
         boolean shut = passive.isAlwaysOn() || passive.isUnavailable();
-        BookArt.sprite(graphics, shut ? "row_shut" : hovered ? "row_hover" : "row", row.left(), row.top(), row.width(), row.height());
-        BookArt.sprite(graphics, "tile", row.left() + 3, row.top() + 3, TILE, TILE);
+        ControlsArt.sprite(graphics, shut ? "row_shut" : hovered ? "row_hover" : "row", row.left(), row.top(), row.width(), row.height());
+        ControlsArt.sprite(graphics, "tile", row.left() + 3, row.top() + 3, TILE, TILE);
         AbilityIcons.draw(graphics, Binding.plain(passive), row.left() + 5, row.top() + 5, 16);
 
         int end = row.right() - 6;
         int middle = row.top() + row.height() / 2;
         if (passive.isUnavailable()) {
-            BookArt.sign(graphics, "lock", end - SWITCH_WIDTH / 2, middle);
+            ControlsArt.sign(graphics, "lock", end - SWITCH_WIDTH / 2, middle);
             end -= SWITCH_WIDTH;
         } else if (passive.isAlwaysOn()) {
             Component always = Component.translatable("screen.coi.always_on");
             end -= font.width(always);
-            graphics.text(font, always, end, middle - 4, BookArt.FADED, false);
+            graphics.text(font, always, end, middle - 4, ControlsArt.QUIET, false);
         } else {
-            BookArt.sign(graphics, PassiveSwitches.isWaiting(passive) ? "switch_wait" : passive.active() ? "switch_on" : "switch_off",
+            ControlsArt.sign(graphics, PassiveSwitches.isWaiting(passive) ? "switch_wait" : passive.active() ? "switch_on" : "switch_off",
                     end - SWITCH_WIDTH / 2, middle);
             end -= SWITCH_WIDTH;
         }
@@ -126,14 +126,14 @@ class PassivesPage extends Page {
     }
 
     private void drawName(GuiGraphicsExtractor graphics, AbilityInfo passive, int textX, int textEnd, int middle) {
-        List<String> lines = BookArt.wrap(font, passive.localizedName(), textEnd - textX, passive.isUnavailable() ? 1 : 2);
+        List<String> lines = ControlsArt.wrap(font, passive.localizedName(), textEnd - textX, passive.isUnavailable() ? 1 : 2);
         int textY = middle - 4 - (lines.size() - 1) * 5;
         if (passive.isUnavailable()) {
             textY -= 5;
-            graphics.text(font, BookArt.cut(font, passive.lockReason().getString(), textEnd - textX), textX, textY + 10, BookArt.FADED, false);
+            graphics.text(font, ControlsArt.cut(font, passive.lockReason().getString(), textEnd - textX), textX, textY + 10, ControlsArt.QUIET, false);
         }
         for (String line : lines) {
-            graphics.text(font, line, textX, textY, BookArt.INK, false);
+            graphics.text(font, line, textX, textY, passive.isUnavailable() ? ControlsArt.QUIET : ControlsArt.CREAM, false);
             textY += 10;
         }
     }

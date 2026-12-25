@@ -3,7 +3,7 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.config.ModConfig.Settings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -37,7 +37,7 @@ class SettingsPage extends Page {
     void addWidgets() {
         Component label = Component.translatable("screen.coi.reset_defaults");
         int buttonWidth = font.width(label) + 20;
-        screen.add(new BookButton(x + (width - buttonWidth) / 2, y + height - RESET_HEIGHT - 7, buttonWidth, RESET_HEIGHT, label, this::reset));
+        screen.add(new ControlsButton(x + (width - buttonWidth) / 2, y + height - RESET_HEIGHT - 7, buttonWidth, RESET_HEIGHT, label, this::reset));
     }
 
     private ScreenRectangle row(int index) {
@@ -54,16 +54,16 @@ class SettingsPage extends Page {
 
     @Override
     void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        BookArt.sprite(graphics, "page", x, y, width, height);
-        graphics.text(font, Component.translatable("screen.coi.settings"), x + 8, y + 7, BookArt.INK, false);
+        ControlsArt.sprite(graphics, "panel", x, y, width, height);
+        graphics.text(font, Component.translatable("screen.coi.settings"), x + 8, y + 7, ControlsArt.CREAM, false);
         for (int i = 0; i < OPTIONS.size(); i++) {
             Option option = OPTIONS.get(i);
             ScreenRectangle row = row(i);
-            BookArt.sprite(graphics, i == optionAt(mouseX, mouseY) ? "row_hover" : "row", row.left(), row.top(), row.width(), row.height());
+            ControlsArt.sprite(graphics, i == optionAt(mouseX, mouseY) ? "row_hover" : "row", row.left(), row.top(), row.width(), row.height());
             int middle = row.top() + row.height() / 2;
             String label = Component.translatable(option.label).getString();
-            graphics.text(font, BookArt.cut(font, label, row.width() - SWITCH_WIDTH - 22), row.left() + 8, middle - 4, BookArt.INK, false);
-            BookArt.sign(graphics, option.isOn.test(ModConfig.getSettings()) ? "switch_on" : "switch_off",
+            graphics.text(font, ControlsArt.cut(font, label, row.width() - SWITCH_WIDTH - 22), row.left() + 8, middle - 4, ControlsArt.CREAM, false);
+            ControlsArt.sign(graphics, option.isOn.test(ModConfig.getSettings()) ? "switch_on" : "switch_off",
                     row.right() - 6 - SWITCH_WIDTH / 2, middle);
         }
     }

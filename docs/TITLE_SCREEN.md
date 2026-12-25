@@ -10,7 +10,7 @@ madness, which spoils the colours.
 | `TitleScene`       | background, glow, drifting dust                                                  |
 | `PathwayWheel`     | the ring, the emblems, the travelling light, the push of the mouse               |
 | `TitleLogo`        | wordmark, pathway name, splash text                                              |
-| `TitleButtons`     | the plate behind a button's text                                                 |
+| `TitleButtons`     | the plate behind a button's text: the controls window's own `button` sprites, stained by the madness |
 | `TitleScreenHaunt` | the splash lines, and with madness of 10 or more a dark edge and eyes            |
 
 What a change must keep:
@@ -24,6 +24,8 @@ What a change must keep:
   forth.
 - **The wordmark is placed against vanilla's first button row** (`height / 4 + 48`), not a share of the height, or it
   covers the buttons in a low window.
+- **The splash line starts beside the wordmark** and shrinks to the room left there, so that no line crosses the
+  letters or the window's edge.
 - **Only `drawScene` advances the frame time.** `drawSplash` also runs every frame and would double it.
 - **`epilepsyMode` freezes** the twinkle, the splash pulse, the judder and the emblem flicker, and all easing jumps to
   its end. The slow turning and drifting stay.

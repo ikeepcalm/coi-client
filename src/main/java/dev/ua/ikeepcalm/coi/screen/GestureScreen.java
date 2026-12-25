@@ -7,6 +7,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.ui.BindingRow;
+import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer.StrokePoint;
@@ -38,6 +39,9 @@ public class GestureScreen extends Screen {
      */
     private static final float START_Y_FRACTION = 0.30f;
 
+    private static final int SHADE = 0x050408;
+    private static final int INK_TRAIL = 0xFBE99A;
+
     private static final int WIDEST_ROW = 170;
     private static final int ROW_STRIDE = 32;
     private static final int ROW_MARGIN = 6;
@@ -50,7 +54,7 @@ public class GestureScreen extends Screen {
     private final List<StrokePoint> points = new ArrayList<>();
     private long resultTime;
     private Component resultText;
-    private int resultColor = 0xFFFFFF;
+    private int resultColor = ControlsArt.CREAM;
     private int ticksOpen = 0;
     private MovementKeys movement;
 
@@ -125,7 +129,7 @@ public class GestureScreen extends Screen {
     private void fail(Component message) {
         phase = Phase.FAIL;
         resultTime = System.currentTimeMillis();
-        resultColor = 0xFF4444;
+        resultColor = ControlsArt.WARNING;
         resultText = message;
     }
 
@@ -149,7 +153,7 @@ public class GestureScreen extends Screen {
             fade = 1f - EffectPaint.clamp((now - resultTime) / (float) resultLength, 0f, 1f);
         }
 
-        graphics.fill(0, 0, this.width, this.height, (int) (0x70 * openP * fade) << 24);
+        graphics.fill(0, 0, this.width, this.height, EffectPaint.argb(SHADE, (int) (0x80 * openP * fade)));
 
         if (phase == Phase.DRAWING) {
             capturePoint(mouseX, mouseY);
@@ -160,7 +164,7 @@ public class GestureScreen extends Screen {
         renderTexts(graphics, openP, fade);
 
         if (phase == Phase.DRAWING) {
-            graphics.fill(mouseX - 2, mouseY - 2, mouseX + 2, mouseY + 2, 0xFFFFFFFF);
+            graphics.fill(mouseX - 2, mouseY - 2, mouseX + 2, mouseY + 2, ControlsArt.CREAM);
         }
     }
 
@@ -191,7 +195,7 @@ public class GestureScreen extends Screen {
         int n = points.size();
         if (n < 2) return;
 
-        int rgb = phase == Phase.DRAWING ? 0xE8E8FF : resultColor;
+        int rgb = phase == Phase.DRAWING ? INK_TRAIL : resultColor;
         float shake = phase == Phase.FAIL ? 3f * fade : 0f;
         boolean glow = phase == Phase.SUCCESS;
 
@@ -221,7 +225,7 @@ public class GestureScreen extends Screen {
             int alpha = (int) (200 * openP);
             if (alpha < 8) return;
             graphics.centeredText(this.font, Component.translatable("screen.coi.gesture_draw_hint"),
-                    this.width / 2, 40, EffectPaint.argb(0xFFFFFF, alpha));
+                    this.width / 2, 40, EffectPaint.argb(ControlsArt.CREAM, alpha));
         } else if (resultText != null) {
             int alpha = (int) (255 * fade);
             if (alpha < 8) return;
@@ -233,7 +237,7 @@ public class GestureScreen extends Screen {
     private void renderBoundShapes(GuiGraphicsExtractor graphics, float openP) {
         List<GestureType> bound = Arrays.stream(GestureType.values()).filter(type -> bound(type) != null).toList();
         if (bound.isEmpty()) return;
-        int widest = bound.stream().mapToInt(type -> BindingRow.width(this.font, bound(type), GestureType.PAPER)).max().orElse(0);
+        int widest = bound.stream().mapToInt(type -> BindingRow.width(this.font, bound(type), GestureType.PLATE)).max().orElse(0);
         int beforeHint = this.width / 2 - this.font.width(this.title) / 2 - 2 * ROW_MARGIN;
         int rowWidth = Math.min(widest, Math.min(WIDEST_ROW, beforeHint));
         int stride = Math.min(ROW_STRIDE, (this.height - 2 * ROW_MARGIN) / bound.size());
@@ -241,8 +245,8 @@ public class GestureScreen extends Screen {
         int y = (this.height - bound.size() * stride) / 2;
         for (GestureType type : bound) {
             ScreenRectangle row = new ScreenRectangle(x, y, rowWidth, stride - 2);
-            BindingRow.draw(graphics, this.font, bound(type), row, GestureType.PAPER, false, "tile_empty", 0);
-            type.drawOnPaper(graphics, x + 3, y + (row.height() - GestureType.PAPER) / 2);
+            BindingRow.draw(graphics, this.font, bound(type), row, GestureType.PLATE, false, "tile_empty", 0);
+            type.drawOnPlate(graphics, x + 3, y + (row.height() - GestureType.PLATE) / 2);
             y += stride;
         }
     }

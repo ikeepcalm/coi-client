@@ -1,15 +1,9 @@
 package dev.ua.ikeepcalm.coi.ui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-
-/**
- * The palette of the title screen. The controls book has its own in {@link BookArt}.
- */
+/** The accent of the title screen, and the arithmetic of its colours. */
 public class CoiStyle {
 
-    public static final int ACCENT = 0xFFFFD870;
-    public static final int SURFACE_HOVER = 0x30FFFFFF;
-    public static final int BORDER_OFF = 0xFF2A2A32;
+    public static final int ACCENT = ControlsArt.GOLD;
 
     private CoiStyle() {
     }
@@ -34,19 +28,5 @@ public class CoiStyle {
         int g = Math.round(((from >> 8) & 0xFF) * (1 - f) + ((to >> 8) & 0xFF) * f);
         int b = Math.round((from & 0xFF) * (1 - f) + (to & 0xFF) * f);
         return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    /** Four corner pixels knocked out — as much rounding as reads honestly at this scale. */
-    public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, int border) {
-        if (w <= 0 || h <= 0) return;
-        g.fill(x + 1, y, x + w - 1, y + h, fill);
-        g.fill(x, y + 1, x + 1, y + h - 1, fill);
-        g.fill(x + w - 1, y + 1, x + w, y + h - 1, fill);
-        if (border != 0) {
-            g.fill(x + 1, y, x + w - 1, y + 1, border);
-            g.fill(x + 1, y + h - 1, x + w - 1, y + h, border);
-            g.fill(x, y + 1, x + 1, y + h - 1, border);
-            g.fill(x + w - 1, y + 1, x + w, y + h - 1, border);
-        }
     }
 }

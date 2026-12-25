@@ -323,7 +323,7 @@ public class ControlsScreenTest extends ScreenTest {
         String first = stored("ability1");
         click(slot(0), LEFT);
         key(CoiKeyBindings.abilityMenu);
-        check(!open() && stored("ability1").equals(first), "the key closes the book and nothing is lost");
+        check(!open() && stored("ability1").equals(first), "the key closes the window and nothing is lost");
 
         context.runOnClient(client -> {
             CoiKeyBindings.nextSet.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
@@ -376,7 +376,7 @@ public class ControlsScreenTest extends ScreenTest {
             int index = tab;
             context.runOnClient(client -> {
                 ControlsScreen screen = (ControlsScreen) client.gui.screen();
-                var buttons = screen.children().stream().filter(BookButton.class::isInstance).map(BookButton.class::cast).toList();
+                var buttons = screen.children().stream().filter(ControlsButton.class::isInstance).map(ControlsButton.class::cast).toList();
                 // the corner comes first: close, gear, III, II, I
                 (index == 4 ? buttons.get(1) : buttons.get(5 + index)).onPress(null);
             });
@@ -386,7 +386,7 @@ public class ControlsScreenTest extends ScreenTest {
         }
         context.runOnClient(client -> {
             ControlsScreen screen = (ControlsScreen) client.gui.screen();
-            screen.children().stream().filter(BookButton.class::isInstance).map(BookButton.class::cast).toList().get(6).onPress(null);
+            screen.children().stream().filter(ControlsButton.class::isInstance).map(ControlsButton.class::cast).toList().get(6).onPress(null);
             AbilityBindings.resize(Board.WHEEL, 16);
             screen.refresh();
         });

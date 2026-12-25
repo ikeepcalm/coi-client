@@ -31,9 +31,9 @@ public class AbilityIcons {
     private static final String FALLBACK_CATEGORY = "uncategorized";
 
     /** The face of a shut slot: laid over an icon it greys it out without showing an edge. */
-    private static final int SHUT_VEIL = 0xB837312D;
-    private static final int COOLDOWN_VEIL = 0x78FFFFFF;
-    private static final int TIME_OUTLINE = 0xFF1A0E08;
+    private static final int SHUT_VEIL = 0xB82C2740;
+    private static final int COOLDOWN_VEIL = 0xB40C0A12;
+    private static final int TIME_OUTLINE = 0xFF050408;
 
     private AbilityIcons() {
     }
@@ -57,14 +57,14 @@ public class AbilityIcons {
         }
         AbilityInfo info = binding.info();
         if (info == null) return;
-        if (info.isUnavailable()) BookArt.sign(graphics, "lock", x + size - 2, y + size - 3);
-        if (info.active()) BookArt.sign(graphics, "lamp", x + size + 1, y);
+        if (info.isUnavailable()) ControlsArt.sign(graphics, "lock", x + size - 2, y + size - 3);
+        if (info.active()) ControlsArt.sign(graphics, "lamp", x + size + 1, y);
     }
 
     /** A slot of the wheel, drawn around its middle. */
     public static void drawPlate(GuiGraphicsExtractor graphics, Font font, Binding bound, boolean hovered, int x, int y, int size) {
         String sprite = hovered ? "slot_round_hover" : bound == null ? "slot_round_empty" : bound.isShut() ? "slot_round_shut" : "slot_round";
-        BookArt.sprite(graphics, sprite, x - size / 2, y - size / 2, size, size);
+        ControlsArt.sprite(graphics, sprite, x - size / 2, y - size / 2, size, size);
         int icon = size < 36 ? 16 : 24;
         if (bound != null) draw(graphics, font, bound, x - icon / 2, y - icon / 2, icon);
     }
@@ -82,7 +82,7 @@ public class AbilityIcons {
         graphics.text(font, time, x + 1, y, TIME_OUTLINE, false);
         graphics.text(font, time, x, y - 1, TIME_OUTLINE, false);
         graphics.text(font, time, x, y + 1, TIME_OUTLINE, false);
-        graphics.text(font, time, x, y, 0xFFFFFFFF, false);
+        graphics.text(font, time, x, y, ControlsArt.CREAM, false);
     }
 
     /** @return false when the pack defining the model is not loaded */
