@@ -276,6 +276,8 @@ public class HeldScreensTest extends ScreenTest {
         context.getInput().holdKey(CoiKeyBindings.abilityWheel);
         context.waitForScreen(AbilityWheelScreen.class);
         opened = System.currentTimeMillis();
+        // the game does this itself, but only while its window is in front
+        point(middle());
     }
 
     // only pictures have to wait for the slots to arrive, the aim is exact from the first moment
