@@ -1,106 +1,58 @@
 # Circle of Imagination Client
 
-A Minecraft Fabric mod that adds a customizable ability system to Minecraft, allowing players to bind and use special abilities through a sleek HUD interface.
+A small Fabric mod for [Mysterria](https://mysterria.net), a Minecraft server where you become a Beyonder.
+You can play without it. With it, casting is easier and you see more.
 
-[//]: # (![COI Client]&#40;https://via.placeholder.com/800x400?text=COI+Client+Screenshot&#41;)
+## What you get
 
-## Features
+- **Ability keys**: put up to 16 abilities on your own keys.
+- **Ability wheel**: hold a key, point at an ability, let go to cast. You can walk while it is open.
+- **Drawing**: hold a key and draw a shape to cast the ability you gave it. There are nine shapes.
+- **Passive switches**: turn passive abilities on and off, one by one or all at once.
+- **Three sets**: keep three different layouts and change between them at any time.
+- **Body looks**: see horns, mushrooms and mythical forms on yourself and on other players.
+- **Mysterria title screen**, the server in your server list, and a Discord status. The title screen and
+  the Discord status can be turned off.
 
-- **Ability System**: Bind up to 6 different abilities to customizable keybindings (Z, X, C, V, B, N)
-- **Ability Wheel**: Quick access to abilities via an interactive wheel (H)
-- **Visual HUD**: Displays your bound abilities with cooldown timers and visual effects
-- **Visual Effects System**: Supports server-triggered visual effects like vignettes, heartbeats, and screen cracks
-- **Customizable Interface**: Adjust the HUD position, size, spacing, and visual elements
-- **Easy Configuration**: Simple in-game menu for binding abilities and adjusting settings
+The HUD, the menus and the screen effects come from the server, so you have them without the mod too.
 
-## Installation
+## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 1.21.1+
-2. Download the latest version of Fabric API
-3. Download the latest version of COI Client
-4. Place both the Fabric API and COI Client jar files in your Minecraft `mods` folder
-5. Launch Minecraft with the Fabric profile
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.0 or newer for Minecraft **26.4** or **26.4.1**.
+2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for the same Minecraft version.
+3. Download COI Client from [Modrinth](https://modrinth.com/mod/coi-client) or from the
+   [releases page](https://github.com/ikeepcalm/coi-client/releases). One file works for both versions.
+4. Put both files into the `mods` folder and start Minecraft with the Fabric profile.
+5. Join `mc.mysterria.net`.
 
-### Requirements
+## Keys
 
-- Minecraft 1.21.1+
-- Fabric Loader 0.16.10+
-- Fabric API 0.119.3+
+| Key                 | What it does                                             |
+|---------------------|----------------------------------------------------------|
+| **K**               | Open the controls window                                 |
+| **Z X C V B N**     | Cast abilities 1 to 6                                    |
+| **H** (hold)        | Open the ability wheel                                   |
+| **Left Alt** (hold) | Draw a shape, once at least one shape has an ability     |
+| no key yet          | Abilities 7 to 16, and "Next Ability Set"                |
 
-## Usage
+You can change all of them in Minecraft's controls, under "Circle of Imagination". The ability keys and the
+wheel's key can also be changed in the controls window.
 
-### Keybindings
+## Put an ability on a key
 
-The mod comes with the following default keybindings:
+1. Press **K**.
+2. Click an ability on the left, then a key on the right. Right click a key to empty it.
+3. The tabs **Wheel** and **Drawing** work the same way. **Passives** has the switches.
+4. Click a key cap to change the key itself. **-** and **+** change how many keys you have.
+5. The gear opens the settings. **Calm effects** stops flashes and shaking.
 
-- **Z, X, C, V, B, N**: Use abilities in slots 1–6
-- **H**: Open Ability Wheel
-- **K**: Open Ability Binding menu
+Everything is saved at once. Abilities you put on keys before version 2.0 may no longer match the server. The mod
+then clears them once, tells you in chat and keeps a copy of the old file. Your keys and settings stay.
 
-You can change these keybindings in the Minecraft controls settings under the "Circle of Imagination" category.
+## Build it yourself
 
-### Binding Abilities
-
-1. Press **K** to open the ability binding menu
-2. Select an ability from the dropdown for each slot
-3. Access HUD settings via the button in the binding menu to customize your interface
-4. Click "Save" to apply your changes
-5. Use the abilities in-game with the corresponding keybindings or the Ability Wheel (H)
-
-### Visual Effects
-
-The client supports various visual effects triggered by the server:
-- **Vignette & Heartbeat**: Health and status indicators
-- **Cracks & Glitch**: Damage and sanity effects
-- **Blood Rain & Frost**: Environmental and status effects
-- **Whispers & Tunnel**: Mental state effects
-
-## Configuration
-
-The mod creates two configuration files in your Minecraft config directory:
-
-### Ability Bindings (`coi_abilities.json`)
-
-Stores which abilities are bound to each slot.
-
-### HUD Settings (`coi_hud.json`)
-
-Allows customization of the HUD display:
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| `enabled` | Toggle HUD visibility | `true` |
-| `hudX` | Horizontal position | `20` |
-| `hudYOffset` | Vertical position | `80` |
-| `slotSize` | Size of ability slots | `50` |
-| `slotSpacing` | Spacing between slots | `60` |
-| `showKeybinds` | Show keybinding indicators | `true` |
-| `showAbilityNames` | Show ability names | `true` |
-| `showGlowEffect` | Show glow effect when abilities are ready | `true` |
-| `hudScale` | Scale of the entire HUD | `1.0` |
-
-#### HUD Settings Screen
-
-Access the HUD settings screen through the button in the **Ability Binding (K)** menu. This screen provides:
-
-- Sliders and input fields for precise adjustment of all HUD parameters
-- Toggles for visual elements (keybinds, ability names, glow effects)
-- Built-in presets for quick configuration (Default, Compact, Large, Minimal)
-
-## Development
-
-### Building from Source
-
-1. Clone the repository
-2. Run `./gradlew build` to build the mod
-3. The compiled jar will be in `build/libs/`
+You need Java 25. Run `./gradlew build`; the jar is in `build/libs/`.
 
 ## License
 
 Copyright (c) 2025 ikeepcaIm. All rights reserved.
-
-## Credits
-
-- Developed by ikeepcaIm
-- Built with [Fabric](https://fabricmc.net/)
-- Special thanks to the Minecraft modding community

@@ -79,27 +79,23 @@ jobs:
           body: |
             ## Circle of Imagination Client ${{ steps.version.outputs.VERSION }}
             
-            ### Features
-            - **6 Ability Slots**: Now supports up to 6 bound abilities (Z, X, C, V, B, N).
-            - **Ability Wheel**: Quick access to your abilities using the **H** key.
-            - **Visual Effects**: Implemented a robust system for server-triggered effects (Vignette, Heartbeat, Cracks, Glitch, Blood Rain, Frost, etc.).
-            - **Customizable HUD**: Modern overlay with real-time cooldown tracking and smooth animations.
-            - **In-game Configuration**: Easy-to-use screens for ability binding and HUD customization.
+            For [Mysterria](https://mysterria.net), Minecraft 26.4 and 26.4.1. One file works for both.
             
-            ### Controls
-            - **Z, X, C, V, B, N**: Use abilities in slots 1–6.
-            - **H**: Open the interactive Ability Wheel.
-            - **K**: Open the Ability Binding menu (where you can also access HUD settings).
+            ### What the mod does
+            - Up to 16 ability keys, an ability wheel and drawing shapes to cast.
+            - One window for all controls (**K**), with three sets and switches for passive abilities.
+            - Body looks and mythical forms on players, the Mysterria title screen and a Discord status.
+            - The HUD, the menus and the screen effects come from the server, not from the mod.
             
-            ### Installation
-            1. Ensure you have [Fabric Loader](https://fabricmc.net/use/) installed for Minecraft 1.21.1+.
-            2. Place this mod jar in your `.minecraft/mods` folder.
-            3. (Optional) Install Fabric API if not already present.
+            ### Default keys
+            - **K**: the controls window
+            - **Z, X, C, V, B, N**: abilities 1 to 6
+            - **H** (hold): the ability wheel
+            - **Left Alt** (hold): draw a shape
             
-            ### Requirements
-            - Minecraft 1.21.1+
-            - Fabric Loader
-            - Circle of Imagination server-side plugin/mod
+            ### Install
+            1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.0 or newer for your Minecraft version.
+            2. Put this jar and [Fabric API](https://modrinth.com/mod/fabric-api) for the same version into the `mods` folder. Fabric API is required.
             
             ---
             **Build Artifact:** `${{ steps.find_jar.outputs.JAR_NAME }}`
