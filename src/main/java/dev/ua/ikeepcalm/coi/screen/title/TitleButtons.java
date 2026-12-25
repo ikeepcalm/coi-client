@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /**
  * The plate drawn in place of a vanilla button's stone sprite. Only the background is ours — the
  * label comes from vanilla's {@code extractContents} afterwards, so nothing here touches text.
- * The 2px rail is the same mark {@code SheetDestinations} carries; a disabled control loses it.
+ * A disabled control loses the 2px rail.
  */
 public class TitleButtons {
 

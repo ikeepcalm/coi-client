@@ -8,8 +8,7 @@ import java.util.Random;
 
 /**
  * The motes are generated once from a <em>constant</em> seed, so the menu looks like itself on
- * every launch — the opposite end of the trick {@code CracksEffect} uses, where the seed is the
- * trigger time so every shatter differs.
+ * every launch.
  */
 public class TitleScene {
 
