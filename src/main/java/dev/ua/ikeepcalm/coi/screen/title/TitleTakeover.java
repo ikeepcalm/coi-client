@@ -36,6 +36,8 @@ public class TitleTakeover {
      */
     private static long lastFrameAt;
     private static float frameDelta;
+    private static final long STARTED = System.currentTimeMillis();
+
     private TitleTakeover() {
     }
 
@@ -63,8 +65,9 @@ public class TitleTakeover {
         return CoiStyle.lerpArgb(CoiStyle.ACCENT, SPOILED, corruption());
     }
 
+    /** Counted from the start of the game: the scene keeps it in a float, which cannot hold the time since 1970. */
     public static long now() {
-        return System.currentTimeMillis();
+        return System.currentTimeMillis() - STARTED;
     }
 
     public static boolean steady() {
