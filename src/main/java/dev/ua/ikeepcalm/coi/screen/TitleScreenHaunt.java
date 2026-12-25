@@ -1,11 +1,11 @@
 package dev.ua.ikeepcalm.coi.screen;
 
 import dev.ua.ikeepcalm.coi.config.ClientStateStore;
-import dev.ua.ikeepcalm.coi.config.HudConfig;
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
+import dev.ua.ikeepcalm.coi.config.ModConfig;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.SplashRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -46,7 +46,7 @@ public class TitleScreenHaunt {
     }
 
     public static float intensity() {
-        if (!HudConfig.getSettings().enableHallucinations) return 0f;
+        if (!ModConfig.getSettings().enableHallucinations) return 0f;
         double corruption = ClientStateStore.getCorruption();
         if (corruption < 10.0) return 0f;
         return (float) Math.min(1.0, (corruption - 10.0) / 90.0);
@@ -131,7 +131,7 @@ public class TitleScreenHaunt {
         pose.translate(eyeX, eyeY);
         pose.rotate(eyeRotation);
         int argb = ((int) (alpha * 255) << 24) | 0xFFFFFF;
-        ctx.blit(RenderPipelines.GUI_TEXTURED, frame, -w / 2, -h / 2, 0f, 0f, w, h, w, h, argb);
+        ctx.blit(GuiPipeline.TEXTURED, frame, -w / 2, -h / 2, 0f, 0f, w, h, w, h, argb);
         pose.popMatrix();
     }
 }

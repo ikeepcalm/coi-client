@@ -3,14 +3,18 @@ package dev.ua.ikeepcalm.coi.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
+import dev.ua.ikeepcalm.coi.util.ConfigFiles;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.function.IntFunction;
 
 /**
@@ -24,6 +28,11 @@ public class AbilityConfig {
     private static final Path CONFIG_PATH = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("coi_abilities.json");
+
+    public static final String LEGACY_BACKUP = "coi_abilities.json.pre-2.0.bak";
+
+    private static final TypeToken<Map<String, String>> BINDINGS = new TypeToken<>() {
+    };
 
     private AbilityConfig() {
     }
@@ -50,33 +59,41 @@ public class AbilityConfig {
         }
     }
 
+    /** False when the copy is already there or could not be written. */
+    public static boolean backUpLegacyBindings() {
+        try {
+            Files.copy(CONFIG_PATH, CONFIG_PATH.resolveSibling(LEGACY_BACKUP));
+            return true;
+        } catch (FileAlreadyExistsException e) {
+            return false;
+        } catch (IOException e) {
+            CoiLog.LOG.warn("Failed to back up the old bindings", e);
+            return false;
+        }
+    }
+
     public static String[] loadBindings() {
-        return load(AbilityBindings.MAX_ABILITIES, AbilityConfig::abilityKey, "key-slot");
+        return load(AbilityBindings.MAX_ABILITIES, AbilityConfig::abilityKey);
     }
 
     public static String[] loadWheelBindings() {
-        return load(AbilityBindings.MAX_WHEEL_SIZE, AbilityConfig::wheelKey, "wheel");
+        return load(AbilityBindings.MAX_WHEEL_SIZE, AbilityConfig::wheelKey);
     }
 
     public static String[] loadGestureBindings() {
-        return load(GestureType.values().length, AbilityConfig::gestureKey, "gesture");
+        return load(GestureType.values().length, AbilityConfig::gestureKey);
     }
 
     /**
      * A missing file, an unreadable one and a missing key all mean "unbound", so the array
      * always comes back {@code size} long rather than short.
      */
-    private static String[] load(int size, IntFunction<String> keyFor, String what) {
+    private static String[] load(int size, IntFunction<String> keyFor) {
         String[] bound = new String[size];
-        if (!Files.exists(CONFIG_PATH)) return bound;
-        try {
-            JsonObject json = GSON.fromJson(Files.readString(CONFIG_PATH), JsonObject.class);
-            for (int i = 0; i < size; i++) {
-                String key = keyFor.apply(i);
-                bound[i] = json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsString() : null;
-            }
-        } catch (IOException e) {
-            CoiLog.LOG.warn("Failed to read {} bindings", what, e);
+        Map<String, String> stored = ConfigFiles.read(CONFIG_PATH, text -> GSON.fromJson(text, BINDINGS));
+        if (stored == null) return bound;
+        for (int i = 0; i < size; i++) {
+            bound[i] = stored.get(keyFor.apply(i));
         }
         return bound;
     }

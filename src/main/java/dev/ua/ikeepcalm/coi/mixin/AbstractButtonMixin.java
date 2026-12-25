@@ -25,7 +25,7 @@ public class AbstractButtonMixin {
         if (!TitleTakeover.onTitleScreen()) return;
         AbstractWidget self = (AbstractWidget) (Object) this;
         TitleButtons.plate(ctx, self.getX(), self.getY(), self.getWidth(), self.getHeight(),
-                self.isHoveredOrFocused(), self.isActive());
+                self.isHighlighted(), self.isActive());
         ci.cancel();
     }
 }

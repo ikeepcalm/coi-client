@@ -2,6 +2,7 @@ package dev.ua.ikeepcalm.coi.network;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.ua.ikeepcalm.coi.config.ModConfig;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.List;
@@ -11,32 +12,16 @@ import java.util.List;
  */
 public class ClientFeatures {
 
-    public static final int PROTOCOL = 2;
+    public static final int PROTOCOL = 3;
 
     public static final List<String> SUPPORTED = List.of(
-            "ability_hud",
             "hotkeys",
-            "effects",
-            "appearance",
-            "mythical",
-            "conditions",
-            "spirituality_hud",
-            "menu_action",
             "ability_meta",
             "ability_state",
-            "acting_hud",
-            "action_bar",
-            "target_health",
-            "cogitation",
-            "notify",
-            "character_sheet",
-            "resource_bar",
-            "menu_ui",
-            "menu_specimen", "menu_archive", "ability_categories", "ability_manual",
-            // Both name further ids on the existing "effects" channel rather than a new one,
-            // so a server that does not know them simply never sends them.
-            "ceremony",
-            "impact_frame"
+            "ability_categories",
+            "appearance",
+            "mythical",
+            "conditions"
     );
 
     private ClientFeatures() {
@@ -56,6 +41,7 @@ public class ClientFeatures {
         JsonArray features = new JsonArray();
         SUPPORTED.forEach(features::add);
         json.add("features", features);
+        json.addProperty("calm", ModConfig.getSettings().epilepsyMode);
         return json.toString();
     }
 }

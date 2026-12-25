@@ -2,7 +2,6 @@ package dev.ua.ikeepcalm.coi.network;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
 import dev.ua.ikeepcalm.coi.util.JsonRead;
 
@@ -28,19 +27,12 @@ public class ServerCapabilities {
     private ServerCapabilities() {
     }
 
-    public static void handle(String json) {
-        if (json == null || json.isBlank()) return;
-        try {
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-            pluginVersion = JsonRead.string(root, "pluginVersion", UNKNOWN_VERSION);
-            // A reply that names no protocol is a protocol-1 server
-            protocol = JsonRead.intOf(root, "protocol", 1);
-            features = readFeatures(root);
-            known = true;
-            CoiLog.LOG.info("Server capabilities — version {}, protocol {}, features {}", pluginVersion, protocol, features);
-        } catch (Exception e) {
-            CoiLog.LOG.warn("Malformed server capabilities payload: {}", json);
-        }
+    public static void handle(JsonObject root) {
+        pluginVersion = JsonRead.string(root, "pluginVersion", UNKNOWN_VERSION);
+        protocol = JsonRead.intOf(root, "protocol", 1);
+        features = readFeatures(root);
+        known = true;
+        CoiLog.LOG.info("Server capabilities: version {}, protocol {}, features {}", pluginVersion, protocol, features);
     }
 
     private static Set<String> readFeatures(JsonObject root) {

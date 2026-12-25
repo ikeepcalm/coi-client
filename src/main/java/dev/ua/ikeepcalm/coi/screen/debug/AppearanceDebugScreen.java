@@ -1,11 +1,12 @@
 package dev.ua.ikeepcalm.coi.screen.debug;
 
-import dev.ua.ikeepcalm.coi.domain.beyonder.model.AppearanceState;
+import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
+import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
@@ -77,15 +78,42 @@ public class AppearanceDebugScreen extends Screen {
                 Component.translatable("gui.back"),
                 clicked -> onClose()
         ).bounds(controlsX + BUTTON_W + 12, actionY, BUTTON_W, BUTTON_H).build());
+
+        addFormRow(controlsX, actionY + 44);
+    }
+
+    private void addFormRow(int x, int y) {
+        List<String> forms = MythicalFormManager.getRegisteredPathwayNames();
+        String current = minecraft.player != null ? MythicalFormManager.getForm(localPlayerUuid()) : null;
+        final int[] active = {-1};
+        for (int i = 0; current != null && i < forms.size(); i++) {
+            if (forms.get(i).equalsIgnoreCase(current)) active[0] = i;
+        }
+
+        String label = active[0] == -1 ? "Form: none" : "Form: " + forms.get(active[0]);
+        Button cycle = Button.builder(Component.literal(label), clicked -> {
+            if (minecraft.player == null) return;
+            active[0] = (active[0] + 1) % forms.size();
+            MythicalFormManager.setForm(localPlayerUuid(), forms.get(active[0]), true);
+            clicked.setMessage(Component.literal("Form: " + forms.get(active[0])));
+        }).bounds(x, y, BUTTON_W, BUTTON_H).build();
+        addRenderableWidget(cycle);
+
+        addRenderableWidget(Button.builder(Component.literal("Clear Form").withStyle(ChatFormatting.YELLOW), clicked -> {
+            if (minecraft.player == null) return;
+            MythicalFormManager.setForm(localPlayerUuid(), "", false);
+            active[0] = -1;
+            cycle.setMessage(Component.literal("Form: none"));
+        }).bounds(x + BUTTON_W + 12, y, BUTTON_W, BUTTON_H).build());
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         graphics.fill(panelX, panelY, panelX + PANEL_W, panelY + PANEL_H, 0xE6101014);
         graphics.fill(panelX + 12, panelY + 42, panelX + 226, panelY + PANEL_H - 18, 0xAA050507);
 
         if (minecraft.player != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                     graphics,
                     panelX + 20,
                     panelY + 48,
@@ -93,13 +121,11 @@ public class AppearanceDebugScreen extends Screen {
                     panelY + PANEL_H - 26,
                     72,
                     0.0625f,
-                    mouseX,
-                    mouseY,
                     minecraft.player
             );
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         graphics.centeredText(
                 font,

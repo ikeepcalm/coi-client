@@ -1,8 +1,10 @@
 package dev.ua.ikeepcalm.coi.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer.StrokePoint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
@@ -11,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,14 +59,10 @@ public class GestureScreen extends Screen {
         }
     }
 
-    /** releaseMouse() parks the cursor at screen centre; nudge it up for room to draw.
-     * glfwGetWindowSize and glfwSetCursorPos share units, so no gui-scale conversion. */
+    /** releaseMouse() parks the cursor at screen centre; nudge it up for room to draw. */
     private void positionCursorAboveCrosshair() {
-        long handle = this.minecraft.getWindow().handle();
-        int[] w = new int[1];
-        int[] h = new int[1];
-        GLFW.glfwGetWindowSize(handle, w, h);
-        GLFW.glfwSetCursorPos(handle, w[0] / 2.0, h[0] * START_Y_FRACTION);
+        Window window = this.minecraft.getWindow();
+        InputConstants.releaseMouse(window, window.getScreenWidth() / 2.0, window.getScreenHeight() * START_Y_FRACTION);
     }
 
     @Override
@@ -120,8 +117,10 @@ public class GestureScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
 
         long now = System.currentTimeMillis();
         float openP = EffectPaint.clamp((now - openTime) / (float) OPEN_MS, 0f, 1f);

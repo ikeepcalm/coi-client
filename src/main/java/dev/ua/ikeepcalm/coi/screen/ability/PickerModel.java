@@ -2,7 +2,6 @@ package dev.ua.ikeepcalm.coi.screen.ability;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
-import dev.ua.ikeepcalm.coi.network.ServerCapabilities;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -16,13 +15,9 @@ import java.util.Locale;
  */
 final class PickerModel {
 
-    enum RowKind {UNBIND, HEADER, SPELL, ABILITY, MESSAGE}
+    enum RowKind {HEADER, SPELL, ABILITY, MESSAGE}
 
     record Row(RowKind kind, String option, String pathway, int sequence) {
-
-        static Row unbind() {
-            return new Row(RowKind.UNBIND, null, "", -1);
-        }
 
         static Row message() {
             return new Row(RowKind.MESSAGE, null, "", -1);
@@ -34,10 +29,6 @@ final class PickerModel {
 
         static Row ability(String option, String pathway) {
             return new Row(RowKind.ABILITY, option, pathway, -1);
-        }
-
-        boolean clickable() {
-            return kind == RowKind.UNBIND || kind == RowKind.ABILITY;
         }
     }
 
@@ -51,7 +42,7 @@ final class PickerModel {
 
     /** Matching abilities in display order; Enter still picks the first of these. */
     private final List<String> filtered = new ArrayList<>();
-    /** What actually gets drawn: {@link #filtered} plus Unbind, headers and messages. */
+    /** What actually gets drawn: {@link #filtered} plus headers and messages. */
     private final List<Row> rows = new ArrayList<>();
 
     List<String> filtered() {
@@ -111,7 +102,6 @@ final class PickerModel {
 
     static int rowHeight(Row row) {
         return switch (row.kind()) {
-            case UNBIND -> PickerMetrics.UNBIND_H;
             case HEADER -> PickerMetrics.HEADER_H;
             case SPELL -> 23;
             case MESSAGE -> PickerMetrics.MESSAGE_H;
@@ -123,21 +113,6 @@ final class PickerModel {
         int total = 0;
         for (Row row : rows) total += rowHeight(row);
         return total;
-    }
-
-    /** The capability reply is the contract, but any richer field counts too — that keeps the
-     * badges alive in the dev environment, where nothing answers the hello. */
-    static boolean detectMeta() {
-        if (ServerCapabilities.has("ability_meta")) return true;
-        for (String option : AbilityRegistry.getAvailableAbilities()) {
-            AbilityInfo info = infoFor(option);
-            if (info == null) continue;
-            if (info.cost() > 0 || info.drainPerSecond() > 0 || info.cooldownSeconds() > 0
-                    || !info.description().isEmpty() || info.isToggle()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Total pixel height of the rows scrolled off the top — the scrollbar's input. */
@@ -159,19 +134,14 @@ final class PickerModel {
         return AbilityRegistry.getAbilityInfo(AbilityInfo.extractId(option));
     }
 
-    /** Protocol 2 names the pathway; otherwise it is the first id segment. */
     static String pathwayOf(String option) {
         AbilityInfo info = infoFor(option);
-        String pathway = info != null ? info.pathway() : null;
-        return pathway == null || pathway.isEmpty()
-                ? AbilityInfo.pathwayOf(AbilityInfo.extractId(option))
-                : pathway;
+        return info != null ? info.pathway() : AbilityInfo.pathwayOf(AbilityInfo.extractId(option));
     }
 
     static int sequenceOf(String option) {
         AbilityInfo info = infoFor(option);
-        if (info != null && info.sequence() >= 0) return info.sequence();
-        return AbilityInfo.sequenceOf(AbilityInfo.extractId(option));
+        return info != null ? info.sequence() : -1;
     }
 
     static String baseName(String option) {

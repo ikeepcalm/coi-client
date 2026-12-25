@@ -38,14 +38,14 @@ public abstract class TitleScreenMixin extends Screen {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void coi$titleScene(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void coi$titleScene(GuiGraphicsExtractor ctx, CallbackInfo ci) {
         if (!TitleTakeover.active()) return;
-        TitleTakeover.drawScene(ctx, this.width, this.height, mouseX, mouseY);
+        TitleTakeover.drawScene(ctx, this.width, this.height, ctx.mouseX(), ctx.mouseY());
         ci.cancel();
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void coi$renderHaunt(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void coi$renderHaunt(GuiGraphicsExtractor ctx, CallbackInfo ci) {
         TitleScreenHaunt.render(ctx, this.width, this.height);
     }
 }

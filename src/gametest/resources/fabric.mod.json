@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "coi-client-gametest",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "dev.ua.ikeepcalm.coi.gametest.CoiClientGameTest"
+    ]
+  }
+}

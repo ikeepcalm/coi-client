@@ -18,7 +18,7 @@ public abstract class OnlineServerEntryMixin {
     private ServerData serverData;
 
     @Inject(method = "extractContent", at = @At("HEAD"))
-    private void onExtractContent(GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, boolean isSelected, float partialTick, CallbackInfo ci) {
+    private void onExtractContent(GuiGraphicsExtractor guiGraphicsExtractor, boolean isSelected, CallbackInfo ci) {
         if (serverData.ip.equalsIgnoreCase("mc.mysterria.net") || serverData.ip.equalsIgnoreCase("play.mysterria.net")) {
             SelectionListEntryInvoker invoker = (SelectionListEntryInvoker) (Object) this;
             int left = invoker.callGetContentX();

@@ -1,9 +1,8 @@
 package dev.ua.ikeepcalm.coi.util.hooks;
 
-import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
-import dev.ua.ikeepcalm.coi.config.HudConfig;
+import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 
 import de.jcm.discordgamesdk.Core;
@@ -12,9 +11,10 @@ import de.jcm.discordgamesdk.activity.Activity;
 import de.jcm.discordgamesdk.activity.ActivityButton;
 import de.jcm.discordgamesdk.activity.ActivityButtonsMode;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Discord Rich Presence. Connects lazily on the first join, no-ops silently when Discord is not
@@ -80,7 +80,7 @@ public class DiscordPresenceManager {
     public static void tick() {
         if (APP_ID == 0) return;
 
-        if (!HudConfig.getSettings().enableDiscordPresence) {
+        if (!ModConfig.getSettings().enableDiscordPresence) {
             shutdown();
             return;
         }
@@ -183,7 +183,7 @@ public class DiscordPresenceManager {
         if (sequence >= 0) {
             label = "Seq " + sequence + " · " + label;
         }
-        if (inWorld && HudConfig.getSettings().presenceShowMadness) {
+        if (inWorld && ModConfig.getSettings().presenceShowMadness) {
             return label + " — " + madnessFlavor(BeyonderState.getMadness());
         }
         return label;
@@ -197,7 +197,7 @@ public class DiscordPresenceManager {
         return Character.toUpperCase(pathway.charAt(0)) + pathway.substring(1) + " Pathway";
     }
 
-    /** The same 25/50/75/100 brackets the HUD uses, so the two cannot disagree about the stage. */
+    /** The same 25/50/75/100 brackets as the server's madness stages. */
     private static String madnessFlavor(double madness) {
         if (madness < 25) return "Sane";
         if (madness < 50) return "Uneasy";
@@ -206,39 +206,18 @@ public class DiscordPresenceManager {
         return "Rampaging";
     }
 
-    /** Most frequent pathway prefix across the bound abilities, or null when nothing is bound. */
+    /** The server's word, else the most frequent pathway in the ability list, else null. */
     private static String dominantPathway() {
         if (BeyonderState.hasIdentity()) {
             return BeyonderState.getPathway();
         }
-        Map<String, Integer> counts = new HashMap<>();
-        countPathways(AbilityBindings.getBoundAbilitiesSnapshot(), counts);
-        countPathways(AbilityBindings.getWheelAbilitiesSnapshot(), counts);
-
-        // A newly awakened Beyonder may have abilities but no bindings yet, so fall back to
-        // the whole server-provided list rather than calling them an Ordinary Human
-        if (counts.isEmpty()) {
-            countPathways(AbilityRegistry.getAvailableAbilities().toArray(String[]::new), counts);
-        }
-
-        String best = null;
-        int bestCount = 0;
-        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
-            if (entry.getValue() > bestCount) {
-                best = entry.getKey();
-                bestCount = entry.getValue();
-            }
-        }
-        return best;
-    }
-
-    private static void countPathways(String[] stored, Map<String, Integer> counts) {
-        for (String entry : stored) {
-            String id = AbilityInfo.extractId(entry);
-            if (id == null || id.isEmpty()) continue;
-            String pathway = id.split("-")[0].toLowerCase();
-            if (!PATHWAY_ASSET_KEYS.contains(pathway)) continue;
-            counts.merge(pathway, 1, Integer::sum);
-        }
+        return AbilityRegistry.getAbilities().stream()
+                .map(AbilityInfo::pathway)
+                .filter(PATHWAY_ASSET_KEYS::contains)
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
     }
 }

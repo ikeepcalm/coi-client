@@ -1,7 +1,6 @@
 package dev.ua.ikeepcalm.coi.mixin;
 
 import dev.ua.ikeepcalm.coi.domain.form.PartialForms;
-import dev.ua.ikeepcalm.coi.util.duck.AvatarRenderStateAccessor;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +27,5 @@ public abstract class PlayerModelMixin {
         // players who have that skin-customisation layer switched off
         self.leftPants.visible = !hidden && state.showLeftPants;
         self.rightPants.visible = !hidden && state.showRightPants;
-        var portrait = ((AvatarRenderStateAccessor) state).coi$getPortraitPose();
-        if (portrait != null) portrait.apply(self, state.ageInTicks);
     }
 }

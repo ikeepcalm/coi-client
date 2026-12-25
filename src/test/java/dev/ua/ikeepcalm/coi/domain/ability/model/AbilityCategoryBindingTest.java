@@ -28,6 +28,22 @@ class AbilityCategoryBindingTest {
         assertNotEquals(stored, AbilityInfo.formatCategory("door-5-1", "Двері · Повернення", "different"));
     }
 
+    @Test void namespacedKeysSurviveStoredBindings() {
+        String secondary = AbilityInfo.formatStored("door:travel", "Door: Travel", "left_click");
+        assertEquals("door:travel", AbilityInfo.extractId(secondary));
+        assertEquals("left_click", AbilityInfo.extractAction(secondary));
+        assertEquals("Door: Travel", AbilityInfo.extractDisplayName(secondary));
+        assertEquals("door:travel", AbilityInfo.extractId(AbilityInfo.formatCategory("door:travel", "Door", "home")));
+    }
+
+    @Test void onlyPreProtocol3IdsAreLegacy() {
+        assertTrue(AbilityInfo.isLegacy("sun-9-0 - Sunlight"));
+        assertTrue(AbilityInfo.isLegacy("sun-9-0#left_click - Sunlight"));
+        assertFalse(AbilityInfo.isLegacy("sun:holy-light - Holy Light"));
+        assertFalse(AbilityInfo.isLegacy(AbilityInfo.formatCategory("door:door-5-1", "Door", "sun-9-0")));
+        assertFalse(AbilityInfo.isLegacy(null));
+    }
+
     @Test void cooldownSnapshotsKeepModesIndependentAndPermitReset() {
         AbilityCategories.read("door-5-1", JsonParser.parseString("""
                 {"selectedCategory":"travel","castCategories":[

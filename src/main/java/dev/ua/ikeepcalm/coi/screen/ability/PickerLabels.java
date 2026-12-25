@@ -1,10 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.ability;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-
-import java.util.Locale;
 
 final class PickerLabels {
 
@@ -22,42 +19,5 @@ final class PickerLabels {
             default -> AbilityInfo.KIND_ACTIVE;
         };
         return Component.translatable("screen.coi.picker_kind_" + kind);
-    }
-
-    static Component cost(AbilityInfo info) {
-        if (info == null) return Component.translatable("screen.coi.picker_meta_cost_none");
-        if (info.drainPerSecond() > 0) {
-            return Component.translatable("screen.coi.picker_meta_drain",
-                    String.format(Locale.ROOT, "%.1f", info.drainPerSecond()));
-        }
-        if (info.cost() > 0) {
-            return Component.translatable("screen.coi.picker_meta_cost", info.cost());
-        }
-        return Component.translatable("screen.coi.picker_meta_cost_none");
-    }
-
-    static Component cooldown(AbilityInfo info) {
-        if (info == null || info.cooldownSeconds() <= 0) {
-            return Component.translatable("screen.coi.picker_meta_cooldown_none");
-        }
-        return Component.translatable("screen.coi.picker_meta_cooldown", info.cooldownSeconds());
-    }
-
-    static Component category(AbilityInfo info) {
-        String category = info == null || info.category() == null ? "" : info.category().toLowerCase(Locale.ROOT);
-        if (category.isEmpty()) category = "uncategorized";
-        String key = "screen.coi.ability_cat_" + category;
-        return Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(category);
-    }
-
-    /** Why the ability cannot be used, or null when it can. */
-    static Component blockReason(AbilityInfo info) {
-        if (info.locked()) return Component.translatable("screen.coi.ability_tooltip_locked");
-        if (!info.blocked()) return null;
-        return switch (info.blockedBy()) {
-            case "hanged" -> Component.translatable("screen.coi.ability_tooltip_blocked_hanged");
-            case "devouring" -> Component.translatable("screen.coi.ability_tooltip_blocked_devouring");
-            default -> Component.translatable("screen.coi.ability_tooltip_blocked_contract");
-        };
     }
 }

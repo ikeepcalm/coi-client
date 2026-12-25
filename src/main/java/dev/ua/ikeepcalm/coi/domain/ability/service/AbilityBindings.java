@@ -1,11 +1,17 @@
 package dev.ua.ikeepcalm.coi.domain.ability.service;
 
 import dev.ua.ikeepcalm.coi.config.AbilityConfig;
-import dev.ua.ikeepcalm.coi.config.HudConfig;
+import dev.ua.ikeepcalm.coi.config.ClientStateStore;
+import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
-import dev.ua.ikeepcalm.coi.hud.overlay.AbilityOverlay;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,7 +23,7 @@ public class AbilityBindings {
     }
 
     // Hard ceiling: keymappings can only be registered once at init, so all MAX_ABILITIES are
-    // registered up front and the player-facing count is HudConfig.activeAbilitySlots
+    // registered up front and the player-facing count is ModConfig's activeAbilitySlots
     public static final int MAX_ABILITIES = 10;
     public static final int MAX_WHEEL_SIZE = 16;
 
@@ -30,6 +36,29 @@ public class AbilityBindings {
         boundAbilities = AbilityConfig.loadBindings();
         wheelAbilities = AbilityConfig.loadWheelBindings();
         gestureAbilities = AbilityConfig.loadGestureBindings();
+        dropLegacyBindings();
+    }
+
+    // Once: the backup marks it done, and nothing is removed unless that copy was written
+    private static void dropLegacyBindings() {
+        List<String[]> sets = List.of(boundAbilities, wheelAbilities, gestureAbilities);
+        if (sets.stream().flatMap(Arrays::stream).noneMatch(AbilityInfo::isLegacy)
+                || !AbilityConfig.backUpLegacyBindings()) return;
+        for (String[] set : sets) {
+            for (int i = 0; i < set.length; i++) {
+                if (AbilityInfo.isLegacy(set[i])) set[i] = null;
+            }
+        }
+        AbilityConfig.saveBindings(boundAbilities, wheelAbilities, gestureAbilities);
+        ClientStateStore.setBindingsNotice(true);
+    }
+
+    /** Waits for an ability list, so it is said in the game where the bindings are used. */
+    static void tellAboutDroppedBindings() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !ClientStateStore.isBindingsNotice()) return;
+        player.sendSystemMessage(Component.translatable("screen.coi.old_bindings_reset", AbilityConfig.LEGACY_BACKUP));
+        ClientStateStore.setBindingsNotice(false);
     }
 
     public static String getBoundAbility(int slot) {
@@ -40,7 +69,6 @@ public class AbilityBindings {
         if (slot >= 0 && slot < MAX_ABILITIES) {
             boundAbilities[slot] = abilityId;
             AbilityConfig.saveBindings(boundAbilities, wheelAbilities, gestureAbilities);
-            AbilityOverlay.updateAbilitySlot(slot, abilityId);
         }
     }
 
@@ -84,7 +112,7 @@ public class AbilityBindings {
     }
 
     public static int getWheelSize() {
-        return HudConfig.getSettings().wheelSlots;
+        return ModConfig.getSettings().wheelSlots;
     }
 
     public static int getMaxAbilities() {
@@ -92,26 +120,10 @@ public class AbilityBindings {
     }
 
     public static int getActiveAbilitySlots() {
-        return Math.clamp(HudConfig.getSettings().activeAbilitySlots, 1, MAX_ABILITIES);
+        return Math.clamp(ModConfig.getSettings().activeAbilitySlots, 1, MAX_ABILITIES);
     }
 
-    public static String[] getBoundAbilitiesSnapshot() {
-        return boundAbilities.clone();
-    }
-
-    public static String[] getWheelAbilitiesSnapshot() {
-        return wheelAbilities.clone();
-    }
-
-    static void updateHudWithCurrentBindings() {
-        validateBoundAbilities();
-
-        for (int i = 0; i < MAX_ABILITIES; i++) {
-            AbilityOverlay.updateAbilitySlot(i, boundAbilities[i]);
-        }
-    }
-
-    private static void validateBoundAbilities() {
+    static void validateBoundAbilities() {
         for (int i = 0; i < getActiveAbilitySlots(); i++) {
             boundAbilities[i] = refreshAbilityEntry(boundAbilities[i]);
         }

@@ -182,7 +182,10 @@ public class AbilityBindingScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
         graphics.fill(0, 0, this.width, this.height, CoiStyle.SCRIM);
         graphics.centeredText(this.font, this.title, this.width / 2, compact() ? 5 : 12, CoiStyle.ACCENT);
 
@@ -199,7 +202,7 @@ public class AbilityBindingScreen extends Screen {
         renderRows(graphics, mouseX, mouseY);
 
         // outside the scissored region
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
 
         if (clearAllButton.isHovered()) {
             graphics.setTooltipForNextFrame(this.font, Component.translatable("screen.coi.clear_all.tooltip"), mouseX, mouseY);
@@ -213,7 +216,7 @@ public class AbilityBindingScreen extends Screen {
 
     private void placeViewportAndButtons() {
         listBottom = Math.min(this.height - (compact() ? 32 : 40), listTop + contentHeight());
-        scrollOffset = Mth.clamp(scrollOffset, 0, maxScroll());
+        scrollOffset = Math.clamp(scrollOffset, 0, maxScroll());
 
         int buttonY = Math.min(this.height - (compact() ? 24 : 30), listBottom + 10);
         hudSettingsButton.setY(buttonY);
@@ -305,7 +308,7 @@ public class AbilityBindingScreen extends Screen {
             return false;
         }
 
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         openPickerFor(idx);
         return true;
     }
@@ -341,7 +344,7 @@ public class AbilityBindingScreen extends Screen {
         if (super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
             return true;
         }
-        scrollOffset = Mth.clamp(scrollOffset - verticalAmount * ROW_STRIDE, 0, maxScroll());
+        scrollOffset = Math.clamp(scrollOffset - verticalAmount * ROW_STRIDE, 0, maxScroll());
         return true;
     }
 

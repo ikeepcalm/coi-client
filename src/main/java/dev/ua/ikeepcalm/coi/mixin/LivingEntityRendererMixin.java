@@ -51,7 +51,7 @@ public abstract class LivingEntityRendererMixin {
 
     @Unique
     private static void coi$applyMythicalWalkAnimation(LivingEntityRenderState state, PoseStack poseStack) {
-        float walkAmount = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        float walkAmount = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
         if (walkAmount <= COI_MYTHICAL_WALK_EPSILON) {
             return;
         }
@@ -62,8 +62,8 @@ public abstract class LivingEntityRendererMixin {
         float intensity = walkAmount * walkAmount;
 
         poseStack.translate(swing * 0.025F * intensity, step * 0.055F * intensity, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(swing * 3.25F * intensity));
-        poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(stride) * 1.75F * intensity));
+        poseStack.rotate(Axis.ZP.rotationDegrees(swing * 3.25F * intensity));
+        poseStack.rotate(Axis.XP.rotationDegrees(Mth.cos(stride) * 1.75F * intensity));
     }
 
     @Unique
@@ -84,9 +84,9 @@ public abstract class LivingEntityRendererMixin {
 
         poseStack.pushPose();
         poseStack.translate(side * 0.68F, 1.22F, -0.28F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(side * -10.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(side * -10.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(-90.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(0.9F, 0.9F, 0.9F);
 
         if (left) {
@@ -120,7 +120,7 @@ public abstract class LivingEntityRendererMixin {
         }
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.bodyRot));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - state.bodyRot));
         coi$applyMythicalWalkAnimation(state, poseStack);
 
         String pathwayKey = form.getPathwayName();

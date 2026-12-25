@@ -2,149 +2,82 @@ package dev.ua.ikeepcalm.coi.domain.ability.service;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import dev.ua.ikeepcalm.coi.CoiClient;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityCategories;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.Pathways;
-import dev.ua.ikeepcalm.coi.hud.overlay.AbilityOverlay;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
 import dev.ua.ikeepcalm.coi.util.JsonRead;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The server-provided ability catalogue. Both list formats land here — the protocol-1
- * delimited string and the protocol-2 JSON — and both end up in the same two collections, so
- * the rest of the client never has to know which one the server speaks.
+ * The server-provided ability catalogue and each ability's live state.
  */
 public class AbilityRegistry {
 
     private AbilityRegistry() {
     }
 
-    /**
-     * Protocol-1 wire format: entries split on {@code ;}, fields on {@code |} (a regex).
-     */
-    private static final String ENTRY_SEPARATOR = ";";
-    private static final String FIELD_SEPARATOR = "\\|";
-
-    private static final String DEFAULT_CATEGORY = "uncategorized";
-
     private static final List<String> availableAbilities = new ArrayList<>();
     private static final Map<String, AbilityInfo> abilityInfoMap = new HashMap<>();
+
+    private static final Map<String, Long> cooldownEnds = new HashMap<>();
+    private static long gcdEnd;
 
     public static void reset() {
         availableAbilities.clear();
         abilityInfoMap.clear();
         AbilityCategories.clear();
-        AbilityBindings.updateHudWithCurrentBindings();
-        AbilityOverlay.clearServerState();
+        cooldownEnds.clear();
+        gcdEnd = 0;
     }
 
-    public static void handleAbilityData(String data) {
-        availableAbilities.clear();
-        abilityInfoMap.clear();
-        AbilityCategories.clear();
-
-        if (data.isEmpty()) {
-            CoiLog.LOG.info("Received empty ability data");
-            return;
-        }
-
-        CoiLog.LOG.info("Received ability data: {}", data);
-
-        abilityInfoMap.clear();
-        for (String entry : data.split(ENTRY_SEPARATOR)) {
-            AbilityInfo info = parseDelimited(entry);
+    public static void handleAbilities(JsonObject root) {
+        reset();
+        for (JsonElement element : root.getAsJsonArray("abilities")) {
+            JsonObject entry = element.getAsJsonObject();
+            AbilityInfo info = parseAbility(entry);
             if (info == null) continue;
+            AbilityCategories.read(info.abilityId(), entry);
             storeAbility(info);
-            CoiLog.LOG.info("Added ability: {}", info.abilityId());
+            int remaining = JsonRead.intOf(entry, "cooldownRemainingTicks");
+            if (remaining > 0) startCooldown(info.abilityId(), remaining);
         }
-
-        CoiLog.LOG.info("Total abilities loaded: {}", availableAbilities.size());
-        AbilityBindings.updateHudWithCurrentBindings();
-        CoiClient.scheduleTourIfFirstList();
+        CoiLog.LOG.info("Total abilities loaded: {}", abilityInfoMap.size());
+        AbilityBindings.validateBoundAbilities();
+        AbilityBindings.tellAboutDroppedBindings();
     }
 
-    /**
-     * One {@code id|localizedName|englishName|category|hasLeftClick} entry. Only the first two
-     * fields are required; the rest of the format grew over time and an older server stops early.
-     */
-    private static AbilityInfo parseDelimited(String entry) {
-        if (entry.isEmpty()) return null;
-        String[] parts = entry.split(FIELD_SEPARATOR);
-        if (parts.length < 2) return null;
-        String localizedName = parts[1];
-        return AbilityInfo.of(parts[0], localizedName,
-                parts.length > 2 ? parts[2] : localizedName,
-                parts.length > 3 ? parts[3] : DEFAULT_CATEGORY,
-                parts.length >= 5 && Boolean.parseBoolean(parts[4]));
-    }
-
-    /**
-     * Cooldowns and toggle state are applied <em>after</em> the slots have been rebound, so a
-     * slot that was already showing this ability picks them up too.
-     */
-    public static void handleAbilityDataV2(String json) {
-        availableAbilities.clear();
-        abilityInfoMap.clear();
-        AbilityCategories.clear();
-
-        if (json == null || json.isBlank()) {
-            CoiLog.LOG.info("Received empty ability data (v2)");
-            return;
-        }
-
-        Map<String, Integer> cooldowns = new HashMap<>();
-        try {
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-            if (!root.has("abilities")) return;
-            for (JsonElement element : root.getAsJsonArray("abilities")) {
-                JsonObject entry = element.getAsJsonObject();
-                AbilityInfo info = parseAbility(entry);
-                if (info == null) continue;
-                AbilityCategories.read(info.abilityId(), entry);
-                storeAbility(info);
-                int remaining = JsonRead.intOf(entry, "cooldownRemainingTicks");
-                if (remaining > 0) cooldowns.put(info.abilityId(), remaining);
-            }
-        } catch (Exception e) {
-            CoiLog.LOG.warn("Malformed abilities_v2 payload", e);
-            return;
-        }
-
-        CoiLog.LOG.info("Total abilities loaded (v2): {}", availableAbilities.size());
-        AbilityBindings.updateHudWithCurrentBindings();
-        applyServerAbilityState(cooldowns);
-        CoiClient.scheduleTourIfFirstList();
-    }
-
-    /** Pathway and sequence fall back to what the id itself says; {@code id} has no fallback. */
     private static AbilityInfo parseAbility(JsonObject json) {
-        String id = JsonRead.string(json, "id");
-        if (id.isEmpty()) return null;
-        String localizedName = JsonRead.string(json, "name", id);
-        return new AbilityInfo(id, localizedName,
-                JsonRead.string(json, "englishName", localizedName),
-                JsonRead.string(json, "category", DEFAULT_CATEGORY),
-                JsonRead.bool(json, "hasLeftClick"),
-                JsonRead.string(json, "kind", AbilityInfo.KIND_ACTIVE),
-                JsonRead.string(json, "description"),
-                JsonRead.intOf(json, "cost"),
-                JsonRead.dbl(json, "drainPerSecond"),
-                JsonRead.intOf(json, "cooldownSeconds"),
-                Pathways.normalizePathway(JsonRead.string(json, "pathway", AbilityInfo.pathwayOf(id))),
-                JsonRead.intOf(json, "sequence", AbilityInfo.sequenceOf(id)),
-                JsonRead.bool(json, "active"), JsonRead.bool(json, "locked"), JsonRead.bool(json, "blocked"),
-                JsonRead.string(json, "blockedBy"), JsonRead.string(json, "icon"));
+        String key = JsonRead.string(json, "key");
+        if (key.isEmpty()) return null;
+        String name = JsonRead.string(json, "name", key);
+        return new AbilityInfo(key)
+                .localizedName(name)
+                .englishName(JsonRead.string(json, "englishName", name))
+                .category(JsonRead.string(json, "category", "uncategorized"))
+                .hasLeftClick(JsonRead.bool(json, "hasLeftClick"))
+                .kind(JsonRead.string(json, "kind", AbilityInfo.KIND_ACTIVE))
+                .description(JsonRead.string(json, "description"))
+                .cost(JsonRead.intOf(json, "cost"))
+                .drainPerSecond(JsonRead.dbl(json, "drainPerSecond"))
+                .cooldownSeconds(JsonRead.intOf(json, "cooldownSeconds"))
+                .pathway(Pathways.normalizePathway(JsonRead.string(json, "pathway")))
+                .sequence(JsonRead.intOf(json, "sequence", -1))
+                .active(JsonRead.bool(json, "active"))
+                .toggleable(JsonRead.bool(json, "toggleable"))
+                .locked(JsonRead.bool(json, "locked"))
+                .lockedBy(JsonRead.string(json, "lockedBy"))
+                .blocked(JsonRead.bool(json, "blocked"))
+                .blockedBy(JsonRead.string(json, "blockedBy"))
+                .icon(JsonRead.string(json, "icon"));
     }
 
     private static void storeAbility(AbilityInfo info) {
-        if (info == null) return;
         availableAbilities.add(AbilityInfo.formatStored(info.abilityId(), info.englishName(), AbilityInfo.ACTION_EXECUTE));
         if (info.hasLeftClick()) {
             availableAbilities.add(AbilityInfo.formatStored(info.abilityId(),
@@ -157,54 +90,47 @@ public class AbilityRegistry {
         }
     }
 
-    private static void applyServerAbilityState(Map<String, Integer> cooldowns) {
-        for (AbilityInfo info : abilityInfoMap.values()) {
-            AbilityOverlay.setActive(info.abilityId(), info.active());
-            if (!AbilityCategories.get(info.abilityId()).isEmpty()) {
-                AbilityOverlay.applyCategories(info.abilityId());
-                continue;
-            }
-            Integer remaining = cooldowns.get(info.abilityId());
-            if (remaining != null) {
-                AbilityOverlay.setCooldown(info.abilityId(), remaining,
-                        Math.max(remaining, info.cooldownSeconds() * 20));
-            }
+    /** Carries either a global cooldown or one ability's changes. */
+    public static void handleState(JsonObject json) {
+        if (json.has("gcdTicks")) gcdEnd = System.currentTimeMillis() + JsonRead.intOf(json, "gcdTicks") * 50L;
+        String key = JsonRead.string(json, "key");
+        if (key.isEmpty()) return;
+        AbilityCategories.read(key, json);
+        AbilityInfo info = abilityInfoMap.get(key);
+        if (info == null) return;
+        if (json.has("selectedCost")) {
+            info.cost(JsonRead.intOf(json, "selectedCost"))
+                    .drainPerSecond(JsonRead.dbl(json, "selectedDrainPerSecond"))
+                    .cooldownSeconds(JsonRead.intOf(json, "selectedCooldownSeconds"));
+        }
+        if (json.has("castCategories")) {
+            availableAbilities.removeIf(option -> key.equals(AbilityInfo.extractId(option)));
+            storeAbility(info);
+        }
+        if (json.has("active")) {
+            info.active(JsonRead.bool(json, "active")).refused(JsonRead.string(json, "refused"));
         }
     }
 
-    public static void handleAbilityState(String json) {
-        if (json == null || json.isBlank()) return;
-        try {
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-            String id = JsonRead.string(root, "id");
-            if (id.isEmpty()) return;
-            AbilityCategories.read(id, root);
-            AbilityInfo info = abilityInfoMap.get(id);
-            if (info != null && root.has("selectedCost")) abilityInfoMap.put(id, info.withCastingStats(
-                    JsonRead.intOf(root, "selectedCost"), JsonRead.dbl(root, "selectedDrainPerSecond"),
-                    JsonRead.intOf(root, "selectedCooldownSeconds")));
-            if (root.has("castCategories") && abilityInfoMap.containsKey(id)) {
-                availableAbilities.removeIf(option -> id.equals(AbilityInfo.extractId(option)));
-                storeAbility(abilityInfoMap.get(id));
-            }
-            if (root.has("castCategories") || root.has("category")) AbilityOverlay.applyCategories(id);
-            if (root.has("active")) {
-                boolean active = root.get("active").getAsBoolean();
-                abilityInfoMap.computeIfPresent(id, (key, current) -> current.withActive(active));
-                AbilityOverlay.setActive(id, active);
-            }
-            if (root.has("category") || root.has("categoryName")) {
-                AbilityOverlay.setCategoryLabel(id,
-                        JsonRead.string(root, "categoryName", JsonRead.string(root, "category")));
-            }
-        } catch (Exception e) {
-            CoiLog.LOG.warn("Malformed ability state payload: {}", json);
-        }
+    public static void handleCooldown(JsonObject json) {
+        startCooldown(JsonRead.string(json, "key"), JsonRead.intOf(json, "ticks"));
     }
 
-    public static void handleCooldownData(String abilityId, int cooldownTicks) {
-        if (!AbilityCategories.get(abilityId).isEmpty()) return;
-        AbilityOverlay.setCooldown(abilityId, cooldownTicks);
+    private static void startCooldown(String key, int ticks) {
+        cooldownEnds.put(key, System.currentTimeMillis() + ticks * 50L);
+    }
+
+    /** Mode cooldowns live in {@link AbilityCategories}; this is the ability's own. */
+    public static long cooldownRemainingMillis(String abilityId) {
+        return Math.max(0, cooldownEnds.getOrDefault(abilityId, 0L) - System.currentTimeMillis());
+    }
+
+    public static long gcdRemainingMillis() {
+        return Math.max(0, gcdEnd - System.currentTimeMillis());
+    }
+
+    public static Collection<AbilityInfo> getAbilities() {
+        return abilityInfoMap.values();
     }
 
     public static List<String> getAvailableAbilities() {
@@ -216,10 +142,6 @@ public class AbilityRegistry {
         return availableAbilities;
     }
 
-    public static boolean hasAbilities() {
-        return !availableAbilities.isEmpty();
-    }
-
     public static AbilityInfo getAbilityInfo(String abilityId) {
         return abilityInfoMap.get(abilityId);
     }
@@ -227,17 +149,5 @@ public class AbilityRegistry {
     public static boolean hasLeftClick(String abilityIdWithName) {
         AbilityInfo info = getAbilityInfo(AbilityInfo.extractId(abilityIdWithName));
         return info != null && info.hasLeftClick();
-    }
-
-    /** Dev only: a no-op the moment a real list exists. */
-    public static void addTestAbilities() {
-        if (availableAbilities.isEmpty()) {
-            CoiLog.LOG.info("Adding test abilities for debugging");
-            availableAbilities.add("fireball - Fireball");
-            availableAbilities.add("heal - Healing Light");
-            availableAbilities.add("teleport - Teleportation");
-            availableAbilities.add("shield - Magic Shield");
-            CoiLog.LOG.info("Added {} test abilities", availableAbilities.size());
-        }
     }
 }

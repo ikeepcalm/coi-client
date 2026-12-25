@@ -7,10 +7,7 @@
     "AbstractButtonMixin",
     "AvatarRendererMixin",
     "AvatarRenderStateMixin",
-    "CameraMixin",
     "EntityRendererAccessor",
-    "FogRendererMixin",
-    "GameRendererMixin",
     "HumanoidArmorLayerMixin",
     "JoinMultiplayerScreenMixin",
     "LivingEntityRendererAccessor",
@@ -19,7 +16,6 @@
     "LogoRendererMixin",
     "OnlineServerEntryMixin",
     "PlayerModelMixin",
-    "SkyRendererMixin",
     "SplashRendererMixin",
     "TitleScreenMixin"
   ],

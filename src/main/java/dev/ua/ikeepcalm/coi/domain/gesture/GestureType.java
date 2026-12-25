@@ -1,6 +1,6 @@
 package dev.ua.ikeepcalm.coi.domain.gesture;
 
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 

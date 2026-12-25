@@ -24,9 +24,8 @@ public class ClientStateStore {
 
     private static double lastPermanentMadness = 0.0;
     private static double lastMadness = 0.0;
-    private static boolean tourCompleted = false;
-    private static boolean inventoryHintDismissed = false;
     private static String lastPathway = "";
+    private static boolean bindingsNotice;
 
     public static void load() {
         if (!Files.exists(STATE_PATH)) return;
@@ -35,9 +34,8 @@ public class ClientStateStore {
             if (json == null) return;
             lastPermanentMadness = JsonRead.dbl(json, "lastPermanentMadness", lastPermanentMadness);
             lastMadness = JsonRead.dbl(json, "lastMadness", lastMadness);
-            tourCompleted = JsonRead.bool(json, "tourCompleted");
-            inventoryHintDismissed = JsonRead.bool(json, "inventoryHintDismissed");
             lastPathway = JsonRead.string(json, "lastPathway", lastPathway);
+            bindingsNotice = JsonRead.bool(json, "bindingsNotice");
         } catch (Exception e) {
             CoiLog.LOG.warn("Failed to read client state", e);
         }
@@ -58,38 +56,9 @@ public class ClientStateStore {
         save();
     }
 
-    public static double getLastPermanentMadness() {
-        return lastPermanentMadness;
-    }
-
-    public static double getLastMadness() {
-        return lastMadness;
-    }
-
     /** How corrupted the player was when last seen — drives the title screen haunting. */
     public static double getCorruption() {
         return Math.max(lastMadness, lastPermanentMadness);
-    }
-
-    public static boolean isTourNotCompleted() {
-        return !tourCompleted;
-    }
-
-    public static void setTourCompleted(boolean value) {
-        if (tourCompleted == value) return;
-        tourCompleted = value;
-        save();
-    }
-
-    /** Here rather than in coi_hud.json, where a reset would bring the hint back. */
-    public static boolean isInventoryHintDismissed() {
-        return inventoryHintDismissed;
-    }
-
-    public static void setInventoryHintDismissed(boolean value) {
-        if (inventoryHintDismissed == value) return;
-        inventoryHintDismissed = value;
-        save();
     }
 
     /** Lets the title wheel light the player's own emblem before any server has spoken. */
@@ -104,14 +73,22 @@ public class ClientStateStore {
         save();
     }
 
+    public static boolean isBindingsNotice() {
+        return bindingsNotice;
+    }
+
+    public static void setBindingsNotice(boolean value) {
+        bindingsNotice = value;
+        save();
+    }
+
     /** Every setter calls this only when its value changed, so an idle session never writes. */
     private static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("lastPermanentMadness", lastPermanentMadness);
         json.addProperty("lastMadness", lastMadness);
-        json.addProperty("tourCompleted", tourCompleted);
-        json.addProperty("inventoryHintDismissed", inventoryHintDismissed);
         json.addProperty("lastPathway", lastPathway);
+        json.addProperty("bindingsNotice", bindingsNotice);
         try {
             Files.writeString(STATE_PATH, GSON.toJson(json));
         } catch (IOException e) {

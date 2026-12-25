@@ -393,7 +393,7 @@ public class VisionaryLowerModel extends Model<AvatarRenderState> implements For
     @Override
     public void setupAnim(AvatarRenderState state) {
         this.resetPose();
-        float walkAmount = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        float walkAmount = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
         if (walkAmount > WALK_EPSILON) {
             this.walkAnim.applyWalk(state.walkAnimationPos, walkAmount, 1.0F, 1.0F);
         } else {

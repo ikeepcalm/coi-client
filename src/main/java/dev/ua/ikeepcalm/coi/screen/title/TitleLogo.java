@@ -1,11 +1,11 @@
 package dev.ua.ikeepcalm.coi.screen.title;
 
+import dev.ua.ikeepcalm.coi.ui.CoiStyle;
 import dev.ua.ikeepcalm.coi.domain.ability.model.Pathways;
 import dev.ua.ikeepcalm.coi.screen.TitleScreenHaunt;
-import dev.ua.ikeepcalm.coi.screen.menu.MenuTheme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -69,7 +69,7 @@ public class TitleLogo {
     static void draw(GuiGraphicsExtractor graphics, Font font, int w, int h,
                      TitleTakeover.Geometry geo, int accent) {
         Layout layout = layout(w, h, geo);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO,
+        graphics.blit(GuiPipeline.TEXTURED, LOGO,
                 layout.x(), layout.y(), 0f, 0f, layout.w(), layout.h(),
                 LOGO_TEX_W, LOGO_TEX_H, LOGO_TEX_W, LOGO_TEX_H,
                 wordmarkTint(accent));
@@ -78,7 +78,7 @@ public class TitleLogo {
 
     private static int wordmarkTint(int accent) {
         float corruption = TitleTakeover.corruption();
-        return MenuTheme.withAlpha(MenuTheme.lerpArgb(0xFFFFFFFF, accent, corruption * 0.6f),
+        return CoiStyle.withAlpha(CoiStyle.lerpArgb(0xFFFFFFFF, accent, corruption * 0.6f),
                 1f - 0.25f * corruption);
     }
 
@@ -87,7 +87,7 @@ public class TitleLogo {
         String pathway = Pathways.normalizePathway(TitleTakeover.litPathway());
         if (pathway.isEmpty()) return;
         String text = spaced(Pathways.formatPathwayName(pathway).toUpperCase(Locale.ROOT));
-        int color = MenuTheme.withAlpha(0xFF000000 | Pathways.pathwayRgb(pathway), 0.85f);
+        int color = CoiStyle.withAlpha(0xFF000000 | Pathways.pathwayRgb(pathway), 0.85f);
         graphics.text(font, text, (w - font.width(text)) / 2, layout.y() + layout.h() + 4, color, true);
     }
 

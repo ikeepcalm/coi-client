@@ -13,13 +13,6 @@ public class JsonRead {
     private JsonRead() {
     }
 
-    /**
-     * @return null when the key is absent or holds something that is not an object
-     */
-    public static JsonObject object(JsonObject root, String key) {
-        return root.has(key) && root.get(key).isJsonObject() ? root.getAsJsonObject(key) : null;
-    }
-
     public static boolean present(JsonObject root, String key) {
         return root != null && root.has(key) && !root.get(key).isJsonNull();
     }
@@ -54,10 +47,6 @@ public class JsonRead {
 
     public static double dbl(JsonObject root, String key, double fallback) {
         return present(root, key) ? root.get(key).getAsDouble() : fallback;
-    }
-
-    public static float floatOf(JsonObject root, String key, float fallback) {
-        return present(root, key) ? root.get(key).getAsFloat() : fallback;
     }
 
     /** Absent reads as false, so a flag only has to be sent when it is on. */

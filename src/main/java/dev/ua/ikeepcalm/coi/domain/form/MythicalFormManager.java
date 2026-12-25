@@ -1,16 +1,12 @@
 package dev.ua.ikeepcalm.coi.domain.form;
 
+import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.ua.ikeepcalm.coi.domain.ability.model.Pathways;
-import dev.ua.ikeepcalm.coi.domain.effect.EffectManager;
-import dev.ua.ikeepcalm.coi.domain.effect.visual.SpellImpactEffect;
 import dev.ua.ikeepcalm.coi.domain.form.pathway.*;
-import net.minecraft.client.Minecraft;
+import dev.ua.ikeepcalm.coi.util.JsonRead;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -61,60 +57,16 @@ public class MythicalFormManager {
         REGISTERED_FORMS.put(name.replace("_", " "), form);
     }
 
-    /**
-     * {@code params} is {@code pathway:<unused>:start|stop}; anything malformed or empty clears
-     * the player's form rather than leaving them stuck mid-transformation.
-     */
-    public static void handlePacket(String targetUuid, String params) {
-        if (params == null || params.isBlank()) {
-            TRANSFORMED.remove(targetUuid);
-            return;
-        }
-        String[] parts = params.split(":");
-        if (parts.length < 3) {
-            TRANSFORMED.remove(targetUuid);
-            return;
-        }
-        String pathwayName = parts[0].toLowerCase();
-        String action = parts[2].toLowerCase();
-        String previous = TRANSFORMED.get(targetUuid);
-        if ("stop".equals(action)) {
-            TRANSFORMED.remove(targetUuid);
-            if (previous != null) {
-                triggerTransformVfx(targetUuid, previous, false);
-            }
+    public static void update(JsonObject json) {
+        setForm(JsonRead.string(json, "target"), JsonRead.string(json, "pathway"), JsonRead.bool(json, "active"));
+    }
+
+    public static void setForm(String playerUuid, String pathway, boolean active) {
+        if (active && !pathway.isEmpty()) {
+            TRANSFORMED.put(playerUuid, pathway.toLowerCase(Locale.ROOT));
         } else {
-            TRANSFORMED.put(targetUuid, pathwayName);
-            if (!pathwayName.equals(previous)) {
-                triggerTransformVfx(targetUuid, pathwayName, true);
-            }
+            TRANSFORMED.remove(playerUuid);
         }
-    }
-
-    private static void triggerTransformVfx(String targetUuid, String pathway, boolean starting) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null) return;
-
-        for (AbstractClientPlayer player : client.level.players()) {
-            if (!player.getUUID().toString().equals(targetUuid)) continue;
-
-            Vec3 pos = player.position();
-            String hex = String.format("%06X", Pathways.pathwayRgb(pathway));
-            String params = String.format(Locale.ROOT,
-                    "style=%s,scope=world,x=%.2f,y=%.2f,z=%.2f,color=FFFFFF,accent=%s,intensity=0.9,radius=1.7,duration=850",
-                    starting ? "burst" : "ripple", pos.x, pos.y + 0.1, pos.z, hex);
-            EffectManager.trigger(SpellImpactEffect.ID, params);
-
-            if (player == client.player) {
-                EffectManager.trigger("flash", "color=" + hex + ",intensity=0.3,duration=350");
-            }
-            return;
-        }
-    }
-
-    public static boolean isTransformed(AbstractClientPlayer player) {
-        if (player == null) return false;
-        return TRANSFORMED.containsKey(player.getUUID().toString());
     }
 
     public static String getForm(String playerUuid) {

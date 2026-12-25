@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ua.ikeepcalm.coi.domain.appearance.trait.FemaleTraitsRenderer;
 import dev.ua.ikeepcalm.coi.domain.appearance.trait.HornsTraitRenderer;
 import dev.ua.ikeepcalm.coi.domain.appearance.trait.MushroomTraitRenderer;
-import dev.ua.ikeepcalm.coi.domain.beyonder.model.AppearanceState;
+import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalCreatureForm;
 import dev.ua.ikeepcalm.coi.domain.form.PartialForms;
 import dev.ua.ikeepcalm.coi.util.duck.AvatarRenderStateAccessor;

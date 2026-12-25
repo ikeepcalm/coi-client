@@ -38,7 +38,7 @@ public class CoiTabButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         boolean sel = selected.getAsBoolean();
         int x = getX();
         int y = getY();

@@ -28,17 +28,16 @@ loom {
             sourceSet sourceSets.main
         }
     }
+}
 
-    if (project.hasProperty('archivePreview') || project.hasProperty('portraitPreview') || project.hasProperty('hudPreview')) {
-        runs.client {
-            runDir 'build/archive-preview'
-            programArgs '--width', '1440', '--height', '900', '--quickPlaySingleplayer', 'Preview'
-            vmArg '-Dcoi.archivePreview=true'
-            if (project.hasProperty('portraitPreview')) vmArg '-Dcoi.portraitPreview=true'
-            if (project.hasProperty('hudPreview')) vmArg '-Dcoi.hudPreview=true'
-        }
+fabricApi {
+    // Launches a real client, the only thing that catches a broken mixin: ./gradlew runClientGameTest
+    configureTests {
+        createSourceSet = true
+        modId = "coi-client-gametest"
+        enableGameTests = false
+        eula = false
     }
-
 }
 
 dependencies {
@@ -49,6 +48,10 @@ dependencies {
 
     // Fabric API. This is technically optional, but you probably want it anyway.
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    gametestImplementation fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)
+
+    compileOnly "org.projectlombok:lombok:1.18.46"
+    annotationProcessor "org.projectlombok:lombok:1.18.46"
 
     // Discord Rich Presence: pure-Java Game SDK implementation over Discord's
     // local IPC socket (v1.0.0+ needs no natives). Its only runtime dependency

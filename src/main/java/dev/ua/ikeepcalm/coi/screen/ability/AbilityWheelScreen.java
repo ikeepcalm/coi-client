@@ -2,7 +2,7 @@ package dev.ua.ikeepcalm.coi.screen.ability;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.screen.ScreenInput;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
@@ -75,8 +75,10 @@ public class AbilityWheelScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
@@ -95,8 +97,8 @@ public class AbilityWheelScreen extends Screen {
         if (distance > innerRadius()) {
             double rawAngle = Math.toDegrees(Math.atan2(dy, dx)) + 90;
             if (rawAngle < 0) rawAngle += 360;
-            selectedSlot = (int) ((rawAngle + (360.0 / wheelSize / 2)) % 360) / (360 / wheelSize);
-            if (selectedSlot >= wheelSize) selectedSlot = wheelSize - 1;
+            double step = 360.0 / wheelSize;
+            selectedSlot = (int) ((rawAngle + step / 2) % 360 / step);
         } else {
             selectedSlot = -1;
         }

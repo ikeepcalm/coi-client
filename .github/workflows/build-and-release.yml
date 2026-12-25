@@ -51,6 +51,18 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
+      - name: Check the jar links against every supported Minecraft version
+        run: |
+          JAR=$(find build/libs -name "*.jar" -not -name "*-sources.jar" | head -1)
+          MANIFEST=$(curl -sfL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+          for pair in 26.4:0.169.4+26.4 26.4.1:0.170.1+26.4.1; do
+            MC=${pair%%:*} API=${pair#*:}
+            META=$(echo "$MANIFEST" | jq -r --arg v "$MC" '.versions[] | select(.id == $v) | .url')
+            curl -sfLo client.jar "$(curl -sfL "$META" | jq -r .downloads.client.url)"
+            curl -sfLo fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$API/fabric-api-$API.jar"
+            java tools/LinkCheck.java "$JAR" client.jar fabric-api.jar
+          done
+
       - name: Find built jar file
         id: find_jar
         run: |

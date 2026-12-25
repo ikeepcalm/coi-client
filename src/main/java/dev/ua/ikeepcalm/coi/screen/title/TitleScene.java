@@ -1,7 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.title;
 
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
-import dev.ua.ikeepcalm.coi.screen.menu.MenuTheme;
+import dev.ua.ikeepcalm.coi.ui.CoiStyle;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.Random;
@@ -98,7 +98,7 @@ public class TitleScene {
     private static void motes(GuiGraphicsExtractor graphics, int w, int h, int accent) {
         float seconds = TitleTakeover.now() / 1000f;
         boolean steady = TitleTakeover.steady();
-        int rgb = MenuTheme.shade(accent, 0.45f) & 0xFFFFFF;
+        int rgb = CoiStyle.shade(accent, 0.45f) & 0xFFFFFF;
 
         for (float[] mote : MOTES) {
             float rise = (mote[Y] - seconds * mote[SPEED]) % 1f;

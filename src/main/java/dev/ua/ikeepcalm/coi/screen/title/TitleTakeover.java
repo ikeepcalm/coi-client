@@ -1,9 +1,8 @@
 package dev.ua.ikeepcalm.coi.screen.title;
 
 import dev.ua.ikeepcalm.coi.config.ClientStateStore;
-import dev.ua.ikeepcalm.coi.config.HudConfig;
+import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.screen.TitleScreenHaunt;
-import dev.ua.ikeepcalm.coi.screen.menu.MenuTheme;
 import dev.ua.ikeepcalm.coi.ui.CoiStyle;
 
 import net.minecraft.client.Minecraft;
@@ -41,7 +40,7 @@ public class TitleTakeover {
     }
 
     public static boolean active() {
-        return HudConfig.getSettings().coiTitleScreen;
+        return ModConfig.getSettings().coiTitleScreen;
     }
 
     /**
@@ -61,7 +60,7 @@ public class TitleTakeover {
     }
 
     public static int accent() {
-        return MenuTheme.lerpArgb(CoiStyle.ACCENT, SPOILED, corruption());
+        return CoiStyle.lerpArgb(CoiStyle.ACCENT, SPOILED, corruption());
     }
 
     public static long now() {
@@ -69,7 +68,7 @@ public class TitleTakeover {
     }
 
     public static boolean steady() {
-        return HudConfig.getSettings().epilepsyMode;
+        return ModConfig.getSettings().epilepsyMode;
     }
 
     /**

@@ -1,13 +1,37 @@
 package dev.ua.ikeepcalm.coi.domain.ability.model;
 
-/**
- * Protocol 1 servers fill only the first five components (see
- * {@link #of(String, String, String, String, boolean)}); protocol 2 sends the whole record.
- */
-public record AbilityInfo(String abilityId, String localizedName, String englishName, String category,
-                          boolean hasLeftClick, String kind, String description, int cost,
-                          double drainPerSecond, int cooldownSeconds, String pathway, int sequence,
-                          boolean active, boolean locked, boolean blocked, String blockedBy, String icon) {
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+/** One entry of the server's ability list. */
+@Getter
+@Setter
+@Accessors(fluent = true)
+@RequiredArgsConstructor
+public class AbilityInfo {
+
+    private final String abilityId;
+    private String localizedName = "";
+    private String englishName = "";
+    private String category = "uncategorized";
+    private boolean hasLeftClick;
+    private String kind = "active";
+    private String description = "";
+    private int cost;
+    private double drainPerSecond;
+    private int cooldownSeconds;
+    private String pathway = "";
+    private int sequence = -1;
+    private boolean active;
+    private boolean toggleable;
+    private boolean locked;
+    private String lockedBy = "";
+    private boolean blocked;
+    private String blockedBy = "";
+    private String refused = "";
+    private String icon = "";
 
     public static final String ACTION_EXECUTE = "execute";
     public static final String ACTION_LEFT_CLICK = "left_click";
@@ -21,30 +45,8 @@ public record AbilityInfo(String abilityId, String localizedName, String english
     public static final String KIND_ACTIVATED = "activated";
     public static final String KIND_PASSIVE = "passive";
 
-    /** The five fields a protocol-1 entry carries; everything richer defaults to empty/zero. */
-    public static AbilityInfo of(String abilityId, String localizedName, String englishName, String category,
-                                 boolean hasLeftClick) {
-        return new AbilityInfo(abilityId, localizedName, englishName, category, hasLeftClick,
-                KIND_ACTIVE, "", 0, 0.0, 0, pathwayOf(abilityId), sequenceOf(abilityId),
-                false, false, false, "", "");
-    }
-
-    public boolean isToggle() {
-        return !KIND_ACTIVE.equals(kind);
-    }
-
     public boolean isUnavailable() {
         return locked || blocked;
-    }
-
-    public AbilityInfo withCastingStats(int newCost, double newDrain, int newCooldown) {
-        return new AbilityInfo(abilityId, localizedName, englishName, category, hasLeftClick, kind, description,
-                newCost, newDrain, newCooldown, pathway, sequence, active, locked, blocked, blockedBy, icon);
-    }
-
-    public AbilityInfo withActive(boolean newActive) {
-        return new AbilityInfo(abilityId, localizedName, englishName, category, hasLeftClick, kind, description,
-                cost, drainPerSecond, cooldownSeconds, pathway, sequence, newActive, locked, blocked, blockedBy, icon);
     }
 
     public static String formatStored(String abilityId, String displayName, String action) {
@@ -93,22 +95,16 @@ public record AbilityInfo(String abilityId, String localizedName, String english
         return stored;
     }
 
-    /** First id segment, normalised the same way {@link Pathways#pathwayRgb(String)} is. */
-    public static String pathwayOf(String abilityId) {
-        if (abilityId == null || abilityId.isEmpty()) return "";
-        return Pathways.normalizePathway(abilityId.split("-")[0]);
+    /** Ids before protocol 3 were {@code pathway-sequence-name} and can match nothing now. */
+    public static boolean isLegacy(String stored) {
+        return stored != null && extractId(stored).matches("[^:]+-\\d+-.+");
     }
 
-    /** Second id segment, or -1. */
-    public static int sequenceOf(String abilityId) {
-        if (abilityId == null) return -1;
-        String[] parts = abilityId.split("-");
-        if (parts.length < 2) return -1;
-        try {
-            return Integer.parseInt(parts[1]);
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+    /** The {@code pathway} half of a {@code pathway:name} key, for a bound ability not in the list. */
+    public static String pathwayOf(String abilityId) {
+        if (abilityId == null) return "";
+        int colon = abilityId.indexOf(':');
+        return colon < 0 ? "" : Pathways.normalizePathway(abilityId.substring(0, colon));
     }
 
     /** ARGB. */
@@ -122,11 +118,8 @@ public record AbilityInfo(String abilityId, String localizedName, String english
     }
 
     /** The {@code textures/icons/<category>/<tier>.png} folder name. */
-    public static String tierOf(String rawId) {
-        if (rawId == null) return "low";
-        String id = rawId.contains(" - ") ? rawId.split(" - ")[0] : rawId;
-        int seq = sequenceOf(id);
-        return switch (seq) {
+    public static String tierOf(int sequence) {
+        return switch (sequence) {
             case 0 -> "divine";
             case 1, 2 -> "fair";
             case 3, 4 -> "high";

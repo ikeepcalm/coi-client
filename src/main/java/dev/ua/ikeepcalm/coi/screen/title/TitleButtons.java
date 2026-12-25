@@ -1,7 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.title;
 
-import dev.ua.ikeepcalm.coi.screen.menu.MenuTheme;
 
+import dev.ua.ikeepcalm.coi.ui.CoiStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
@@ -22,13 +22,13 @@ public class TitleButtons {
         int accent = TitleTakeover.accent();
         boolean lifted = hovered && enabled;
 
-        int border = !enabled ? MenuTheme.BORDER_OFF
-                : lifted ? accent : MenuTheme.withAlpha(accent, 0.30f);
-        MenuTheme.panel(graphics, x, y, w, h, PLATE, border);
+        int border = !enabled ? CoiStyle.BORDER_OFF
+                : lifted ? accent : CoiStyle.withAlpha(accent, 0.30f);
+        CoiStyle.panel(graphics, x, y, w, h, PLATE, border);
         // its own layer, not a blend: SURFACE_HOVER is a translucent white wash, and lerping
         // toward it would take the plate's own opacity with it
         if (lifted) {
-            MenuTheme.panel(graphics, x, y, w, h, MenuTheme.SURFACE_HOVER, 0);
+            CoiStyle.panel(graphics, x, y, w, h, CoiStyle.SURFACE_HOVER, 0);
         }
         if (enabled) {
             graphics.fill(x, y + 1, x + 2, y + h - 1, accent);

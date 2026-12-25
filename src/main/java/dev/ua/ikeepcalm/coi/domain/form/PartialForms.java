@@ -32,9 +32,6 @@ public class PartialForms {
             return null;
         }
         AvatarRenderStateAccessor identity = (AvatarRenderStateAccessor) avatarState;
-        if (identity.coi$getPreviewForm() != null) {
-            return MythicalFormManager.getRegisteredForm(identity.coi$getPreviewForm());
-        }
         String playerUuid = identity.coi$getPlayerUuid();
         if (playerUuid == null) {
             return null;

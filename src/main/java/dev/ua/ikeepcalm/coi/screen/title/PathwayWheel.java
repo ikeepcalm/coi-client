@@ -1,10 +1,10 @@
 package dev.ua.ikeepcalm.coi.screen.title;
 
+import dev.ua.ikeepcalm.coi.ui.CoiStyle;
 import dev.ua.ikeepcalm.coi.domain.ability.model.Pathways;
-import dev.ua.ikeepcalm.coi.domain.effect.visual.EffectPaint;
-import dev.ua.ikeepcalm.coi.screen.menu.MenuTheme;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -15,8 +15,7 @@ import java.util.Random;
  * <ul>
  * <li>The <em>ring</em> turns; the emblems do not. Rotating each emblem with its own angle puts
  * half the wheel upside down, and these are symbols the player is meant to recognise.
- * <li>Emblems are blitted from {@link Pathways#emblemTexture}, not drawn through
- * {@code CoiIcons.drawPathwayEmblem} — that renders a 9px bitmap glyph and is mush at 32px.
+ * <li>Emblems are blitted from {@link Pathways#emblemTexture}, the 64px artwork.
  * <li>Their position lives in the <em>pose matrix</em>, not the blit's {@code int} coordinates.
  * At one revolution per four minutes an emblem crosses a tenth of a pixel per frame, so rounding
  * to the blit grid means sitting still for ten frames and then jumping a whole pixel.
@@ -77,8 +76,8 @@ public class PathwayWheel {
         float spin = spin(corruption);
         int inner = Math.round(geo.radius() * INNER_RING);
 
-        strokeCircle(graphics, geo.cx(), geo.cy(), geo.radius(), MenuTheme.withAlpha(accent, 0.22f));
-        dashedCircle(graphics, geo.cx(), geo.cy(), inner, -spin, MenuTheme.withAlpha(accent, 0.16f));
+        strokeCircle(graphics, geo.cx(), geo.cy(), geo.radius(), CoiStyle.withAlpha(accent, 0.22f));
+        dashedCircle(graphics, geo.cx(), geo.cy(), inner, -spin, CoiStyle.withAlpha(accent, 0.16f));
         if (corruption > CRACK_THRESHOLD) {
             cracks(graphics, geo, accent, corruption);
         }
@@ -190,7 +189,7 @@ public class PathwayWheel {
         var pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(cx - size / 2f, cy - size / 2f);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0,
                 0f, 0f, size, size, EMBLEM_SRC, EMBLEM_SRC, EMBLEM_SRC, EMBLEM_SRC, argb);
         pose.popMatrix();
     }
@@ -206,7 +205,7 @@ public class PathwayWheel {
             float phase = ((TitleTakeover.now() + flicker.offset()) % flicker.period())
                     / (float) flicker.period();
             float bite = Math.max(0f, (float) Math.sin(phase * TAU)) * corruption;
-            return MenuTheme.lerpArgb(0xFF000000 | own,
+            return CoiStyle.lerpArgb(0xFF000000 | own,
                     0xFF000000 | Pathways.pathwayRgb("error"), bite) & 0xFFFFFF;
         }
         return own;
@@ -233,7 +232,7 @@ public class PathwayWheel {
                 (float) (y - Math.sin(angle) * (size / 2f + 3)),
                 (float) (geo.cx() + Math.cos(angle) * (inner + 2)),
                 (float) (geo.cy() + Math.sin(angle) * (inner + 2)),
-                MenuTheme.withAlpha(accent, 0.55f), 1);
+                CoiStyle.withAlpha(accent, 0.55f), 1);
         drawEmblem(graphics, pathway, x, y, size, EffectPaint.argb(rgb, 255));
     }
 
@@ -260,7 +259,7 @@ public class PathwayWheel {
         float bite = (corruption - CRACK_THRESHOLD) / (1f - CRACK_THRESHOLD);
         int count = 1 + Math.round(bite * 3f);
         Random random = new Random(CORRUPTION_SEED * 31L);
-        int color = MenuTheme.withAlpha(MenuTheme.shade(accent, -0.35f), 0.25f + 0.35f * bite);
+        int color = CoiStyle.withAlpha(CoiStyle.shade(accent, -0.35f), 0.25f + 0.35f * bite);
         for (int i = 0; i < count; i++) {
             double from = random.nextDouble() * TAU;
             double to = from + 0.8 + random.nextDouble() * 1.6;
