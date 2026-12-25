@@ -50,7 +50,7 @@ public class BookArt {
     public static void choice(GuiGraphicsExtractor graphics, Font font, String text, ScreenRectangle place, boolean chosen, boolean hovered) {
         String sprite = (chosen ? "button_green" : "button") + (hovered ? "_hover" : "");
         sprite(graphics, sprite, place.left(), place.top(), place.width(), place.height());
-        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + (place.height() - 8) / 2, CREAM, false);
+        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + (place.height() - 7) / 2, CREAM, false);
     }
 
     public static int width(String name) {

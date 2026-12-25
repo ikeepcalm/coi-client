@@ -48,10 +48,11 @@ public class BindingRow {
         if (!detail.isEmpty()) lines.add(BookArt.cut(font, detail, textWidth));
         lines.set(0, BookArt.cut(font, lines.getFirst(), textWidth - corner));
 
-        int pitch = Math.min(10, inside / lines.size());
+        // three lines stand closer, or the first would touch the lit edge of the row
+        int pitch = Math.min(lines.size() > 2 ? 9 : 10, inside / lines.size());
         int textY = row.top() + (row.height() - lines.size() * pitch) / 2 + 1;
         for (int i = 0; i < lines.size(); i++) {
-            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound != null && i < names ? BookArt.CREAM : BookArt.QUIET, false);
+            graphics.text(font, lines.get(i), textX, textY + i * pitch, bound != null && !bound.isShut() && i < names ? BookArt.CREAM : BookArt.QUIET, false);
         }
     }
 }

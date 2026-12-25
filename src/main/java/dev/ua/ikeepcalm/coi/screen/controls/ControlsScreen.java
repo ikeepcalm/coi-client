@@ -74,7 +74,8 @@ public class ControlsScreen extends Screen {
         int x = bookX + bookWidth - 6 - SQUARE;
         add(square(x, Component.translatable("screen.coi.close"), this::onClose).sign("close").worded(false));
         x -= SQUARE + GAP;
-        add(square(x, Component.translatable("screen.coi.settings"), () -> open(settings)).sign("gear").worded(false).chosen(page == settings));
+        add(square(x, Component.translatable("screen.coi.settings"), () -> open(settings))
+                .sign(page == settings ? "gear_chosen" : "gear").worded(false).chosen(page == settings));
         x -= 2;
         for (int set = AbilityBindings.SETS.size() - 1; set >= 0; set--) {
             int chosen = set;

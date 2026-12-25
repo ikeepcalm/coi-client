@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Held open while the wheel key is down: the mouse aims a slot, releasing casts it. Movement
@@ -27,6 +28,7 @@ public class AbilityWheelScreen extends Screen {
     private static final double DEAD_ZONE = 0.375;
     private static final int NONE = -1;
     private static final int LINE = 10;
+    private static final int PLATE_EDGE = 5;
 
     private final long openTime = System.currentTimeMillis();
     private int ticksOpen;
@@ -142,17 +144,22 @@ public class AbilityWheelScreen extends Screen {
         int foot = middleY + 7;
         int room = 2 * ring.radius() - ring.plate() - 20;
         List<String> names = BookArt.wrap(font, name.getString(), room, 2);
+        boolean locked = chosen != null && chosen.isAvailable() && chosen.isShut();
+        String detail = chosen == null ? "" : (locked ? chosen.info().lockReason() : chosen.detail()).getString();
+        List<String> details = detail.isEmpty() ? List.of() : BookArt.wrap(font, detail, room, 2);
+
+        // on the bare sky neither gold nor cream can be read
+        int wide = Stream.concat(names.stream(), details.stream()).mapToInt(font::width).max().orElse(0) + 2 * PLATE_EDGE;
+        int top = foot - names.size() * LINE - PLATE_EDGE;
+        int bottom = foot + (details.isEmpty() ? 0 : details.size() * LINE + 2) + PLATE_EDGE - 2;
+        BookArt.sprite(graphics, "row_shut", middleX - wide / 2, top, wide, bottom - top, EffectPaint.argb(0xFFFFFF, alpha));
         drawLines(graphics, names, foot - names.size() * LINE, EffectPaint.argb(chosen == null ? BookArt.CREAM : BookArt.GOLD, alpha));
-        if (chosen == null) return;
-        boolean locked = chosen.isAvailable() && chosen.isShut();
-        Component detail = locked ? chosen.info().lockReason() : chosen.detail();
-        drawLines(graphics, BookArt.wrap(font, detail.getString(), room, 2), foot + 2,
-                EffectPaint.argb(locked ? BookArt.WARNING : BookArt.CREAM, alpha));
+        drawLines(graphics, details, foot + 2, EffectPaint.argb(locked ? BookArt.WARNING : BookArt.CREAM, alpha));
     }
 
     private void drawLines(GuiGraphicsExtractor graphics, List<String> lines, int y, int color) {
         for (int i = 0; i < lines.size(); i++) {
-            graphics.centeredText(font, lines.get(i), middleX, y + i * LINE, color);
+            graphics.text(font, lines.get(i), middleX - font.width(lines.get(i)) / 2, y + i * LINE, color, false);
         }
     }
 }

@@ -33,6 +33,7 @@ public class AbilityIcons {
     /** The face of a shut slot: laid over an icon it greys it out without showing an edge. */
     private static final int SHUT_VEIL = 0xB82C2740;
     private static final int COOLDOWN_VEIL = 0xB40C0A12;
+    private static final int TIME_OUTLINE = 0xFF050408;
 
     private AbilityIcons() {
     }
@@ -51,7 +52,8 @@ public class AbilityIcons {
         if (cooldown > 0) {
             int height = Math.max(1, Math.round(size * binding.cooldownShare()));
             graphics.fill(x, y + size - height, x + size, y + size, COOLDOWN_VEIL);
-            graphics.centeredText(font, shortTime(cooldown), x + size / 2 + 1, y + size / 2 - 4, BookArt.CREAM);
+            // a small one may carry its key in the lower corner
+            drawTime(graphics, font, shortTime(cooldown), x + size / 2 + 1, size > 16 ? y + size / 2 - 4 : y + 1);
         }
         AbilityInfo info = binding.info();
         if (info == null) return;
@@ -67,10 +69,20 @@ public class AbilityIcons {
         if (bound != null) draw(graphics, font, bound, x - icon / 2, y - icon / 2, icon);
     }
 
-    private static Component shortTime(long millis) {
+    private static String shortTime(long millis) {
         long seconds = (millis + 999) / 1000;
-        return seconds < 100 ? Component.literal(Long.toString(seconds))
-                : Component.translatable("screen.coi.minutes_short", (seconds + 59) / 60);
+        return seconds < 100 ? Long.toString(seconds)
+                : Component.translatable("screen.coi.minutes_short", (seconds + 59) / 60).getString();
+    }
+
+    // outlined like the experience level, or it is lost on a pale icon
+    private static void drawTime(GuiGraphicsExtractor graphics, Font font, String time, int middleX, int y) {
+        int x = middleX - font.width(time) / 2;
+        graphics.text(font, time, x - 1, y, TIME_OUTLINE, false);
+        graphics.text(font, time, x + 1, y, TIME_OUTLINE, false);
+        graphics.text(font, time, x, y - 1, TIME_OUTLINE, false);
+        graphics.text(font, time, x, y + 1, TIME_OUTLINE, false);
+        graphics.text(font, time, x, y, BookArt.CREAM, false);
     }
 
     /** @return false when the pack defining the model is not loaded */

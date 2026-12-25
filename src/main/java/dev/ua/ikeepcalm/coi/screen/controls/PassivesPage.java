@@ -133,7 +133,7 @@ class PassivesPage extends Page {
             graphics.text(font, BookArt.cut(font, passive.lockReason().getString(), textEnd - textX), textX, textY + 10, BookArt.QUIET, false);
         }
         for (String line : lines) {
-            graphics.text(font, line, textX, textY, BookArt.CREAM, false);
+            graphics.text(font, line, textX, textY, passive.isUnavailable() ? BookArt.QUIET : BookArt.CREAM, false);
             textY += 10;
         }
     }
