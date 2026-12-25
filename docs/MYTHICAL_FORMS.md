@@ -44,6 +44,13 @@ uv venv .venv && uv pip install --python .venv/bin/python numpy pillow
 COI_FORMS=abyss ./gradlew runClientGameTest                   # real client: build/run/clientGameTest/screenshots/*form*
 ```
 
+Players without the mod see the same creature through Model Engine (CircleOfImagination `docs/VFX.md`, "Mythical
+creatures"). After every change of a form write that version, too, and ship plugin, blueprints and pack together:
+
+```bash
+.venv/bin/python tools/forms/meg.py ../CircleOfImagination ../mysterria-resources abyss    # without an id: all of them
+```
+
 - The hitbox stays the player's (0.6 x 1.8 blocks): keep the trunk over the origin, so that hits land where people aim.
 - 2.6 to 4.2 blocks high, trunk up to about 2 blocks wide, wings up to 6, at most 420 cubes, texture at most 512.
 - Every form needs `idle`, `walk`, `air`, `attack`, `look`, and `item()` for both hands, a floating place if it has no hands.
