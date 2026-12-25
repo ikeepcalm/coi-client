@@ -11,7 +11,8 @@ A player in a mythical form is drawn as one animated creature instead of their o
 | `FormModel` | bakes `assets/coi-client/forms/<id>.json` into a vanilla `Model`, plays its animations, draws the layers and the held items |
 | `FormView` | what one frame needs, carried by the render state (`AvatarRenderStateMixin`) |
 
-`LivingEntityRendererMixin` draws the creature in place of the player and widens the box it is culled by.
+`LivingEntityRendererMixin` draws the creature in place of the player and widens the box it is culled by; an invisible
+player is left to vanilla. `EntityPortraitWidgetMixin` shrinks the creature to a player's size in the inventory.
 Submission is deferred and one model serves every player, so `setupAnim` reads only the render state.
 
 Up to three textures per form: `<id>.png` (solid), `<id>_glow.png` (full bright), `<id>_veil.png` (see-through).

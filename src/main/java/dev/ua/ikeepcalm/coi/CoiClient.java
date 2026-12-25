@@ -72,6 +72,7 @@ public class CoiClient implements ClientModInitializer {
             if (client.player == null) return;
 
             CoiKeyBindings.tickKeys(client);
+            MythicalFormManager.frameSelf(client.player);
         });
     }
 

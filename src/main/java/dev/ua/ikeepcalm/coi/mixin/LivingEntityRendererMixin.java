@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +29,8 @@ public abstract class LivingEntityRendererMixin {
     private void coi$submitMythicalForm(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo ci) {
         if (!(state instanceof AvatarRenderState avatarState)) return;
         FormView form = ((AvatarRenderStateAccessor) avatarState).coi$getForm();
-        if (form == null) return;
+        // an invisible player is left to vanilla, which draws no body
+        if (form == null || state.isInvisible) return;
         form.model().submit(avatarState, form, poseStack, collector);
         ((EntityRendererAccessor) this).callSubmitNameDisplay(avatarState, poseStack, collector, cameraState);
         ci.cancel();
@@ -38,8 +40,8 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = "getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;F)Lnet/minecraft/world/phys/AABB;",
             at = @At("RETURN"), cancellable = true)
     private void coi$cullWholeForm(LivingEntity entity, float partialTicks, CallbackInfoReturnable<AABB> cir) {
-        if (MythicalFormManager.getForm(entity.getUUID().toString()) != null) {
-            cir.setReturnValue(cir.getReturnValue().inflate(3));
+        if (entity instanceof Avatar && MythicalFormManager.getForm(entity.getUUID().toString()) != null) {
+            cir.setReturnValue(cir.getReturnValue().inflate(3 * entity.getScale()));
         }
     }
 }
