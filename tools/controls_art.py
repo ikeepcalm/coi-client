@@ -3,7 +3,7 @@ with the grimoire's drawing kit from the CircleOfImagination clone next to this 
 
     MC_CLIENT_JAR=<client.jar> python tools/controls_art.py [sheet.png]
 
-Writes src/main/resources/assets/coi-client/textures/gui/sprites/controls/. A sprite with a border is stretched by the
+Writes src/main/resources/assets/coi-client/textures/gui/sprites/controls/ and the tooltip beside it. A sprite with a border is stretched by the
 game as a nine-slice (its .mcmeta); the others are drawn at their own size.
 """
 import json
@@ -20,7 +20,7 @@ SPRITES = {}
 
 def sprite(name, im, border=None):
     SPRITES[name] = im
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / name).parent.mkdir(parents=True, exist_ok=True)
     im.save(OUT / f'{name}.png')
     if border is not None:
         scaling = dict(type='nine_slice', width=im.width, height=im.height, border=border, stretch_inner=True)
@@ -94,6 +94,13 @@ def disc_(d, rim, face, foot, top):
     return p.im
 
 
+def tip():
+    """Behind a tooltip: the game draws it 9 px wider than the padded text on every side."""
+    b = Box(40); b.fill(6, INK).fill(7, GOLD[B]).rect(7, 7, 26, 1, GOLD[H]).rect(7, 32, 26, 1, GOLD[S]).fill(8, CLOTHN[S])
+    for x, y in ((6, 6), (33, 6), (6, 33), (33, 33)): b.im.putpixel((x, y), (0, 0, 0, 0))
+    return b.im
+
+
 def field(): b = Box(12); b.fill(0, GOLD[O]).fill(1, GOLD[B]).fill(2, PAGE[H]).rect(2, 2, 8, 1, PAGE[S]); return b.im
 
 
@@ -130,7 +137,7 @@ sprite('button_down', button(STRAP, pressed=True), 5); sprite('button_shut', fla
 sprite('button_green', button(PINE_F), 5); sprite('button_green_hover', button(ramp('#0a2812', '#1a4a24', '#276832', '#388442', '#5cab58', '#a4dc92')), 5)
 sprite('tile', tile(CLOTHN[S])); sprite('tile_hover', tile(GOLD[H], CLOTHN[S])); sprite('tile_empty', tile(CLOTHN[O], CLOTHN[O], CLOTHN[D])); sprite('tile_held', tile(FIRE[L], CLOTHN[O], CLOTHN[D]))
 sprite('row', row((PAGE[H], PAGE[H], PAGE[B]), PAGE[S]), 3); sprite('row_hover', row(((255, 249, 232, 255), (255, 255, 255, 255), PAGE[B]), GOLD[S]), 3); sprite('row_shut', row((PAGE[B], PAGE[B], PAGE[B]), PAGE[S]), 3)
-sprite('key', keycap(BONE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_wait', keycap(FIRE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_clash', keycap(RED), dict(left=4, top=3, right=4, bottom=5))
+sprite('key', keycap(BONE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_hover', keycap(ramp('#5a4210', '#b98a24', '#d8c48c', '#e8dcb8', '#fff9e8', '#ffffff')), dict(left=4, top=3, right=4, bottom=5)); sprite('key_wait', keycap(FIRE), dict(left=4, top=3, right=4, bottom=5)); sprite('key_clash', keycap(RED), dict(left=4, top=3, right=4, bottom=5))
 sprite('paper', row((PAPER[H], (255, 255, 255, 255), PAPER[B]), PAPER[D]), 3); sprite('field', field(), 3)
 sprite('slot_round', disc_(40, BRASS, STRAP[B], STRAP[D], STRAP[H])); sprite('slot_round_hover', disc_(40, FIRE, STRAP[L], STRAP[S], (255, 233, 190, 255)))
 sprite('slot_round_shut', disc_(40, SHUT, SHUT[S], SHUT[D], SHUT[B])); sprite('slot_round_empty', disc_(40, CLOTHN, CLOTHN[D], CLOTHN[O], CLOTHN[S]))
@@ -138,9 +145,11 @@ sprite('scroll_track', tray(), 3); sprite('scroll_thumb', row((GOLD[B], GOLD[H],
 sprite('switch_on', switch(1)); sprite('switch_off', switch(0)); sprite('switch_wait', switch(.5)); sprite('lock', lock())
 sprite('lamp', outlined(pixels(['.hh.', 'hLLb', 'LLLb', '.bb.'], dict(h=GREEN[H], L=GREEN[L], b=GREEN[B])), INK))
 sprite('modes', outlined(pixels(['h..h..h', 'b..b..b'], dict(h=BONE[H], b=BONE[S])), INK))
+sprite('bound', outlined(pixels(['hl', 'lb'], dict(h=GOLD[H], l=GOLD[L], b=GOLD[B])), INK))
 sprite('gear', gear(.6)); sprite('close', close(.6)); sprite('glass', glass())
 sprite('plus', sign(['..##..', '..##..', '######', 'ss##ss', '..##..', '..ss..'])); sprite('minus', sign(['######', 'ssssss']))
 sprite('tab_keys', keyboard()); sprite('tab_wheel', ring()); sprite('tab_drawing', drawing()); sprite('tab_passives', toggles())
+sprite('../tooltip/controls_background', tip(), 12); sprite('../tooltip/controls_frame', canvas(40, 40))
 sprite('remove', outlined(pixels(['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], {'#': RED[L]}), INK))
 
 if len(sys.argv) > 1:
