@@ -40,12 +40,14 @@ public class BindingRow {
     private static void drawName(GuiGraphicsExtractor graphics, Font font, Binding bound, ScreenRectangle row, int textX, int corner) {
         int textWidth = row.right() - INSET + 1 - textX;
         int inside = row.height() - 2;
-        int room = Math.min(3, inside / 8);
+        int room = Math.min(3, inside / 9);
         String detail = bound == null ? Component.translatable("screen.coi.empty_slot").getString() : bound.detail().getString();
+        // "Current" and "on / off" only where the name leaves a line; a fixed mode or a reason always
+        boolean optional = bound != null && bound.isPlain() && !bound.isShut();
         List<String> lines = new ArrayList<>();
-        if (bound != null) lines.addAll(BookArt.wrap(font, bound.name(), textWidth, detail.isEmpty() ? room : room - 1));
+        if (bound != null) lines.addAll(BookArt.wrap(font, bound.name(), textWidth, optional ? room : room - 1));
         int names = lines.size();
-        if (!detail.isEmpty()) lines.add(BookArt.cut(font, detail, textWidth));
+        if (!detail.isEmpty() && names < room) lines.add(BookArt.cut(font, detail, textWidth));
         lines.set(0, BookArt.cut(font, lines.getFirst(), textWidth - corner));
 
         int pitch = Math.min(10, inside / lines.size());

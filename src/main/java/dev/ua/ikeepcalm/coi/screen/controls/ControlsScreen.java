@@ -34,12 +34,14 @@ public class ControlsScreen extends Screen {
     private static final int BUTTON_HEIGHT = 24;
     private static final int SQUARE = 21;
     private static final int GAP = 3;
-    private static final int TAB_GAP = 4;
+    private static final int WIDEST_TAB_GAP = 4;
+    private static final int TIGHTEST_TAB_GAP = 2;
     private static final int WIDEST_PADDING = 10;
-    private static final int TIGHTEST_PADDING = 4;
+    private static final int TIGHTEST_PADDING = 3;
 
     private final List<Page> tabs = List.of(new KeysPage(this), new WheelPage(this), new DrawingPage(this), new PassivesPage(this));
     private final Page settings = new SettingsPage(this);
+    final KeyCaps keyCaps = new KeyCaps(this);
     Page page = tabs.getFirst();
 
     HeldBinding held;
@@ -57,6 +59,7 @@ public class ControlsScreen extends Screen {
     @Override
     public void added() {
         super.added();
+        PassiveSwitches.forgetRefusal();
         CoiNetworking.requestAbilitiesFromServer();
     }
 
@@ -66,6 +69,7 @@ public class ControlsScreen extends Screen {
         bookHeight = Math.min(TALLEST, height - EDGE);
         bookX = (width - bookWidth) / 2;
         bookY = (height - bookHeight) / 2;
+        keyCaps.forget();
         addTabs(addCorner());
         page.place(bookX + EDGE, bookY + HEAD, bookWidth - 2 * EDGE, bookHeight - HEAD - FOOT);
     }
@@ -91,23 +95,21 @@ public class ControlsScreen extends Screen {
     }
 
     private void addTabs(int end) {
-        int start = bookX + 10;
-        int room = end - start - 2 * TAB_GAP - tabs.size() * TAB_GAP;
-        int padding = padding(room, true);
-        boolean allWorded = padding >= TIGHTEST_PADDING;
-        if (!allWorded) padding = padding(room, false);
-        int x = start;
+        int x = bookX + 10;
+        int gap = padding(end - x, WIDEST_TAB_GAP, true) < TIGHTEST_PADDING ? TIGHTEST_TAB_GAP : WIDEST_TAB_GAP;
+        boolean allWorded = padding(end - x, gap, true) >= TIGHTEST_PADDING;
+        int padding = padding(end - x, gap, allWorded);
         for (Page tab : tabs) {
             boolean worded = allWorded || tab == page;
             int tabWidth = contentWidth(tab, worded) + 2 * padding;
             add(new BookButton(x, bookY + BUTTON_Y, tabWidth, BUTTON_HEIGHT, tab.title(), () -> open(tab))
                     .sign("tab_" + tab.name).worded(worded).chosen(tab == page).tip(worded ? null : tab.title()));
-            x += tabWidth + TAB_GAP;
+            x += tabWidth + gap;
         }
     }
 
-    private int padding(int room, boolean allWorded) {
-        int content = tabs.stream().mapToInt(tab -> contentWidth(tab, allWorded || tab == page)).sum();
+    private int padding(int room, int gap, boolean allWorded) {
+        int content = tabs.stream().mapToInt(tab -> contentWidth(tab, allWorded || tab == page) + gap).sum();
         return Math.min(WIDEST_PADDING, (room - content) / (2 * tabs.size()));
     }
 
@@ -127,6 +129,8 @@ public class ControlsScreen extends Screen {
     }
 
     private void chooseSet(int set) {
+        // what was picked up here stays here: into the other set goes a copy
+        if (held != null && set != AbilityBindings.set()) held = new HeldBinding(held.binding(), null);
         AbilityBindings.chooseSet(set);
         rebuildWidgets();
     }
@@ -151,7 +155,8 @@ public class ControlsScreen extends Screen {
 
     private void drawHint(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean refused = !PassiveSwitches.refusal().isEmpty();
-        Component hint = refused ? Component.literal(PassiveSwitches.refusal()) : notice != null ? notice : page.hint(mouseX, mouseY);
+        Component hint = refused ? Component.literal(PassiveSwitches.refusal()) : notice != null ? notice
+                : keyCaps.isWaiting() ? Component.translatable("screen.coi.hint_press_a_key") : page.hint(mouseX, mouseY);
         List<String> lines = BookArt.wrap(font, hint.getString(), bookWidth - 24, 2);
         int y = bookY + bookHeight - FOOT / 2 - 5 * lines.size();
         for (String line : lines) {
@@ -174,14 +179,10 @@ public class ControlsScreen extends Screen {
     }
 
     @Override
-    public void mouseMoved(double mouseX, double mouseY) {
-        page.mouseMoved(mouseX, mouseY);
-    }
-
-    @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         notice = null;
-        if (page.takesClick(event) || super.mouseClicked(event, doubleClick)) return true;
+        PassiveSwitches.forgetRefusal();
+        if (keyCaps.mouseClicked(event) || super.mouseClicked(event, doubleClick)) return true;
         clearFocus();
         return page.mouseClicked(event);
     }
@@ -206,13 +207,19 @@ public class ControlsScreen extends Screen {
 
     @Override
     public boolean keyPressed(@NonNull KeyEvent event) {
-        if (page.keyPressed(event)) return true;
+        // a key still held down must not bind, swap or close a second time
+        if (event.repeat() && !isTyping()) return true;
+        if (keyCaps.keyPressed(event) || page.keyPressed(event)) return true;
+        if (isTyping() && (event.isEscape() || event.isConfirmation())) {
+            clearFocus();
+            return true;
+        }
         if (event.isEscape() && held != null) {
             held = null;
             sound(SoundEvents.BUNDLE_REMOVE_ONE);
             return true;
         }
-        if (!isTyping() && !event.repeat() && CoiKeyBindings.abilityMenu.matches(event)) {
+        if (!isTyping() && CoiKeyBindings.abilityMenu.matches(event)) {
             onClose();
             return true;
         }

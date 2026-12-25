@@ -53,7 +53,7 @@ class BookButton extends AbstractButton {
             graphics.text(font, getMessage(), left + signWidth + gap, middle - 4, active && chosen ? BookArt.GOLD : BookArt.CREAM);
         }
         if (isHovered() && tip != null) {
-            BookArt.tooltip(graphics, font, List.of(tip.getVisualOrderText()), graphics.mouseX(), graphics.mouseY());
+            BookArt.tooltip(graphics, font, List.of(tip), graphics.mouseX(), graphics.mouseY());
         }
     }
 

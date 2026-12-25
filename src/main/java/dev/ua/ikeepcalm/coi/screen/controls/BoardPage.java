@@ -122,21 +122,29 @@ abstract class BoardPage extends Page {
         if (subject != null) drawStrip(graphics, mouseX, mouseY);
         drawBoard(graphics, mouseX, mouseY);
 
-        if (screen.held != null || onSlotButton(slot, mouseX, mouseY)) return;
+        if (screen.held != null || explainsItself(slot, mouseX, mouseY)) return;
         // the strip already tells about a slot, and a tooltip would hide its neighbours
         Binding pointed = inSlot != null && !inSlot.isAvailable() ? inSlot : tile;
-        if (pointed != null) drawAbilityTip(graphics, pointed, mouseX, mouseY);
+        if (pointed != null) drawAbilityTip(graphics, pointed, mouseX, mouseY, y + height - STRIP);
     }
 
-    boolean onSlotButton(int slot, double mouseX, double mouseY) {
-        return slot >= 0 && removeButton(slot).containsPoint((int) mouseX, (int) mouseY);
+    /** Whether the mouse is on a part of the slot that is not about its ability. */
+    boolean explainsItself(int slot, double mouseX, double mouseY) {
+        return slot >= 0 && onRemoveButton(slot, mouseX, mouseY);
     }
 
     abstract ScreenRectangle removeButton(int slot);
 
-    void drawRemoveButton(GuiGraphicsExtractor graphics, int slot) {
+    private boolean onRemoveButton(int slot, double mouseX, double mouseY) {
+        return removeButton(slot).containsPoint((int) mouseX, (int) mouseY);
+    }
+
+    void drawRemoveButton(GuiGraphicsExtractor graphics, int slot, int mouseX, int mouseY) {
         if (screen.held != null || bound(slot) == null) return;
         ScreenRectangle button = removeButton(slot);
+        if (onRemoveButton(slot, mouseX, mouseY)) {
+            BookArt.sprite(graphics, "row_hover", button.left(), button.top(), button.width(), button.height());
+        }
         BookArt.sign(graphics, "remove", button.left() + button.width() / 2, button.top() + button.height() / 2);
     }
 
@@ -298,7 +306,7 @@ abstract class BoardPage extends Page {
     private void clickSlot(int slot, MouseButtonEvent event) {
         if (screen.held != null) {
             place(slot);
-        } else if (onSlotButton(slot, event.x(), event.y())) {
+        } else if (onRemoveButton(slot, event.x(), event.y())) {
             empty(slot);
         } else if (bound(slot) != null) {
             take(new HeldBinding(bound(slot), AbilityBindings.key(board, slot)), slot, event);
@@ -357,12 +365,6 @@ abstract class BoardPage extends Page {
     }
 
     @Override
-    void mouseMoved(double mouseX, double mouseY) {
-        // done typing: the ability keys should bind what the mouse points at, not land in the text
-        if (!query.isEmpty() && tileAt(mouseX, mouseY) != null) screen.clearFocus();
-    }
-
-    @Override
     void mouseDragged(MouseButtonEvent event) {
         shelf.drag(event.y());
     }
@@ -391,12 +393,17 @@ abstract class BoardPage extends Page {
         if (screen.held != null) {
             AbilityInfo info = screen.held.binding().info();
             if (info != null && info.temporary()) return Component.translatable("screen.coi.hint_temporary");
-            return Component.translatable(screen.held.home() == null ? "screen.coi.hint_held" : "screen.coi.hint_moving");
+            if (screen.held.home() != null) return Component.translatable("screen.coi.hint_moving");
+            boolean choosable = info != null && Binding.choices(info).size() > 1;
+            return Component.translatable(choosable ? "screen.coi.hint_held_modes" : "screen.coi.hint_held");
         }
         int slot = slotAt(mouseX, mouseY);
-        if (slot >= 0 && bound(slot) != null) return Component.translatable("screen.coi.hint_slot");
+        if (slot >= 0 && bound(slot) != null) {
+            return Component.translatable(onRemoveButton(slot, mouseX, mouseY) ? "screen.coi.hint_remove" : "screen.coi.hint_slot");
+        }
         if (at(choices, mouseX, mouseY) != null) return Component.translatable("screen.coi.hint_mode");
-        if (tileAt(mouseX, mouseY) != null) return Component.translatable("screen.coi.hint_tile");
+        Binding tile = tileAt(mouseX, mouseY);
+        if (tile != null) return Component.translatable(tile.hasModes() ? "screen.coi.hint_tile_modes" : "screen.coi.hint_tile");
         return Component.translatable("screen.coi.hint_" + name);
     }
 }

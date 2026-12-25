@@ -86,7 +86,7 @@ abstract class RowsPage extends BoardPage {
         boolean placing = hovered && screen.held != null;
         boolean removable = hovered && !placing && bound != null;
         BindingRow.draw(graphics, font, bound, row, emblemWidth, hovered, placing ? "tile_held" : "tile_empty", removable ? 9 : 0);
-        if (hovered) drawRemoveButton(graphics, slot);
+        if (hovered) drawRemoveButton(graphics, slot, mouseX, mouseY);
         drawEmblem(graphics, slot, row, mouseX, mouseY);
     }
 

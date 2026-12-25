@@ -2,6 +2,7 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
+import dev.ua.ikeepcalm.coi.ui.BookArt;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 
@@ -20,12 +21,12 @@ class DrawingPage extends RowsPage {
         int paperY = row.top() + (row.height() - GestureType.PAPER) / 2;
         shape.drawOnPaper(graphics, paperX, paperY);
         if (contains(paperX, paperY, GestureType.PAPER, GestureType.PAPER, mouseX, mouseY) && screen.held == null) {
-            drawTip(graphics, List.of(shape.displayName()), mouseX, mouseY);
+            BookArt.tooltip(graphics, font, List.of(shape.displayName()), mouseX, mouseY);
         }
     }
 
     @Override
-    boolean onSlotButton(int slot, double mouseX, double mouseY) {
-        return super.onSlotButton(slot, mouseX, mouseY) || slot >= 0 && mouseX < row(slot).left() + 3 + GestureType.PAPER;
+    boolean explainsItself(int slot, double mouseX, double mouseY) {
+        return super.explainsItself(slot, mouseX, mouseY) || slot >= 0 && mouseX < row(slot).left() + 3 + GestureType.PAPER;
     }
 }

@@ -85,7 +85,7 @@ class PassivesPage extends Page {
         // only over the picture: over the whole row it would hide the rows to click next
         places.forEach((place, passive) -> {
             if (passive == passiveAt(mouseX, mouseY) && mouseX < place.left() + TILE + 3) {
-                drawAbilityTip(graphics, Binding.plain(passive), mouseX, mouseY);
+                drawAbilityTip(graphics, Binding.plain(passive), mouseX, mouseY, y + height);
             }
         });
     }
@@ -148,18 +148,24 @@ class PassivesPage extends Page {
 
     @Override
     boolean mouseClicked(MouseButtonEvent event) {
-        PassiveSwitches.forgetRefusal();
         if (!event.isLeftMouse()) return false;
         if (clickSearch(event) || rows.grab(event.x(), event.y())) return true;
         AbilityInfo passive = passiveAt(event.x(), event.y());
-        if (passive == null || passive.isAlwaysOn() || PassiveSwitches.isWaiting(passive)) return false;
-        if (passive.isUnavailable()) {
-            screen.refuse(passive.lockReason());
+        if (passive == null || PassiveSwitches.isWaiting(passive)) return false;
+        Component refusal = refusal(passive);
+        if (refusal != null) {
+            screen.refuse(refusal);
             return true;
         }
         PassiveSwitches.request(passive, !passive.active());
         screen.sound(SoundEvents.UI_BUTTON_CLICK.value());
         return true;
+    }
+
+    /** Why this one has no switch, or null when it has one. */
+    private static Component refusal(AbilityInfo passive) {
+        if (passive.isUnavailable()) return passive.lockReason();
+        return passive.isAlwaysOn() ? Component.translatable("screen.coi.hint_always_on") : null;
     }
 
     @Override
@@ -179,6 +185,8 @@ class PassivesPage extends Page {
 
     @Override
     Component hint(int mouseX, int mouseY) {
-        return Component.translatable("screen.coi.hint_switch");
+        AbilityInfo passive = passiveAt(mouseX, mouseY);
+        Component refusal = passive == null ? null : refusal(passive);
+        return refusal != null ? refusal : Component.translatable("screen.coi.hint_switch");
     }
 }

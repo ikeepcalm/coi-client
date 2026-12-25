@@ -3,11 +3,13 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
+import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
 import dev.ua.ikeepcalm.coi.ui.BookArt;
 import dev.ua.ikeepcalm.coi.ui.WheelRing;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -16,6 +18,7 @@ import java.util.List;
 class WheelPage extends BoardPage {
 
     private static final int MARGIN = 6;
+    private static final int WAITING_CAP = 110;
 
     private int middleX;
     private int middleY;
@@ -32,6 +35,15 @@ class WheelPage extends BoardPage {
         middleY = y + (height - 2) / 2;
         ring = new WheelRing(AbilityBindings.slots(board), Math.min(boardWidth, height - 2) / 2 - MARGIN);
         addCounter(middleX, middleY + 8, 8);
+    }
+
+    /** The key that opens the wheel in the game. */
+    ScreenRectangle cap() {
+        return new ScreenRectangle(boardX + MARGIN, y + MARGIN, KeyCaps.WIDTH, KeyCaps.HEIGHT);
+    }
+
+    private boolean onCap(double mouseX, double mouseY) {
+        return screen.held == null && cap().containsPoint((int) mouseX, (int) mouseY);
     }
 
     @Override
@@ -51,19 +63,32 @@ class WheelPage extends BoardPage {
         for (int slot = 0; slot < ring.slots(); slot++) {
             Binding bound = bound(slot);
             AbilityIcons.drawPlate(graphics, font, bound, slot == hovered, middleX + ring.x(slot), middleY + ring.y(slot), ring.plate());
-            if (bound != null && slot == hovered) drawRemoveButton(graphics, slot);
+            if (bound != null && slot == hovered) drawRemoveButton(graphics, slot, mouseX, mouseY);
         }
         String count = Integer.toString(ring.slots());
         graphics.text(font, count, middleX - font.width(count) / 2, middleY + 13, BookArt.INK, false);
         if (hovered >= 0) drawName(graphics, bound(hovered));
+        screen.keyCaps.draw(graphics, CoiKeyBindings.abilityWheel, cap(), WAITING_CAP, onCap(mouseX, mouseY));
     }
 
     @Override
-    void drawRemoveButton(GuiGraphicsExtractor graphics, int slot) {
+    boolean mouseClicked(MouseButtonEvent event) {
+        if (!event.isLeftMouse() || !onCap(event.x(), event.y())) return super.mouseClicked(event);
+        screen.keyCaps.ask(CoiKeyBindings.abilityWheel);
+        return true;
+    }
+
+    @Override
+    Component hint(int mouseX, int mouseY) {
+        return onCap(mouseX, mouseY) ? Component.translatable("screen.coi.hint_wheel_cap") : super.hint(mouseX, mouseY);
+    }
+
+    @Override
+    void drawRemoveButton(GuiGraphicsExtractor graphics, int slot, int mouseX, int mouseY) {
         if (screen.held != null) return;
         ScreenRectangle button = removeButton(slot);
         BookArt.sprite(graphics, "row", button.left(), button.top(), button.width(), button.height());
-        super.drawRemoveButton(graphics, slot);
+        super.drawRemoveButton(graphics, slot, mouseX, mouseY);
     }
 
     private void drawName(GuiGraphicsExtractor graphics, Binding bound) {

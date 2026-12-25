@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -21,7 +20,6 @@ import java.util.List;
 abstract class Page {
 
     static final int SWITCH_WIDTH = 24;
-    private static final int TIP_WIDTH = 170;
     private static final int TIP_FACTS = 0xFFCBA170;
 
     final ControlsScreen screen;
@@ -63,14 +61,7 @@ abstract class Page {
 
     abstract Component hint(int mouseX, int mouseY);
 
-    boolean takesClick(MouseButtonEvent event) {
-        return false;
-    }
-
     abstract boolean mouseClicked(MouseButtonEvent event);
-
-    void mouseMoved(double mouseX, double mouseY) {
-    }
 
     void mouseDragged(MouseButtonEvent event) {
     }
@@ -131,19 +122,13 @@ abstract class Page {
         return Component.translatable(AbilityRegistry.getAbilities().isEmpty() ? "screen.coi.no_abilities" : "screen.coi.nothing_found");
     }
 
-    void drawTip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
-        List<FormattedCharSequence> wrapped = new ArrayList<>();
-        for (Component line : lines) wrapped.addAll(font.split(line, Math.min(TIP_WIDTH, screen.width - 40)));
-        BookArt.tooltip(graphics, font, wrapped, mouseX, mouseY);
-    }
-
-    void drawAbilityTip(GuiGraphicsExtractor graphics, Binding binding, int mouseX, int mouseY) {
+    void drawAbilityTip(GuiGraphicsExtractor graphics, Binding binding, int mouseX, int mouseY, int lowest) {
         List<Component> lines = new ArrayList<>();
         AbilityInfo info = binding.info();
         lines.add(Component.literal(binding.name()).withColor(BookArt.GOLD));
         if (!binding.isAvailable()) lines.add(Component.translatable("screen.coi.unavailable_long").withColor(BookArt.WARNING));
         if (info == null) {
-            drawTip(graphics, lines, mouseX, mouseY);
+            BookArt.tooltip(graphics, font, lines, mouseX, mouseY, lowest);
             return;
         }
         if (info.sequence() >= 0 && !info.pathway().isEmpty()) {
@@ -156,7 +141,7 @@ abstract class Page {
         }
         if (info.isUnavailable()) lines.add(info.lockReason().copy().withColor(BookArt.WARNING));
         if (!info.description().isBlank()) lines.add(Component.literal(info.description()).withColor(BookArt.CREAM));
-        drawTip(graphics, lines, mouseX, mouseY);
+        BookArt.tooltip(graphics, font, lines, mouseX, mouseY, lowest);
     }
 
     static List<Component> cost(AbilityInfo info) {

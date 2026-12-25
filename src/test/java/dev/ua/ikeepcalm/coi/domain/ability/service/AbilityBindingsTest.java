@@ -108,7 +108,6 @@ class AbilityBindingsTest {
         assertNull(new HeldBinding(dawn, "ability2").placeAt(Board.KEYS, "ability2"));
         assertEquals(dawn, new Binding(AbilityBindings.get(Board.KEYS, 1)));
 
-        AbilityBindings.chooseSet(1);
         assertNull(new HeldBinding(dawn, "ability2").placeAt(Board.WHEEL, AbilityBindings.key(Board.WHEEL, 0)));
         assertEquals(dawn, new Binding(AbilityBindings.get(Board.WHEEL, 0)));
         assertNull(AbilityBindings.get("ability2"));

@@ -18,6 +18,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.KeyEvent;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -55,8 +56,11 @@ public class ControlsScreenTest extends ScreenTest {
         placing();
         modes();
         keys();
+        repeats();
         search();
         sets();
+        drawings();
+        wheelKey();
         passives();
         settings();
         closing();
@@ -144,6 +148,9 @@ public class ControlsScreenTest extends ScreenTest {
         key(InputConstants.KEY_R);
         check(saved("key_key.coi.ability7").equals("key.keyboard.r"), "rebound: " + saved("key_key.coi.ability7"));
         click(cap(8), LEFT);
+        click(outside(), RIGHT);
+        check(saved("key_key.coi.ability9").equals("key.mouse.right") && capText(8).equals("RMB"), "the right button is called so: " + capText(8));
+        click(cap(8), LEFT);
         click(outside(), InputConstants.MOUSE_BUTTON_4);
         check(saved("key_key.coi.ability9").startsWith("key.mouse"), "a mouse button: " + saved("key_key.coi.ability9"));
         click(cap(7), LEFT);
@@ -151,7 +158,7 @@ public class ControlsScreenTest extends ScreenTest {
         point(cap(7));
         shot("controls_clash");
         click(cap(7), LEFT);
-        key(InputConstants.KEY_H);
+        key(InputConstants.KEY_U);
 
         for (int i = 0; i < 6; i++) click(button("More slots"), LEFT);
         check(AbilityBindings.slots(Board.KEYS) == 16 && !widget("More slots").active, "up to sixteen keys");
@@ -162,16 +169,44 @@ public class ControlsScreenTest extends ScreenTest {
         check(AbilityBindings.slots(Board.KEYS) == 10, "and back");
     }
 
+    private void repeats() {
+        String first = stored("ability1");
+        click(tile("sun:holy-oath"), LEFT);
+        point(slot(0));
+        key(CoiKeyBindings.abilityKey(0));
+        check(held() && stored("ability1").startsWith("sun:holy-oath"), "a key swaps like a click");
+        for (int i = 0; i < 3; i++) repeat(InputConstants.KEY_Z);
+        check(held() && stored("ability1").startsWith("sun:holy-oath"), "and only once, however long it is held");
+        key(InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> {
+            AbilityBindings.put(Board.KEYS, 0, first);
+            AbilityBindings.put(Board.KEYS, 7, null);
+        });
+
+        click(cap(6), LEFT);
+        repeat(InputConstants.KEY_K);
+        check(saved("key_key.coi.ability7").equals("key.keyboard.r"), "a key still held from before is no answer");
+        key(InputConstants.KEY_ESCAPE);
+    }
+
     private void search() {
         click(button("Search abilities..."), LEFT);
         context.getInput().typeChars("cleave");
         context.waitTicks(2);
+        String before = stored("ability2");
+        double[] tile = tile("sun:cleave-of-purification");
+        point(tile);
         shot("controls_search");
-        point(tile("sun:cleave-of-purification"));
+        check(hint(tile).contains("press Enter"), "the hint says how to stop typing: " + hint(tile));
         key(CoiKeyBindings.abilityKey(1));
-        check(stored("ability2").startsWith("sun:cleave"), "after a search the keys bind again");
+        check(open() && stored("ability2").equals(before), "a letter typed over a tile binds nothing");
+        key(InputConstants.KEY_RETURN);
+        key(CoiKeyBindings.abilityKey(1));
+        check(stored("ability2").startsWith("sun:cleave"), "after Enter the keys bind again");
         click(button("Search abilities..."), LEFT);
         for (int i = 0; i < 6; i++) key(InputConstants.KEY_BACKSPACE);
+        key(InputConstants.KEY_ESCAPE);
+        check(open(), "Escape first stops the typing");
         click(tile("sun:light-and-fire"), LEFT);
         click(slot(1), LEFT);
         key(InputConstants.KEY_ESCAPE);
@@ -186,6 +221,50 @@ public class ControlsScreenTest extends ScreenTest {
         check(stored("set2_ability1").startsWith("sun:holy-oath") && stored("ability1").equals(first), "and is kept beside the first");
         click(button("I"), LEFT);
         check(AbilityBindings.get(Board.KEYS, 0).equals(first), "back to the first");
+
+        click(slot(0), LEFT);
+        click(button("II"), LEFT);
+        click(slot(0), LEFT);
+        check(stored("set2_ability1").equals(first) && stored("ability1").equals(first), "into another set goes a copy");
+        key(InputConstants.KEY_ESCAPE);
+        click(button("I"), LEFT);
+    }
+
+    private void drawings() {
+        click(button("Drawing"), LEFT);
+        click(tile("sun:holy-light"), LEFT);
+        click(slot(0), LEFT);
+        double[] paper = cap(0);
+        click(paper, LEFT);
+        check(held() && stored("gesture_circle").startsWith("sun:holy-light"), "a click on the paper picks the shape's ability up");
+        key(InputConstants.KEY_ESCAPE);
+        check(hint(paper).startsWith("Click to move it"), hint(paper));
+        double[] remove = at(page -> page.removeButton(0));
+        point(remove);
+        shot("controls_remove");
+        check(hint(remove).equals("Click to empty it."), hint(remove));
+        click(remove, LEFT);
+        check(stored("gesture_circle").isEmpty(), "only the small x empties it");
+    }
+
+    private void wheelKey() {
+        click(button("Wheel"), LEFT);
+        double[] cap = at(page -> ((WheelPage) page).cap());
+        click(cap, LEFT);
+        shot("controls_wheel_key");
+        key(InputConstants.KEY_G);
+        check(saved("key_key.coi.ability_wheel").equals("key.keyboard.g"), "the wheel's key is changed on its board");
+        point(cap);
+        shot("controls_wheel_clash");
+        click(cap, LEFT);
+        key(InputConstants.KEY_H);
+        check(saved("key_key.coi.ability_wheel").equals("key.keyboard.h"), "and back");
+
+        double[] tile = tile("sun:holy-light-summoning");
+        check(hint(tile).contains("choose a mode below"), hint(tile));
+        click(tile, LEFT);
+        check(hint(tile).contains("choose a mode on the left"), hint(tile));
+        key(InputConstants.KEY_ESCAPE);
     }
 
     private void passives() {
@@ -201,6 +280,8 @@ public class ControlsScreenTest extends ScreenTest {
         server.accept("state", "{\"key\":\"sun:spirit-vision\",\"active\":false,\"refused\":\"Only one sense at a time\"}");
         check(!waiting("sun:spirit-vision") && !info("sun:spirit-vision").active(), "snaps back when refused");
         shot("controls_refused");
+        click(button("Search..."), LEFT);
+        check(PassiveSwitches.refusal().isEmpty(), "the next click puts the refusal away");
         click(row("sun:calm-mind"), LEFT);
         context.waitTicks(50);
         check(!waiting("sun:calm-mind"), "gives up after two seconds");
@@ -215,6 +296,11 @@ public class ControlsScreenTest extends ScreenTest {
         shot("controls_waiting");
         context.waitTicks(45);
         context.getInput().scroll(-20);
+        context.waitTick();
+        received.clear();
+        check(hint(row("sun:order-authority")).startsWith("Always on"), hint(row("sun:order-authority")));
+        click(row("sun:order-authority"), LEFT);
+        check(received.isEmpty(), "one without a switch is not asked for: " + received);
         shot("controls_always_on");
         context.getInput().scroll(20);
         context.waitTick();
@@ -331,6 +417,19 @@ public class ControlsScreenTest extends ScreenTest {
     private void key(int code) {
         context.getInput().pressKey(code);
         context.waitTicks(3);
+    }
+
+    // the test input sends none
+    private void repeat(int code) {
+        context.runOnClient(client -> client.gui.screen().keyPressed(new KeyEvent(code, 0, 0, true)));
+    }
+
+    private String capText(int slot) {
+        return context.computeOnClient(client -> ((ControlsScreen) client.gui.screen()).keyCaps.text(CoiKeyBindings.abilityKey(slot)));
+    }
+
+    private String hint(double[] place) {
+        return context.computeOnClient(client -> ((ControlsScreen) client.gui.screen()).page.hint((int) place[0], (int) place[1]).getString());
     }
 
     private void key(KeyMapping mapping) {

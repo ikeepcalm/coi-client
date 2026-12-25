@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Vector2i;
@@ -28,6 +29,7 @@ public class BookArt {
     private static final Identifier TOOLTIP = Identifier.fromNamespaceAndPath("coi-client", "controls");
 
     private static final int TOOLTIP_EDGE = 6;
+    private static final int TOOLTIP_WIDTH = 170;
     private static final String CUT = "...";
 
     private BookArt() {
@@ -61,15 +63,23 @@ public class BookArt {
         return Identifier.fromNamespaceAndPath("coi-client", "controls/" + name);
     }
 
-    public static void tooltip(GuiGraphicsExtractor graphics, Font font, List<FormattedCharSequence> lines, int mouseX, int mouseY) {
-        graphics.setTooltipForNextFrame(font, lines, Optional.empty(), BookArt::beside, mouseX, mouseY, true, TOOLTIP);
+    public static void tooltip(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int mouseX, int mouseY) {
+        tooltip(graphics, font, lines, mouseX, mouseY, graphics.guiHeight());
     }
 
-    private static Vector2ic beside(int screenWidth, int screenHeight, int mouseX, int mouseY, int width, int height) {
+    /** @param lowest where it ends at the latest, so that what is written below stays readable */
+    public static void tooltip(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int mouseX, int mouseY, int lowest) {
+        List<FormattedCharSequence> wrapped = new ArrayList<>();
+        for (Component line : lines) wrapped.addAll(font.split(line, Math.min(TOOLTIP_WIDTH, graphics.guiWidth() - 40)));
+        graphics.setTooltipForNextFrame(font, wrapped, Optional.empty(),
+                (screenWidth, _, x, y, width, height) -> beside(screenWidth, lowest, x, y, width, height), mouseX, mouseY, true, TOOLTIP);
+    }
+
+    private static Vector2ic beside(int screenWidth, int lowest, int mouseX, int mouseY, int width, int height) {
         int right = mouseX + 12;
         int x = right + width + TOOLTIP_EDGE <= screenWidth ? right : mouseX - 12 - width;
         return new Vector2i(Math.max(TOOLTIP_EDGE, x),
-                Math.max(TOOLTIP_EDGE, Math.min(mouseY - 12, screenHeight - height - TOOLTIP_EDGE)));
+                Math.max(TOOLTIP_EDGE, Math.min(mouseY - 12, lowest - height - TOOLTIP_EDGE)));
     }
 
     public static String cut(Font font, String text, int width) {
