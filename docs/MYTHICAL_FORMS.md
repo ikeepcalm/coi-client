@@ -28,6 +28,8 @@ They add up. The head turn is shared between the bones in `look`.
 
 ## Drawing one
 
+What each creature looks like comes from the novel, never from our own ideas: [FORMS_LORE.md](FORMS_LORE.md).
+
 The JSON and the PNGs are generated: `tools/forms/<id>.py` is the source, `tools/forms/kit.py` explains the axes and has
 the materials, bones, cubes and animation helpers. `abyss.py` is a good one to read first.
 

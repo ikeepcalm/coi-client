@@ -42,8 +42,8 @@ These have each cost real debugging. The doc named beside one explains why.
    the `HudLayout.editing()` term inside it is the one way to break the layout editor. → `docs/HUD.md`
 2. **Duck interfaces live in `util/duck/`, never under `mixin/`.** The mixins.json `package` owns
    that whole subtree and Mixin refuses to let ordinary code load a class from it.
-3. **`domain/form/model/VisionaryLower*` are Blockbench exports.** Re-export from the modelling
-   tool; a hand edit is invisible until the next export silently reverts it. → `docs/MYTHICAL_FORMS.md`
+3. **A mythical creature looks like the novel says** (`docs/FORMS_LORE.md`), and its JSON and PNGs are written by
+   `tools/forms/<id>.py`: never edit them by hand. → `docs/MYTHICAL_FORMS.md`
 4. **Parse every server payload through `util/JsonRead`** (or `domain/menu/service/MenuJson` for
    documents). Absent reads as the caller's default; only a non-object body is fatal.
 5. **`MenuParser` must never throw.** An unknown component type is skipped and sizes are clamped —
@@ -76,7 +76,7 @@ These have each cost real debugging. The doc named beside one explains why.
 | [MENU_SYSTEM.md](docs/MENU_SYSTEM.md)                                                                 | the server-authored menu documents, either end                                                   |
 | [ASCENSION_CEREMONY.md](docs/ASCENSION_CEREMONY.md)                                                   | the six Sequence 0 set-piece effects and their mixins                                            |
 | [TITLE_SCREEN.md](docs/TITLE_SCREEN.md)                                                               | the Pathway Wheel main menu or the haunting                                                      |
-| [MYTHICAL_FORMS.md](docs/MYTHICAL_FORMS.md)                                                           | pathway forms, especially a partial one                                                          |
+| [MYTHICAL_FORMS.md](docs/MYTHICAL_FORMS.md)                                                           | pathway forms: how they are drawn and played, and how to draw one ([lore](docs/FORMS_LORE.md))    |
 | [ARCHIVE_PRESENTATION.md](docs/ARCHIVE_PRESENTATION.md) · [ABILITY_MANUAL.md](docs/ABILITY_MANUAL.md) | the archive menu templates                                                                       |
 | [CONFIG.md](docs/CONFIG.md)                                                                           | adding a setting, a config key or a lang string                                                  |
 | [KNOWN_GAPS.md](docs/KNOWN_GAPS.md)                                                                   | something looks broken — check whether it is broken on purpose                                   |
