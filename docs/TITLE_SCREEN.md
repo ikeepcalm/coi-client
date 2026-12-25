@@ -16,7 +16,7 @@ wheel and named under the wordmark, and **their persisted madness corrupts the s
 `TitleTakeover` is the shell and owns exactly four things — the gate, the wall-clock time base, the
 `Geometry` record (`cx`, `cy = 0.46h`, `radius`) and **`accent()`**. That last one is the reason the
 class exists: corruption drags a single colour from `CoiStyle.ACCENT` toward a desaturated crimson
-and every collaborator reads it, so the void, the ring, the wordmark and the button rails sicken
+and every collaborator reads it, so the void, the ring, the wordmark and the brass of the buttons sicken
 together instead of four classes each holding an opinion about how red things have got.
 
 | Class          | Draws                                                                                                                                                                                                                                                                                                   |
@@ -24,7 +24,7 @@ together instead of four classes each holding an opinion about how red things ha
 | `TitleScene`   | two gradient halves split at `cy`, a radial bloom, ~140 motes seeded from a fixed `long` — the same trick `CracksEffect` uses, to the opposite end: a crack pattern is seeded by its trigger time so every shatter differs, the menu's dust by a constant so the menu looks like itself on every launch |
 | `PathwayWheel` | the stroked outer ring, the counter-rotating dashed inner one, the emblems, the travelling crest and the cursor's repulsion                                                                                                                                                                             |
 | `TitleLogo`    | `lom_logo.png` (512×339, ratio preserved at every size), the pathway caption, the splash                                                                                                                                                                                                                |
-| `TitleButtons` | the button plate: near-black fill, accent border, and the **2px accent rail** the character sheet's destination cards carry — the rhyme that ties the menu to the rest of the mod                                                                                                                       |
+| `TitleButtons` | the server HUD's ink button with the brass rim: the controls window's own `button` sprites, stained with the accent as far as the corruption has got |
 
 Four things a change here must keep:
 
@@ -85,6 +85,7 @@ apparitions still draw last, above everything. `epilepsyMode` freezes the mote t
 pulse, the judder and the emblem flicker **at their steady state** rather than removing them.
 
 The splash is drawn from `SplashRendererMixin` rather than alongside the logo, so it keeps vanilla's
-place in the layer order and only its position moves. The line itself comes from
+place in the layer order and only its position moves: it hangs on its left end beside the wordmark and
+shrinks to the room left there, so no line ever crosses the lettering or the window's edge. The line itself comes from
 `TitleScreenHaunt.splashText()`, which decides it once per launch — re-rolling it here would give a
 different line every frame, and a haunted line the haunt never chose.

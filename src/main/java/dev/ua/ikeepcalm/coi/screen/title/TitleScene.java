@@ -13,9 +13,9 @@ import java.util.Random;
  */
 public class TitleScene {
 
-    private static final int SKY_TOP = 0xFF07060B;
-    private static final int SKY_MID = 0xFF120E1A;
-    private static final int SKY_BOTTOM = 0xFF05040A;
+    private static final int SKY_TOP = 0xFF050408;
+    private static final int SKY_MID = 0xFF14111C;
+    private static final int SKY_BOTTOM = 0xFF050408;
 
     private static final int MOTE_COUNT = 140;
     private static final long MOTE_SEED = 0xC01_0F_D05_7L;
