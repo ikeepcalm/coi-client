@@ -2,14 +2,13 @@ package dev.ua.ikeepcalm.coi.domain.appearance;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.ua.ikeepcalm.coi.domain.form.FormPrimitives;
 
 /**
  * Tubes, quads and triangles in block units, authored in the 16-pixel model grid the vanilla
- * player parts use. Separate from {@link FormPrimitives}' raw cuboids because a trait grows
+ * player parts use. Separate from {@link TraitPrimitives}' raw cuboids because a trait grows
  * <em>out of</em> a real player model and has to taper and curve to sit on a skin.
  */
-public class TraitGeometry implements FormPrimitives {
+public class TraitGeometry implements TraitPrimitives {
 
     public static final TraitGeometry INSTANCE = new TraitGeometry();
 

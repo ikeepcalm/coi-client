@@ -1,60 +1,50 @@
 package dev.ua.ikeepcalm.coi.domain.form;
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.ua.ikeepcalm.coi.domain.form.pathway.*;
 import dev.ua.ikeepcalm.coi.util.JsonRead;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Which players the server has transformed, and the registry of the twenty pathway forms.
- * {@code REGISTERED_FORMS} is fixed at class-init; {@code TRANSFORMED} follows the
- * {@code coi-client:mythical} packets and is cleared on disconnect.
+ * Which players the server has transformed. Follows the {@code coi-client:mythical} packets, cleared on disconnect.
  */
 public class MythicalFormManager {
 
-    /** Player UUID to the pathway they are currently transformed into. */
-    private static final Map<String, String> TRANSFORMED = new ConcurrentHashMap<>();
-    private static final Map<String, MythicalCreatureForm> REGISTERED_FORMS = new ConcurrentHashMap<>();
+    /** The pathways that have a model; a player of any other one keeps their own body. */
+    private static final List<String> PATHWAYS = List.of("abyss", "chained", "darkness", "death", "demoness", "door",
+            "emperor", "error", "fool", "fortune", "giant", "hanged", "hermit", "justiciar", "moon", "mother", "paragon",
+            "priest", "sun", "tower", "tyrant", "visionary");
 
-    static {
-        register(new FoolForm());
-        register(new DoorForm());
-        register(new ErrorForm());
-        register(new TowerForm());
-        register(new VisionaryForm());
-        register(new SunForm());
-        register(new TyrantForm());
-        register(new HangedForm());
-        register(new DarknessForm());
-        register(new DeathForm());
-        register(new GiantForm());
-        register(new PriestForm());
-        register(new DemonessForm());
-        register(new ParagonForm());
-        register(new HermitForm());
-        register(new FortuneForm());
-        register(new ChainedForm());
-        register(new AbyssForm());
-        register(new JusticiarForm());
-        register(new EmperorForm());
+    private static final float AIR_TICKS = 6;
+    private static final float PLAYER_HEIGHT = 1.8F;
+    private static final Identifier CAMERA = Identifier.fromNamespaceAndPath("coi-client", "mythical_form");
+
+    private static final Map<String, Worn> TRANSFORMED = new ConcurrentHashMap<>();
+    private static final Map<String, FormModel> MODELS = new HashMap<>();
+
+    private static class Worn {
+        private final String pathway;
+        private float since = -1;
+        private float last;
+        private float air;
+
+        private Worn(String pathway) {
+            this.pathway = pathway;
+        }
     }
 
-    /**
-     * Every spacing variant, so {@code "sea god"}, {@code "sea_god"} and {@code "seagod"} all hit.
-     */
-    public static void register(MythicalCreatureForm form) {
-        String name = form.getPathwayName().toLowerCase();
-        REGISTERED_FORMS.put(name, form);
-        REGISTERED_FORMS.put(name.replace(" ", ""), form);
-        REGISTERED_FORMS.put(name.replace("_", ""), form);
-        REGISTERED_FORMS.put(name.replace(" ", "_"), form);
-        REGISTERED_FORMS.put(name.replace("_", " "), form);
+    private MythicalFormManager() {
     }
 
     public static void update(JsonObject json) {
@@ -62,56 +52,57 @@ public class MythicalFormManager {
     }
 
     public static void setForm(String playerUuid, String pathway, boolean active) {
-        if (active && !pathway.isEmpty()) {
-            TRANSFORMED.put(playerUuid, pathway.toLowerCase(Locale.ROOT));
-        } else {
+        String id = pathway.toLowerCase(Locale.ROOT);
+        if (!active || !PATHWAYS.contains(id)) {
             TRANSFORMED.remove(playerUuid);
+        } else if (!id.equals(getForm(playerUuid))) {
+            TRANSFORMED.put(playerUuid, new Worn(id));
         }
+        frameSelf();
+    }
+
+    /** Steps the player's own third person camera back until their creature fits in the picture. */
+    private static void frameSelf() {
+        LocalPlayer self = Minecraft.getInstance().player;
+        AttributeInstance distance = self == null ? null : self.getAttribute(Attributes.CAMERA_DISTANCE);
+        if (distance == null) return;
+        distance.removeModifier(CAMERA);
+        String form = getForm(self.getUUID().toString());
+        if (form == null) return;
+        distance.addTransientModifier(new AttributeModifier(CAMERA, model(form).nameTagHeight() / PLAYER_HEIGHT - 1,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private static FormModel model(String id) {
+        return MODELS.computeIfAbsent(id, FormModel::load);
     }
 
     public static String getForm(String playerUuid) {
-        return TRANSFORMED.get(playerUuid);
-    }
-
-    public static MythicalCreatureForm getRegisteredForm(String pathway) {
-        return pathway == null ? null : REGISTERED_FORMS.get(pathway.toLowerCase());
-    }
-
-    /**
-     * Deduped by {@link PartialFormSpec#layer()} identity: {@link #register(MythicalCreatureForm)}
-     * stores each form under several normalized key variants.
-     */
-    public static Map<ModelLayerLocation, PartialFormSpec> getPartialForms() {
-        Map<ModelLayerLocation, PartialFormSpec> result = new HashMap<>();
-        for (MythicalCreatureForm form : new HashSet<>(REGISTERED_FORMS.values())) {
-            PartialFormSpec spec = form.partialForm();
-            if (spec != null) {
-                result.put(spec.layer(), spec);
-            }
-        }
-        return result;
+        Worn worn = TRANSFORMED.get(playerUuid);
+        return worn == null ? null : worn.pathway;
     }
 
     public static List<String> getRegisteredPathwayNames() {
-        return REGISTERED_FORMS.values().stream()
-                .map(MythicalCreatureForm::getPathwayName)
-                .distinct()
-                .sorted()
-                .toList();
+        return PATHWAYS;
     }
 
-    /** Drops every tracked transformation; called on disconnect. */
     public static void clearAll() {
         TRANSFORMED.clear();
+        frameSelf();
     }
 
-    private MythicalFormManager() {
-    }
-
-    public static void renderFormSubmit(String pathway, AvatarRenderState state, PoseStack.Pose pose, VertexConsumer consumer) {
-        MythicalCreatureForm form = REGISTERED_FORMS.get(pathway.toLowerCase());
-        if (form != null) {
-            form.render(state, pose, consumer);
+    /** Null when the player is in no form. */
+    public static FormView view(Avatar player, float age) {
+        Worn worn = TRANSFORMED.get(player.getUUID().toString());
+        if (worn == null) return null;
+        // the entity counts its age from zero again after a respawn or a world change
+        if (worn.since < 0 || age < worn.last) {
+            worn.since = worn.since < 0 ? age : age - 1000;
+            worn.last = age;
         }
+        boolean up = player.isUnderWater() || !player.onGround() && !player.isPassenger();
+        worn.air = Math.clamp(worn.air + (up ? 1 : -1) * (age - worn.last) / AIR_TICKS, 0, 1);
+        worn.last = age;
+        return new FormView(model(worn.pathway), age - worn.since, worn.air);
     }
 }

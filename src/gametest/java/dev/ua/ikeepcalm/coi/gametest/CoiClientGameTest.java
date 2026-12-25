@@ -51,6 +51,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (System.getenv("COI_FORMS") != null) return; // only the gallery was asked for
         this.context = context;
         record(CoiNetworking.HELLO, "hello");
         record(CoiNetworking.REQUEST, "request");

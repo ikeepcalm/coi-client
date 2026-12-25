@@ -5,8 +5,6 @@ import dev.ua.ikeepcalm.coi.domain.appearance.trait.FemaleTraitsRenderer;
 import dev.ua.ikeepcalm.coi.domain.appearance.trait.HornsTraitRenderer;
 import dev.ua.ikeepcalm.coi.domain.appearance.trait.MushroomTraitRenderer;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
-import dev.ua.ikeepcalm.coi.domain.form.MythicalCreatureForm;
-import dev.ua.ikeepcalm.coi.domain.form.PartialForms;
 import dev.ua.ikeepcalm.coi.util.duck.AvatarRenderStateAccessor;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -36,11 +34,6 @@ public class AppearanceTraitLayer extends RenderLayer<AvatarRenderState, PlayerM
     public void submit(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector, int light, @NonNull AvatarRenderState state, float yRot, float xRot) {
         String playerUuid = ((AvatarRenderStateAccessor) state).coi$getPlayerUuid();
         if (playerUuid == null || state.isInvisible) {
-            return;
-        }
-
-        MythicalCreatureForm form = PartialForms.form(state);
-        if (form != null && form.partialForm() == null) {
             return;
         }
 

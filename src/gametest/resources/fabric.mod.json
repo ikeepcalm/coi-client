@@ -5,7 +5,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "dev.ua.ikeepcalm.coi.gametest.CoiClientGameTest"
+      "dev.ua.ikeepcalm.coi.gametest.CoiClientGameTest",
+      "dev.ua.ikeepcalm.coi.gametest.FormGallery"
     ]
   }
 }

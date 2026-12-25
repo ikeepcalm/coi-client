@@ -6,7 +6,6 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
-import dev.ua.ikeepcalm.coi.domain.form.FormModelLayers;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
@@ -84,7 +83,6 @@ public class CoiClient implements ClientModInitializer {
         CoiNetworking.registerPayloads();
         CoiKeyBindings.registerKeybindings();
         registerTickHandler();
-        FormModelLayers.register();
         registerConnectionEvents();
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> DiscordPresenceManager.shutdown());
