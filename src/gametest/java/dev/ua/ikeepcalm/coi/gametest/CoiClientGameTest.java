@@ -11,15 +11,12 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
-import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.payload.JsonPayload;
-import dev.ua.ikeepcalm.coi.screen.GestureScreen;
-import dev.ua.ikeepcalm.coi.screen.ability.AbilityWheelScreen;
+import dev.ua.ikeepcalm.coi.screen.ability.HeldScreensTest;
 import dev.ua.ikeepcalm.coi.screen.controls.ControlsScreenTest;
 import dev.ua.ikeepcalm.coi.screen.debug.AppearanceDebugScreen;
-import dev.ua.ikeepcalm.coi.util.CoiLog;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -71,6 +68,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
             casting();
             screens();
             body();
+            new HeldScreensTest(context, this::send, received).run();
             greet();
             new ControlsScreenTest(context, this::send, received).run();
         }
@@ -119,12 +117,7 @@ public class CoiClientGameTest implements FabricClientGameTest {
             bind(0, RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE);
             bind(1, FLARE, "Solar Flare", AbilityInfo.ACTION_LEFT_CLICK);
             AbilityBindings.put(Board.KEYS, 2, AbilityInfo.formatCategory("sun:sun-halo", "Sun Halo · Dawn", "dawn"));
-            for (int i = 0; i < 6; i++) {
-                AbilityInfo info = AbilityRegistry.getAbilityInfo(KEYS.get(i * 3));
-                AbilityBindings.put(Board.WHEEL, i, AbilityInfo.formatStored(info.abilityId(), info.englishName(), AbilityInfo.ACTION_EXECUTE));
-            }
-            AbilityBindings.put(Board.DRAWING, GestureType.CIRCLE.ordinal(), AbilityInfo.formatStored(FLARE, "Solar Flare", AbilityInfo.ACTION_EXECUTE));
-            AbilityBindings.put(Board.DRAWING, GestureType.V.ordinal(), AbilityInfo.formatStored(RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE));
+            AbilityBindings.put(Board.WHEEL, 0, AbilityInfo.formatStored(RADIANCE, "Radiance", AbilityInfo.ACTION_EXECUTE));
         });
 
         send("abilities", "{\"abilities\":[]}");
@@ -161,33 +154,6 @@ public class CoiClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("preview");
         context.setScreen(() -> null);
-
-        received.clear();
-        context.getInput().holdKey(CoiKeyBindings.abilityWheel);
-        context.waitForScreen(AbilityWheelScreen.class);
-        double width = context.computeOnClient(client -> client.getWindow().getScreenWidth());
-        double height = context.computeOnClient(client -> client.getWindow().getScreenHeight());
-        // the top slot, one wheel radius above the centre
-        context.getInput().setCursorPos(width / 2, height / 4);
-        context.waitTicks(10);
-        context.takeScreenshot("wheel");
-        context.getInput().releaseKey(CoiKeyBindings.abilityWheel);
-        context.waitTicks(5);
-        check(RADIANCE.equals(last("use").get("key").getAsString()), "wheel cast");
-
-        context.getInput().holdKey(CoiKeyBindings.gestureCast);
-        context.waitForScreen(GestureScreen.class);
-        context.waitTicks(3);
-        for (int i = 0; i <= 24; i++) {
-            double angle = i * Math.PI / 12 - Math.PI / 2;
-            context.getInput().setCursorPos(width / 2 + Math.cos(angle) * 100, height / 2 + Math.sin(angle) * 100);
-            context.waitTick();
-        }
-        context.runOnClient(client -> CoiLog.LOG.info("gesture cursor {} {} window {} {}", client.mouseHandler.getScaledXPos(client.getWindow()),
-                client.mouseHandler.getScaledYPos(client.getWindow()), client.getWindow().getScreenWidth(), client.getWindow().getScreenHeight()));
-        context.takeScreenshot("gesture");
-        context.getInput().releaseKey(CoiKeyBindings.gestureCast);
-        context.waitTicks(30);
     }
 
     private void body() {

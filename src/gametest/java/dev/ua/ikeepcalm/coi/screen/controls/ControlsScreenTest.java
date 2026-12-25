@@ -1,6 +1,5 @@
 package dev.ua.ikeepcalm.coi.screen.controls;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -11,6 +10,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
+import dev.ua.ikeepcalm.coi.gametest.ScreenTest;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -26,19 +26,13 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-public class ControlsScreenTest {
+public class ControlsScreenTest extends ScreenTest {
 
     private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT;
     private static final int RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
 
-    private final ClientGameTestContext context;
-    private final BiConsumer<String, String> server;
-    private final List<String> received;
-
     public ControlsScreenTest(ClientGameTestContext context, BiConsumer<String, String> server, List<String> received) {
-        this.context = context;
-        this.server = server;
-        this.received = received;
+        super(context, server, received);
     }
 
     public void run() {
@@ -53,7 +47,7 @@ public class ControlsScreenTest {
 
         context.getInput().holdKeyFor(CoiKeyBindings.abilityMenu, 2);
         context.waitForScreen(ControlsScreen.class);
-        shot("empty");
+        shot("controls_empty");
         server.accept("conditions", "{\"pathway\":\"sun\",\"sequence\":5}");
         server.accept("abilities", abilities());
         server.accept("cooldown", "{\"key\":\"sun:circle-of-purification\",\"ticks\":160}");
@@ -73,7 +67,7 @@ public class ControlsScreenTest {
         click(tile("sun:holy-light"), LEFT);
         check(held() && !stored("ability1").startsWith("sun"), "a click picks an ability up and binds nothing");
         point(slot(0));
-        shot("held");
+        shot("controls_held");
         click(slot(0), LEFT);
         check(!held() && stored("ability1").equals("sun:holy-light - Holy Light"), "placed in the first slot");
 
@@ -104,7 +98,7 @@ public class ControlsScreenTest {
         click(slot(1), RIGHT);
         check(stored("ability2").isEmpty(), "a right click empties");
         point(slot(8));
-        shot("unavailable");
+        shot("controls_unavailable");
         click(at(page -> page.removeButton(8)), LEFT);
         check(stored("ability9").isEmpty(), "the small x empties");
 
@@ -119,7 +113,7 @@ public class ControlsScreenTest {
         click(tile("sun:borrowed-spark"), LEFT);
         click(slot(6), LEFT);
         check(held() && stored("ability7").isEmpty(), "a power of this session is refused");
-        shot("temporary");
+        shot("controls_temporary");
         key(InputConstants.KEY_ESCAPE);
     }
 
@@ -143,7 +137,7 @@ public class ControlsScreenTest {
 
     private void keys() {
         click(cap(6), LEFT);
-        shot("press_a_key");
+        shot("controls_press_a_key");
         key(InputConstants.KEY_ESCAPE);
         check(open() && CoiKeyBindings.abilityKey(6).isUnbound(), "Escape leaves the key alone");
         click(cap(6), LEFT);
@@ -155,7 +149,7 @@ public class ControlsScreenTest {
         click(cap(7), LEFT);
         key(InputConstants.KEY_E);
         point(cap(7));
-        shot("clash");
+        shot("controls_clash");
         click(cap(7), LEFT);
         key(InputConstants.KEY_H);
 
@@ -163,7 +157,7 @@ public class ControlsScreenTest {
         check(AbilityBindings.slots(Board.KEYS) == 16 && !widget("More slots").active, "up to sixteen keys");
         context.getInput().scroll(-20);
         point(slot(15));
-        shot("sixteen_keys");
+        shot("controls_sixteen_keys");
         for (int i = 0; i < 6; i++) click(button("Fewer slots"), LEFT);
         check(AbilityBindings.slots(Board.KEYS) == 10, "and back");
     }
@@ -172,7 +166,7 @@ public class ControlsScreenTest {
         click(button("Search abilities..."), LEFT);
         context.getInput().typeChars("cleave");
         context.waitTicks(2);
-        shot("search");
+        shot("controls_search");
         point(tile("sun:cleave-of-purification"));
         key(CoiKeyBindings.abilityKey(1));
         check(stored("ability2").startsWith("sun:cleave"), "after a search the keys bind again");
@@ -206,22 +200,22 @@ public class ControlsScreenTest {
         click(row("sun:spirit-vision"), LEFT);
         server.accept("state", "{\"key\":\"sun:spirit-vision\",\"active\":false,\"refused\":\"Only one sense at a time\"}");
         check(!waiting("sun:spirit-vision") && !info("sun:spirit-vision").active(), "snaps back when refused");
-        shot("refused");
+        shot("controls_refused");
         click(row("sun:calm-mind"), LEFT);
         context.waitTicks(50);
         check(!waiting("sun:calm-mind"), "gives up after two seconds");
         click(row("sun:sun-prayer"), LEFT);
-        shot("locked");
+        shot("controls_locked");
 
         received.clear();
         click(button("All off"), LEFT);
         context.waitTicks(30);
         List<String> uses = received.stream().filter(line -> line.startsWith("use")).toList();
         check(uses.size() == 8 && uses.stream().allMatch(line -> line.contains("\"active\":false")), "all off: " + uses);
-        shot("waiting");
+        shot("controls_waiting");
         context.waitTicks(45);
         context.getInput().scroll(-20);
-        shot("always_on");
+        shot("controls_always_on");
         context.getInput().scroll(20);
         context.waitTick();
         click(row("sun:spirit-vision"), LEFT);
@@ -232,7 +226,7 @@ public class ControlsScreenTest {
         received.clear();
         click(new double[]{960 / 4.0, 135 - 129 + 34 + 20 + 2 * 28 + 12}, LEFT);
         check(ModConfig.getSettings().epilepsyMode && last("hello").get("calm").getAsBoolean(), "calm is told to the server");
-        shot("settings");
+        shot("controls_settings");
         click(button("Reset"), LEFT);
         check(!ModConfig.getSettings().epilepsyMode && !last("hello").get("calm").getAsBoolean(), "reset turns it off again");
         check(ModConfig.getSettings().activeAbilitySlots == 10, "reset leaves the boards alone");
@@ -251,7 +245,7 @@ public class ControlsScreenTest {
         });
         nextSet();
         check(AbilityBindings.set() == 1, "the key goes to the next set");
-        shot("next_set");
+        shot("controls_next_set");
         nextSet();
         nextSet();
         check(AbilityBindings.set() == 0, "and round to the first");
@@ -291,7 +285,7 @@ public class ControlsScreenTest {
     private void photograph(String size) {
         context.setScreen(ControlsScreen::new);
         point(slot(2));
-        shot(size + "_keys");
+        shot("controls_" + size + "_keys");
         for (int tab = 1; tab < 5; tab++) {
             int index = tab;
             context.runOnClient(client -> {
@@ -302,7 +296,7 @@ public class ControlsScreenTest {
             });
             context.waitTicks(2);
             point(tab < 3 ? slot(2) : tab == 3 ? row("sun:justice-halo") : new double[]{-1, -1});
-            shot(size + "_" + List.of("wheel", "drawing", "passives", "settings").get(tab - 1));
+            shot("controls_" + size + "_" + List.of("wheel", "drawing", "passives", "settings").get(tab - 1));
         }
         context.runOnClient(client -> {
             ControlsScreen screen = (ControlsScreen) client.gui.screen();
@@ -312,26 +306,9 @@ public class ControlsScreenTest {
         });
         context.waitTicks(2);
         point(tile("sun:cleave-of-purification"));
-        shot(size + "_wheel_16");
+        shot("controls_" + size + "_wheel_16");
         context.runOnClient(client -> AbilityBindings.resize(Board.WHEEL, 8));
         context.setScreen(() -> null);
-    }
-
-    private void size(int width, int height, int scale) {
-        context.getInput().resizeWindow(width, height);
-        context.runOnClient(client -> client.options.guiScale().set(scale));
-        context.waitTicks(3);
-    }
-
-    private void shot(String name) {
-        context.waitTicks(2);
-        context.takeScreenshot("controls_" + name);
-    }
-
-    private void point(double[] place) {
-        double pixels = context.computeOnClient(client -> client.getWindow().getScreenWidth() / (double) client.getWindow().getGuiScaledWidth());
-        context.getInput().setCursorPos((place[0] + 0.5) * pixels, (place[1] + 0.5) * pixels);
-        context.waitTicks(2);
     }
 
     private void click(double[] place, int button) {
@@ -483,59 +460,5 @@ public class ControlsScreenTest {
         } catch (IOException e) {
             throw new AssertionError(e);
         }
-    }
-
-    private JsonObject last(String channel) {
-        context.waitTicks(4);
-        String frame = received.stream().filter(line -> line.startsWith(channel + " ")).reduce((a, b) -> b)
-                .orElseThrow(() -> new AssertionError("nothing on " + channel + ", got " + received));
-        return JsonParser.parseString(frame.substring(channel.length() + 1)).getAsJsonObject();
-    }
-
-    private static void check(boolean condition, String what) {
-        if (!condition) throw new AssertionError(what);
-    }
-
-    private static final String[] ABILITIES = {
-            "Bard Song|9|active|attack", "Healing Song|9|passive+|support", "Physical Enhancement|9|passive+|defence", "Horror Resistance|9|passive+|support",
-            "Holy Light|8|active|attack", "Holy Oath|8|activated|buffs", "Light and Fire|8|activated+|attack", "Sunlight|8|active|multitype",
-            "Danger Intuition|8|passive+|exploratory", "Light Authority|7|passive+|support", "Holy Light Summoning|7|active|summon", "Holy Water|7|active|craft",
-            "Circle of Purification|7|active|control", "Burning Weapons|7|passive+|attack", "Evil Detection|7|passive+|exploratory",
-            "Cleave of Purification|6|active|attack", "Notary|6|active|analytical", "Flaring Sun|6|active|debuffs", "Justice Halo|6|passive|buffs",
-            "Spirit Vision|6|passive|defence", "Swift Step|6|passive|buffs", "Calm Mind|5|passive|control", "Unshadowed Spear|5|active|attack",
-            "Borrowed Spark|5|active|theft", "Sun Prayer|5|passive|support", "Order Authority|5|always|uncategorized"};
-
-    private static String abilities() {
-        JsonArray entries = new JsonArray();
-        for (String line : ABILITIES) {
-            String[] parts = line.split("\\|");
-            String kind = parts[2].replace("+", "");
-            JsonObject entry = new JsonObject();
-            entry.addProperty("key", "sun:" + parts[0].toLowerCase().replace(' ', '-'));
-            entry.addProperty("name", parts[0]);
-            entry.addProperty("category", parts[3]);
-            entry.addProperty("kind", kind.equals("always") ? "passive" : kind);
-            entry.addProperty("toggleable", kind.equals("passive"));
-            entry.addProperty("active", parts[2].endsWith("+") || kind.equals("always"));
-            entry.addProperty("description", "Calls down the light of the Sun on everything around you and burns whatever hides in the dark.");
-            entry.addProperty("cost", kind.equals("active") ? 120 : 0);
-            entry.addProperty("drainPerSecond", kind.equals("activated") ? 2.5 : 0);
-            entry.addProperty("cooldownSeconds", kind.equals("active") ? 14 : 0);
-            entry.addProperty("pathway", "Sun");
-            entry.addProperty("sequence", Integer.parseInt(parts[1]));
-            entry.addProperty("temporary", parts[0].equals("Borrowed Spark"));
-            boolean locked = parts[0].equals("Sun Prayer") || parts[0].equals("Notary");
-            entry.addProperty("locked", locked);
-            if (locked) entry.addProperty("lockedBy", "Locked by Curse of Silence");
-            if (parts[0].equals("Holy Light Summoning")) {
-                entry.add("castCategories", JsonParser.parseString("[{\"id\":\"pillar\",\"name\":\"Pillar\",\"cooldownSeconds\":14},{\"id\":\"rain\",\"name\":\"Rain\",\"cooldownSeconds\":20}]"));
-                entry.addProperty("selectedCategory", "rain");
-            }
-            if (parts[0].equals("Holy Water")) entry.addProperty("hasLeftClick", true);
-            entries.add(entry);
-        }
-        JsonObject root = new JsonObject();
-        root.add("abilities", entries);
-        return root.toString();
     }
 }

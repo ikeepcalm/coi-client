@@ -1,16 +1,20 @@
 package dev.ua.ikeepcalm.coi.screen.ability;
 
-import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
-import dev.ua.ikeepcalm.coi.ui.EffectPaint;
+import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.screen.ScreenInput;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
+import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.EffectPaint;
+import dev.ua.ikeepcalm.coi.ui.WheelRing;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
+
+import java.util.List;
 
 /**
  * Held open while the wheel key is down: the mouse aims a slot, releasing casts it. Movement
@@ -20,25 +24,21 @@ public class AbilityWheelScreen extends Screen {
 
     private static final long OPEN_MS = 200;
     private static final long SLOT_STAGGER_MS = 22;
+    private static final double DEAD_ZONE = 0.375;
+    private static final int NONE = -1;
+    private static final int LINE = 10;
+
     private final long openTime = System.currentTimeMillis();
-    private int selectedSlot = -1;
-    private int ticksOpen = 0;
+    private int ticksOpen;
+    private int middleX;
+    private int middleY;
+    WheelRing ring;
+    private int aimed = NONE;
+    ModeMenu modes;
+    private Binding mode;
 
     public AbilityWheelScreen() {
-        super(Component.literal("Ability Wheel"));
-    }
-
-    private int wheelRadius() {
-        int base = Math.min(this.width, this.height);
-        return Math.clamp(base * 15L / 100, 60, 140);
-    }
-
-    private int slotRadius() {
-        return Math.max(16, wheelRadius() * 25 / 80);
-    }
-
-    private int innerRadius() {
-        return wheelRadius() * 30 / 80;
+        super(Component.translatable("screen.coi.select_ability"));
     }
 
     private static float easeOutBack(float t) {
@@ -50,8 +50,13 @@ public class AbilityWheelScreen extends Screen {
 
     @Override
     protected void init() {
-        super.init();
         this.minecraft.mouseHandler.releaseMouse();
+        middleX = width / 2;
+        middleY = height / 2;
+        int slots = AbilityBindings.slots(Board.WHEEL);
+        ring = new WheelRing(slots, Math.min(middleY - ModeMenu.OUTSIDE, WheelRing.usualRoom(slots)));
+        modes = null;
+        mode = null;
     }
 
     @Override
@@ -60,14 +65,18 @@ public class AbilityWheelScreen extends Screen {
         ScreenInput.keepMovementKeysAlive(this.minecraft);
 
         if (ticksOpen > 2 && !CoiKeyBindings.isKeyDown(CoiKeyBindings.abilityWheel)) {
-            if (selectedSlot != -1) {
-                String ability = AbilityBindings.get(Board.WHEEL, selectedSlot);
-                if (ability != null) {
-                    CoiKeyBindings.useAbility(ability);
-                }
-            }
+            Binding chosen = chosen();
+            if (chosen != null) CoiKeyBindings.useAbility(chosen.stored());
             this.onClose();
         }
+    }
+
+    private Binding chosen() {
+        return mode != null ? mode : aimed == NONE ? null : bound(aimed);
+    }
+
+    private static Binding bound(int slot) {
+        return Binding.of(AbilityBindings.get(Board.WHEEL, slot));
     }
 
     @Override
@@ -77,100 +86,73 @@ public class AbilityWheelScreen extends Screen {
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
-        int mouseX = graphics.mouseX();
-        int mouseY = graphics.mouseY();
         super.extractRenderState(graphics);
-
-        int centerX = this.width / 2;
-        int centerY = this.height / 2;
-        int wheelSize = AbilityBindings.slots(Board.WHEEL);
+        aim(graphics.mouseX(), graphics.mouseY());
 
         long elapsed = System.currentTimeMillis() - openTime;
-        float openP = EffectPaint.clamp(elapsed / (float) OPEN_MS, 0f, 1f);
-
-        // vanilla Screen already blurs its stratum; just fade in the dim layer
-        graphics.fill(0, 0, this.width, this.height, (int) (0x80 * openP) << 24);
-
-        double dx = mouseX - centerX;
-        double dy = mouseY - centerY;
-        double distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance > innerRadius()) {
-            double rawAngle = Math.toDegrees(Math.atan2(dy, dx)) + 90;
-            if (rawAngle < 0) rawAngle += 360;
-            double step = 360.0 / wheelSize;
-            selectedSlot = (int) ((rawAngle + step / 2) % 360 / step);
-        } else {
-            selectedSlot = -1;
+        for (int slot = 0; slot < ring.slots(); slot++) {
+            float grown = easeOutBack(EffectPaint.clamp((elapsed - slot * SLOT_STAGGER_MS) / (float) OPEN_MS, 0f, 1f));
+            if (grown > 0) drawSlot(graphics, slot, grown);
         }
-
-        renderSlots(graphics, centerX, centerY, wheelSize, elapsed);
-        renderSelectedAbilityName(graphics, centerX, centerY, openP);
-
-        graphics.fill(mouseX - 2, mouseY - 2, mouseX + 2, mouseY + 2, 0xFFFFFFFF);
+        if (modes != null) modes.draw(graphics, font, chosen());
+        drawName(graphics, EffectPaint.clamp(elapsed / (float) OPEN_MS, 0f, 1f));
     }
 
-    private void renderSlots(GuiGraphicsExtractor graphics, int centerX, int centerY, int wheelSize, long elapsed) {
-        for (int i = 0; i < wheelSize; i++) {
-            float slotP = EffectPaint.clamp((elapsed - i * SLOT_STAGGER_MS) / (float) OPEN_MS, 0f, 1f);
-            if (slotP <= 0f) continue;
-            float ease = easeOutBack(slotP);
+    private void aim(int mouseX, int mouseY) {
+        mode = modes == null ? null : modes.at(mouseX, mouseY);
+        if (mode != null) return;
+        int x = mouseX - middleX;
+        int y = mouseY - middleY;
+        double distance = Math.hypot(x, y);
+        // open modes hold on a little longer, or they would flicker while the mouse rests on the plate
+        boolean past = distance > ring.radius() - (modes == null ? 0 : ring.plate() / 4);
+        int plate = ring.plateAt(x, y);
+        if (plate != NONE) aimed = plate;
+        else if (distance <= ring.radius() * DEAD_ZONE) aimed = NONE;
+        else if (!past || modes == null || !modes.isNear(mouseX, mouseY)) aimed = ring.slotTowards(x, y);
 
-            double angle = Math.toRadians(i * (360.0 / wheelSize) - 90);
-            int x = centerX + (int) (Math.cos(angle) * wheelRadius() * ease);
-            int y = centerY + (int) (Math.sin(angle) * wheelRadius() * ease);
-
-            boolean isSelected = i == selectedSlot;
-            String abilityIdWithName = AbilityBindings.get(Board.WHEEL, i);
-            int pathway = abilityIdWithName != null
-                    ? AbilityInfo.pathwayColor(AbilityInfo.extractId(abilityIdWithName)) & 0xFFFFFF
-                    : 0x777777;
-
-            int r = Math.round(slotRadius() * (isSelected ? 1.15f : 1f) * (0.75f + 0.25f * ease));
-            int alpha = (int) (255 * slotP);
-
-            int bgColor = isSelected
-                    ? EffectPaint.argb(pathway, (int) (alpha * 0.45f))
-                    : EffectPaint.argb(0x000000, alpha / 2);
-            int borderColor = isSelected
-                    ? EffectPaint.argb(pathway, alpha)
-                    : EffectPaint.argb(0xFFFFFF, alpha * 2 / 3);
-
-            graphics.fill(x - r, y - r, x + r, y + r, bgColor);
-            graphics.outline(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2, borderColor);
-
-            if (isSelected) {
-                float pulse = 0.5f + 0.5f * (float) Math.sin(elapsed * 0.012);
-                graphics.outline(x - r - 3, y - r - 3, r * 2 + 6, r * 2 + 6,
-                        EffectPaint.argb(pathway, (int) (100 * pulse)));
-                graphics.outline(x - r - 5, y - r - 5, r * 2 + 10, r * 2 + 10,
-                        EffectPaint.argb(pathway, (int) (45 * pulse)));
-            }
-
-            if (abilityIdWithName != null) {
-                int iconSize = r * 2 - 10;
-                AbilityIcons.draw(graphics, abilityIdWithName, x - iconSize / 2, y - iconSize / 2, iconSize, alpha);
-            } else if (alpha >= 8) {
-                graphics.centeredText(this.font, Component.literal("+"), x, y - 4, EffectPaint.argb(0x555555, alpha));
-            }
-        }
+        if (!past) modes = null;
+        else if (modes == null || modes.slot() != aimed) modes = modesOf(aimed);
     }
 
-    private void renderSelectedAbilityName(GuiGraphicsExtractor graphics, int centerX, int centerY, float openP) {
-        int alpha = (int) (255 * openP);
+    private ModeMenu modesOf(int slot) {
+        Binding bound = bound(slot);
+        return bound != null && bound.hasModes() ? new ModeMenu(font, bound, ring, slot, width, height) : null;
+    }
+
+    private void drawSlot(GuiGraphicsExtractor graphics, int slot, float grown) {
+        Binding bound = slot == aimed ? chosen() : bound(slot);
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(middleX + ring.x(slot) * grown, middleY + ring.y(slot) * grown);
+        pose.scale(grown);
+        AbilityIcons.drawPlate(graphics, font, bound, slot == aimed, 0, 0, ring.plate());
+        if (bound != null && bound.hasModes() && (modes == null || slot != aimed)) {
+            BookArt.sign(graphics, "modes", 0, ring.plate() / 2 - 6);
+        }
+        pose.popMatrix();
+    }
+
+    private void drawName(GuiGraphicsExtractor graphics, float opened) {
+        int alpha = (int) (255 * opened);
         if (alpha < 8) return;
+        Binding chosen = chosen();
+        Component name = aimed == NONE ? title
+                : chosen == null ? Component.translatable("screen.coi.empty_slot") : Component.literal(chosen.name());
+        int foot = middleY + 7;
+        int room = 2 * ring.radius() - ring.plate() - 20;
+        List<String> names = BookArt.wrap(font, name.getString(), room, 2);
+        drawLines(graphics, names, foot - names.size() * LINE, EffectPaint.argb(chosen == null ? BookArt.CREAM : BookArt.GOLD, alpha));
+        if (chosen == null) return;
+        boolean locked = chosen.isAvailable() && chosen.isShut();
+        Component detail = locked ? chosen.info().lockReason() : chosen.detail();
+        drawLines(graphics, BookArt.wrap(font, detail.getString(), room, 2), foot + 2,
+                EffectPaint.argb(locked ? BookArt.WARNING : BookArt.CREAM, alpha));
+    }
 
-        if (selectedSlot != -1) {
-            String abilityIdWithName = AbilityBindings.get(Board.WHEEL, selectedSlot);
-            if (abilityIdWithName != null) {
-                String name = AbilityInfo.extractDisplayName(abilityIdWithName);
-                int pathway = AbilityInfo.pathwayColor(AbilityInfo.extractId(abilityIdWithName)) & 0xFFFFFF;
-                graphics.centeredText(this.font, Component.literal(name), centerX, centerY - 10, EffectPaint.argb(pathway, alpha));
-            } else {
-                graphics.centeredText(this.font, Component.translatable("screen.coi.empty_slot"), centerX, centerY - 10, EffectPaint.argb(0xAAAAAA, alpha));
-            }
-        } else {
-            graphics.centeredText(this.font, Component.translatable("screen.coi.select_ability"), centerX, centerY - 10, EffectPaint.argb(0xFFFFFF, alpha));
+    private void drawLines(GuiGraphicsExtractor graphics, List<String> lines, int y, int color) {
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.centeredText(font, lines.get(i), middleX, y + i * LINE, color);
         }
     }
 }

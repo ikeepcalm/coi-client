@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -40,6 +41,12 @@ public class BookArt {
         int width = width(name);
         int height = contents(name).height();
         sprite(graphics, name, middleX - width / 2, middleY - height / 2, width, height);
+    }
+
+    public static void choice(GuiGraphicsExtractor graphics, Font font, String text, ScreenRectangle place, boolean chosen, boolean hovered) {
+        String sprite = (chosen ? "button_green" : "button") + (hovered ? "_hover" : "");
+        sprite(graphics, sprite, place.left(), place.top(), place.width(), place.height());
+        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + (place.height() - 8) / 2, CREAM);
     }
 
     public static int width(String name) {

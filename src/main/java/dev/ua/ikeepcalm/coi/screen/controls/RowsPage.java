@@ -3,15 +3,10 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
-import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
-import dev.ua.ikeepcalm.coi.ui.BookArt;
+import dev.ua.ikeepcalm.coi.ui.BindingRow;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-
-import java.util.ArrayList;
-import java.util.List;
 
 abstract class RowsPage extends BoardPage {
 
@@ -19,7 +14,6 @@ abstract class RowsPage extends BoardPage {
     private static final int NARROWEST_COLUMN = 90;
     private static final int TALLEST_STRIDE = 40;
     private static final int SHORTEST_STRIDE = 24;
-    private static final int INSET = 3;
 
     private final ScrollArea rows = new ScrollArea();
     private final int emblemWidth;
@@ -89,37 +83,11 @@ abstract class RowsPage extends BoardPage {
     private void drawRow(GuiGraphicsExtractor graphics, int slot, boolean hovered, int mouseX, int mouseY) {
         ScreenRectangle row = row(slot);
         Binding bound = bound(slot);
-        boolean shut = bound != null && !bound.isAvailable();
-        BookArt.sprite(graphics, hovered ? "row_hover" : shut ? "row_shut" : "row", row.left(), row.top(), row.width(), row.height());
-
-        int tileX = row.left() + INSET + emblemWidth + GAP;
-        int tileY = row.top() + (row.height() - TILE) / 2;
-        String tile = bound != null ? "tile" : hovered && screen.held != null ? "tile_held" : "tile_empty";
-        BookArt.sprite(graphics, tile, tileX, tileY, TILE, TILE);
-        if (bound != null) AbilityIcons.draw(graphics, font, bound, tileX + 2, tileY + 2, 16);
-
-        drawName(graphics, bound, row, tileX + TILE + INSET, hovered);
+        boolean placing = hovered && screen.held != null;
+        boolean removable = hovered && !placing && bound != null;
+        BindingRow.draw(graphics, font, bound, row, emblemWidth, hovered, placing ? "tile_held" : "tile_empty", removable ? 9 : 0);
         if (hovered) drawRemoveButton(graphics, slot);
         drawEmblem(graphics, slot, row, mouseX, mouseY);
-    }
-
-    private void drawName(GuiGraphicsExtractor graphics, Binding bound, ScreenRectangle row, int textX, boolean hovered) {
-        int textWidth = row.right() - INSET + 1 - textX;
-        int inside = row.height() - 2;
-        int room = Math.min(3, inside / 8);
-        String detail = bound == null ? Component.translatable("screen.coi.empty_slot").getString() : bound.detail().getString();
-        List<String> lines = new ArrayList<>();
-        if (bound != null) lines.addAll(BookArt.wrap(font, bound.name(), textWidth, detail.isEmpty() ? room : room - 1));
-        int names = lines.size();
-        if (!detail.isEmpty()) lines.add(BookArt.cut(font, detail, textWidth));
-
-        int pitch = Math.min(10, inside / lines.size());
-        int textY = row.top() + (row.height() - lines.size() * pitch) / 2 + 1;
-        for (int i = 0; i < lines.size(); i++) {
-            boolean underRemove = i == 0 && hovered && bound != null && screen.held == null;
-            String line = underRemove ? BookArt.cut(font, lines.getFirst(), textWidth - 9) : lines.get(i);
-            graphics.text(font, line, textX, textY + i * pitch, bound == null ? BookArt.BLANK : i < names ? BookArt.INK : BookArt.FADED, false);
-        }
     }
 
     @Override

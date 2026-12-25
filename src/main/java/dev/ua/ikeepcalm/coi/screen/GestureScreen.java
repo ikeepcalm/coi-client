@@ -5,17 +5,21 @@ import com.mojang.blaze3d.platform.Window;
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
+import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
+import dev.ua.ikeepcalm.coi.ui.BindingRow;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureRecognizer.StrokePoint;
 import dev.ua.ikeepcalm.coi.domain.gesture.GestureType;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -33,6 +37,10 @@ public class GestureScreen extends Screen {
      * crammed into the bottom half.
      */
     private static final float START_Y_FRACTION = 0.30f;
+
+    private static final int WIDEST_ROW = 170;
+    private static final int ROW_STRIDE = 32;
+    private static final int ROW_MARGIN = 6;
 
     private enum Phase {DRAWING, SUCCESS, FAIL}
 
@@ -92,17 +100,21 @@ public class GestureScreen extends Screen {
             return;
         }
 
-        String ability = AbilityBindings.get(Board.DRAWING, type.ordinal());
+        Binding ability = bound(type);
         if (ability == null) {
             fail(Component.translatable("screen.coi.gesture_unbound", type.displayName()));
             return;
         }
+        if (!ability.isAvailable()) {
+            fail(Component.translatable("screen.coi.unavailable_long"));
+            return;
+        }
 
-        CoiKeyBindings.useAbility(ability);
+        CoiKeyBindings.useAbility(ability.stored());
         phase = Phase.SUCCESS;
         resultTime = System.currentTimeMillis();
-        resultColor = AbilityInfo.pathwayColor(AbilityInfo.extractId(ability)) & 0xFFFFFF;
-        resultText = Component.literal(AbilityInfo.extractDisplayName(ability));
+        resultColor = AbilityInfo.pathwayColor(ability.abilityId()) & 0xFFFFFF;
+        resultText = Component.literal(AbilityInfo.extractDisplayName(ability.stored()));
     }
 
     private void fail(Component message) {
@@ -136,13 +148,13 @@ public class GestureScreen extends Screen {
 
         if (phase == Phase.DRAWING) {
             capturePoint(mouseX, mouseY);
+            renderBoundShapes(graphics, openP);
         }
 
         renderTrail(graphics, fade, now);
         renderTexts(graphics, openP, fade);
 
         if (phase == Phase.DRAWING) {
-            renderLegend(graphics, openP);
             graphics.fill(mouseX - 2, mouseY - 2, mouseX + 2, mouseY + 2, 0xFFFFFFFF);
         }
     }
@@ -212,55 +224,25 @@ public class GestureScreen extends Screen {
         }
     }
 
-    /**
-     * Centred entries, wrapped into as many rows as the bound shapes need and stacked upwards.
-     */
-    private void renderLegend(GuiGraphicsExtractor graphics, float openP) {
-        int previewSize = 12;
-        int gap = 18;
-        int rowStride = 16;
-        int maxRowWidth = this.width - 40;
-
-        List<GestureType> bound = new ArrayList<>();
-        List<Integer> widths = new ArrayList<>();
-        for (GestureType type : GestureType.values()) {
-            String ability = AbilityBindings.get(Board.DRAWING, type.ordinal());
-            if (ability == null) continue;
-            bound.add(type);
-            widths.add(previewSize + 5 + this.font.width(AbilityInfo.extractDisplayName(ability)));
-        }
+    /** The bound shapes down the left side; they slide in, and the ink is drawn over them. */
+    private void renderBoundShapes(GuiGraphicsExtractor graphics, float openP) {
+        List<GestureType> bound = Arrays.stream(GestureType.values()).filter(type -> bound(type) != null).toList();
         if (bound.isEmpty()) return;
-
-        int shapeAlpha = (int) (140 * openP);
-        int textAlpha = (int) (170 * openP);
-        if (textAlpha < 8) return;
-
-        List<int[]> rows = new ArrayList<>();
-        int start = 0;
-        int rowWidth = 0;
-        for (int i = 0; i < bound.size(); i++) {
-            int entry = widths.get(i) + (i > start ? gap : 0);
-            if (i > start && rowWidth + entry > maxRowWidth) {
-                rows.add(new int[]{start, i, rowWidth});
-                start = i;
-                rowWidth = widths.get(i);
-            } else {
-                rowWidth += entry;
-            }
+        int widest = bound.stream().mapToInt(type -> BindingRow.width(this.font, bound(type), GestureType.PAPER)).max().orElse(0);
+        int beforeHint = this.width / 2 - this.font.width(this.title) / 2 - 2 * ROW_MARGIN;
+        int rowWidth = Math.min(widest, Math.min(WIDEST_ROW, beforeHint));
+        int stride = Math.min(ROW_STRIDE, (this.height - 2 * ROW_MARGIN) / bound.size());
+        int x = Math.round(ROW_MARGIN - (1 - openP) * (ROW_MARGIN + rowWidth));
+        int y = (this.height - bound.size() * stride) / 2;
+        for (GestureType type : bound) {
+            ScreenRectangle row = new ScreenRectangle(x, y, rowWidth, stride - 2);
+            BindingRow.draw(graphics, this.font, bound(type), row, GestureType.PAPER, false, "tile_empty", 0);
+            type.drawOnPaper(graphics, x + 3, y + (row.height() - GestureType.PAPER) / 2);
+            y += stride;
         }
-        rows.add(new int[]{start, bound.size(), rowWidth});
+    }
 
-        int y = this.height - 36 - (rows.size() - 1) * rowStride;
-        for (int[] row : rows) {
-            int x = this.width / 2 - row[2] / 2;
-            for (int i = row[0]; i < row[1]; i++) {
-                GestureType type = bound.get(i);
-                String name = AbilityInfo.extractDisplayName(AbilityBindings.get(Board.DRAWING, type.ordinal()));
-                type.drawPreview(graphics, x, y, previewSize, EffectPaint.argb(0xFFFFFF, shapeAlpha));
-                graphics.text(this.font, name, x + previewSize + 5, y + 2, EffectPaint.argb(0xAAAAAA, textAlpha));
-                x += widths.get(i) + gap;
-            }
-            y += rowStride;
-        }
+    private static Binding bound(GestureType type) {
+        return Binding.of(AbilityBindings.get(Board.DRAWING, type.ordinal()));
     }
 }

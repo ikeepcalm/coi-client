@@ -47,7 +47,6 @@
   "title.coi.splash.5": "Sequence 9: Minecrafter!",
   "title.coi.splash.6": "The era of steam and machinery!",
   "screen.coi.old_bindings_reset": "Your old ability bindings no longer match the server, so they were cleared. Bind your abilities again. A copy is in config/%s",
-  "screen.coi.category_unavailable": "This casting mode isn't available on this server.",
   "screen.coi.tab_keys": "Keys",
   "screen.coi.tab_wheel": "Wheel",
   "screen.coi.tab_drawing": "Drawing",

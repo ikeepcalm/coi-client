@@ -2,11 +2,9 @@ package dev.ua.ikeepcalm.coi.input;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityCategories;
-import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
-import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
+import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.ServerCapabilities;
 import dev.ua.ikeepcalm.coi.network.payload.JsonPayload;
@@ -132,23 +130,19 @@ public class CoiKeyBindings {
         if (stored == null || player == null || player.isDeadOrDying()
                 || !ClientPlayNetworking.canSend(CoiNetworking.USE)) return;
 
-        String key = AbilityInfo.extractId(stored);
-        String category = AbilityInfo.extractCategory(stored);
-        JsonObject use = new JsonObject();
-        use.addProperty("key", key);
-        if (!category.isEmpty()) {
-            if (!ServerCapabilities.has("ability_categories") || AbilityCategories.find(key, category) == null) {
-                player.sendOverlayMessage(Component.translatable("screen.coi.category_unavailable"));
-                return;
-            }
-            use.addProperty("category", category);
-        } else if (AbilityInfo.ACTION_LEFT_CLICK.equals(AbilityInfo.extractAction(stored))) {
-            use.addProperty("action", "left");
-        } else {
-            // A passive is asked for the state wanted, so a repeated packet cannot flip it back
-            AbilityInfo info = AbilityRegistry.getAbilityInfo(key);
-            if (info != null && info.isPassive()) use.addProperty("active", !info.active());
+        Binding binding = new Binding(stored);
+        String category = binding.category();
+        // the server would drop either without a word
+        if (!binding.isAvailable() || !category.isEmpty() && !ServerCapabilities.has("ability_categories")) {
+            player.sendOverlayMessage(Component.translatable("screen.coi.unavailable_long"));
+            return;
         }
+        JsonObject use = new JsonObject();
+        use.addProperty("key", binding.abilityId());
+        if (!category.isEmpty()) use.addProperty("category", category);
+        else if (binding.leftClick()) use.addProperty("action", "left");
+        // A passive is asked for the state wanted, so a repeated packet cannot flip it back
+        else if (binding.info().isPassive()) use.addProperty("active", !binding.info().active());
         ClientPlayNetworking.send(new JsonPayload(CoiNetworking.USE, use.toString()));
     }
 

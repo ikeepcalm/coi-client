@@ -1,7 +1,6 @@
 package dev.ua.ikeepcalm.coi.ui;
 
 import dev.ua.ikeepcalm.coi.domain.ability.model.AbilityInfo;
-import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -41,10 +40,8 @@ public class AbilityIcons {
     /** The icon, grey while it cannot be cast. */
     public static void draw(GuiGraphicsExtractor graphics, Binding binding, int x, int y, int size) {
         AbilityInfo info = binding.info();
-        if (info == null || !drawItemModel(graphics, info.icon(), x, y, size)) {
-            drawCategoryIcon(graphics, info, x, y, size, 255);
-        }
-        if (!binding.isAvailable() || info.isUnavailable()) graphics.fill(x, y, x + size, y + size, SHUT_VEIL);
+        if (info == null || !drawItemModel(graphics, info.icon(), x, y, size)) drawCategoryIcon(graphics, info, x, y, size);
+        if (binding.isShut()) graphics.fill(x, y, x + size, y + size, SHUT_VEIL);
     }
 
     /** The icon with everything the server says about it: locked, on, cooling down. */
@@ -62,20 +59,18 @@ public class AbilityIcons {
         if (info.active()) BookArt.sign(graphics, "lamp", x + size + 1, y);
     }
 
+    /** A slot of the wheel, drawn around its middle. */
+    public static void drawPlate(GuiGraphicsExtractor graphics, Font font, Binding bound, boolean hovered, int x, int y, int size) {
+        String sprite = hovered ? "slot_round_hover" : bound == null ? "slot_round_empty" : bound.isShut() ? "slot_round_shut" : "slot_round";
+        BookArt.sprite(graphics, sprite, x - size / 2, y - size / 2, size, size);
+        int icon = size < 36 ? 16 : 24;
+        if (bound != null) draw(graphics, font, bound, x - icon / 2, y - icon / 2, icon);
+    }
+
     private static Component shortTime(long millis) {
         long seconds = (millis + 999) / 1000;
         return seconds < 100 ? Component.literal(Long.toString(seconds))
                 : Component.translatable("screen.coi.minutes_short", (seconds + 59) / 60);
-    }
-
-    public static void draw(GuiGraphicsExtractor graphics, String abilityIdWithName, int x, int y, int size, int alpha) {
-        String id = AbilityInfo.extractId(abilityIdWithName);
-        AbilityInfo info = AbilityRegistry.getAbilityInfo(id);
-
-        graphics.fill(x, y, x + size, y + size, EffectPaint.argb(AbilityInfo.pathwayColor(id), alpha / 2));
-
-        if (info != null && drawItemModel(graphics, info.icon(), x, y, size)) return;
-        drawCategoryIcon(graphics, info, x, y, size, alpha);
     }
 
     /** @return false when the pack defining the model is not loaded */
@@ -97,12 +92,10 @@ public class AbilityIcons {
         return true;
     }
 
-    private static void drawCategoryIcon(GuiGraphicsExtractor graphics, AbilityInfo info,
-                                         int x, int y, int size, int alpha) {
+    private static void drawCategoryIcon(GuiGraphicsExtractor graphics, AbilityInfo info, int x, int y, int size) {
         Identifier texture = Identifier.fromNamespaceAndPath("coi-client",
                 "textures/icons/" + category(info) + "/" + AbilityInfo.tierOf(info == null ? -1 : info.sequence()) + ".png");
-        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, size, size, size, size,
-                EffectPaint.argb(0xFFFFFF, alpha));
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, size, size, size, size);
     }
 
     public static String category(AbilityInfo info) {

@@ -47,7 +47,6 @@
   "title.coi.splash.5": "Послідовність 9: Майнкрафтер!",
   "title.coi.splash.6": "Епоха пари та машин!",
   "screen.coi.old_bindings_reset": "Старі прив’язки здібностей більше не збігаються з сервером, тому їх очищено. Прив’яжіть здібності знову. Копія збережена в config/%s",
-  "screen.coi.category_unavailable": "Цей режим застосування недоступний на сервері.",
   "screen.coi.tab_keys": "Клавіші",
   "screen.coi.tab_wheel": "Колесо",
   "screen.coi.tab_drawing": "Малюнки",

@@ -1,5 +1,6 @@
 package dev.ua.ikeepcalm.coi.domain.gesture;
 
+import dev.ua.ikeepcalm.coi.ui.BookArt;
 import dev.ua.ikeepcalm.coi.ui.EffectPaint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,9 @@ public enum GestureType {
             {0f, 0f}, {0.5f, 0.067f}, {0.866f, 0.25f}, {1f, 0.5f},
             {0.866f, 0.75f}, {0.5f, 0.933f}, {0f, 1f}
     });
+
+    public static final int PAPER = 22;
+    private static final int SHAPE = 12;
 
     private final String id;
     private final float[][] preview;
@@ -91,19 +95,15 @@ public enum GestureType {
         return variants;
     }
 
-    /**
-     * Scaled into a size×size box.
-     */
-    public void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int size, int color) {
-        drawPreview(graphics, x, y, size, color, 1);
-    }
-
-    public void drawPreview(GuiGraphicsExtractor graphics, int x, int y, int size, int color, int thickness) {
+    /** On a small sheet of {@link #PAPER} pixels. */
+    public void drawOnPaper(GuiGraphicsExtractor graphics, int x, int y) {
+        BookArt.sprite(graphics, "paper", x, y, PAPER, PAPER);
+        int margin = (PAPER - SHAPE) / 2;
         for (int i = 1; i < preview.length; i++) {
             EffectPaint.line(graphics,
-                    x + preview[i - 1][0] * size, y + preview[i - 1][1] * size,
-                    x + preview[i][0] * size, y + preview[i][1] * size,
-                    color, thickness);
+                    x + margin + preview[i - 1][0] * SHAPE, y + margin + preview[i - 1][1] * SHAPE,
+                    x + margin + preview[i][0] * SHAPE, y + margin + preview[i][1] * SHAPE,
+                    BookArt.INK, 2);
         }
     }
 }

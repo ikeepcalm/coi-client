@@ -8,6 +8,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.domain.ability.service.HeldBinding;
 import dev.ua.ikeepcalm.coi.ui.AbilityIcons;
+import dev.ua.ikeepcalm.coi.ui.BindingRow;
 import dev.ua.ikeepcalm.coi.ui.BookArt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,7 +26,7 @@ import java.util.stream.Collectors;
 
 abstract class BoardPage extends Page {
 
-    static final int TILE = 20;
+    static final int TILE = BindingRow.TILE;
     private static final int TILE_STRIDE = 22;
     private static final int GROUP_HEAD = 10;
     private static final int GROUP_GAP = 2;
@@ -197,9 +198,7 @@ abstract class BoardPage extends Page {
         boolean hovered = shelf.contains(mouseX, mouseY) && contains(tileX, tileY, TILE, TILE, mouseX, mouseY);
         BookArt.sprite(graphics, held ? "tile_held" : hovered ? "tile_hover" : "tile", tileX, tileY, TILE, TILE);
         AbilityIcons.draw(graphics, font, tile, tileX + 2, tileY + 2, 16);
-        if (!info.isUnavailable() && Binding.choices(info).size() > 1) {
-            BookArt.sign(graphics, "modes", tileX + TILE - 6, tileY + TILE - 2);
-        }
+        if (tile.hasModes()) BookArt.sign(graphics, "modes", tileX + TILE - 6, tileY + TILE - 2);
         Integer slot = boundAt.get(info.abilityId());
         if (slot != null) drawBoundMark(graphics, slot, tileX, tileY);
     }
@@ -236,26 +235,19 @@ abstract class BoardPage extends Page {
         int choiceX = x + PAD;
         for (; next < all.size(); next++) {
             Binding choice = all.get(next);
-            Component label = choice.category().isEmpty() && !choice.leftClick()
-                    ? Component.translatable("screen.coi.mode_current") : choice.detail();
-            String text = BookArt.cut(font, label.getString(), LONGEST_CHOICE);
+            String text = BookArt.cut(font, choice.label().getString(), LONGEST_CHOICE);
             int choiceWidth = font.width(text) + 12;
             boolean last = next == all.size() - 1 && firstChoice == 0;
             if (choiceX + choiceWidth > right - (last ? 0 : moreWidth) && choiceX > x + PAD) break;
-            drawChoice(graphics, text, new ScreenRectangle(choiceX, choiceY, choiceWidth, CHOICE_HEIGHT), choice.equals(subject), mouseX, mouseY);
-            choices.put(new ScreenRectangle(choiceX, choiceY, choiceWidth, CHOICE_HEIGHT), choice);
+            ScreenRectangle place = new ScreenRectangle(choiceX, choiceY, choiceWidth, CHOICE_HEIGHT);
+            BookArt.choice(graphics, font, text, place, choice.equals(subject), place.containsPoint(mouseX, mouseY));
+            choices.put(place, choice);
             choiceX += choiceWidth + 3;
         }
         nextChoice = next == all.size() ? 0 : next;
         if (nextChoice == firstChoice) return;
         moreChoices = new ScreenRectangle(right - moreWidth, choiceY, moreWidth, CHOICE_HEIGHT);
-        drawChoice(graphics, ">", moreChoices, false, mouseX, mouseY);
-    }
-
-    private void drawChoice(GuiGraphicsExtractor graphics, String text, ScreenRectangle place, boolean chosen, int mouseX, int mouseY) {
-        String sprite = (chosen ? "button_green" : "button") + (place.containsPoint(mouseX, mouseY) ? "_hover" : "");
-        BookArt.sprite(graphics, sprite, place.left(), place.top(), place.width(), place.height());
-        graphics.text(font, text, place.left() + (place.width() - font.width(text) + 1) / 2, place.top() + 3, BookArt.CREAM);
+        BookArt.choice(graphics, font, ">", moreChoices, false, moreChoices.containsPoint(mouseX, mouseY));
     }
 
     private Binding tileAt(double mouseX, double mouseY) {

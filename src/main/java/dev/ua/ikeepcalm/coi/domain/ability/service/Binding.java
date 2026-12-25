@@ -67,11 +67,31 @@ public class Binding {
         return info() != null && (category.isEmpty() || AbilityCategories.find(abilityId, category) != null);
     }
 
+    /** Not available, or locked by the server. */
+    public boolean isShut() {
+        return !isAvailable() || info().isUnavailable();
+    }
+
+    /** Casts in whatever mode the server has selected. */
+    private boolean isPlain() {
+        return category.isEmpty() && !leftClick;
+    }
+
+    /** Whether there is more than one way to cast it now and none of them is fixed. */
+    public boolean hasModes() {
+        return isPlain() && !isShut() && (info().hasLeftClick() || !AbilityCategories.get(abilityId).isEmpty());
+    }
+
+    /** What it is called among its {@link #choices}. */
+    public Component label() {
+        return isPlain() ? Component.translatable("screen.coi.mode_current") : detail();
+    }
+
     public String name() {
         AbilityInfo info = info();
         if (info != null) return info.localizedName();
         String remembered = AbilityInfo.extractDisplayName(stored);
-        int mode = category.isEmpty() && !leftClick ? -1 : remembered.lastIndexOf(MODE_SEPARATOR);
+        int mode = isPlain() ? -1 : remembered.lastIndexOf(MODE_SEPARATOR);
         return mode < 0 ? remembered : remembered.substring(0, mode);
     }
 
