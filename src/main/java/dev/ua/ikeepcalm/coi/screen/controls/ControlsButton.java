@@ -16,7 +16,7 @@ import java.util.List;
 
 @Setter
 @Accessors(fluent = true)
-class ControlsButton extends AbstractButton {
+public class ControlsButton extends AbstractButton {
 
     static final int GAP = 4;
     private static final int DULL = 0xA014111C;
@@ -28,7 +28,7 @@ class ControlsButton extends AbstractButton {
     private boolean green;
     private Component tip;
 
-    ControlsButton(int x, int y, int width, int height, Component label, Runnable onPress) {
+    public ControlsButton(int x, int y, int width, int height, Component label, Runnable onPress) {
         super(x, y, width, height, label);
         this.onPress = onPress;
     }

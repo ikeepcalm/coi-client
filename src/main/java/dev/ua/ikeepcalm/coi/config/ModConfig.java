@@ -3,6 +3,7 @@ package dev.ua.ikeepcalm.coi.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
+import dev.ua.ikeepcalm.coi.hud.KeyHud;
 import dev.ua.ikeepcalm.coi.util.CoiLog;
 import dev.ua.ikeepcalm.coi.util.ConfigFiles;
 import net.fabricmc.loader.api.FabricLoader;
@@ -10,6 +11,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * The mod's preferences. The file is still {@code coi_hud.json} and the {@link Settings} field
@@ -33,6 +36,9 @@ public class ModConfig {
         if (loaded == null) return;
         loaded.wheelSlots = Math.clamp(loaded.wheelSlots, Board.WHEEL.fewest(), Board.WHEEL.most());
         loaded.activeAbilitySlots = Math.clamp(loaded.activeAbilitySlots, Board.KEYS.fewest(), Board.KEYS.most());
+        loaded.keysScale = Math.clamp(loaded.keysScale, KeyHud.SMALLEST, KeyHud.LARGEST);
+        if (loaded.keysAlone == null) loaded.keysAlone = new HashMap<>();
+        loaded.keysAlone.values().removeIf(place -> place == null || place.length != 2);
         settings = loaded;
     }
 
@@ -51,6 +57,13 @@ public class ModConfig {
     public static class Settings {
         public int wheelSlots = 8;
         public int activeAbilitySlots = 6;
+        public boolean showAbilityHud = true;
+        /** Where the ability keys stand, 0 to 1 across the free room of the screen. */
+        public double keysX = 1;
+        public double keysY = 1;
+        public float keysScale = 1;
+        /** Slots the player took out of the block, each with its own x and y. */
+        public Map<Integer, double[]> keysAlone = new HashMap<>();
         public boolean epilepsyMode = false;
         /** The title screen haunting. */
         public boolean enableHallucinations = true;

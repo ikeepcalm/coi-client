@@ -2,9 +2,11 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 
 import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.config.ModConfig.Settings;
+import dev.ua.ikeepcalm.coi.hud.KeyHudScreen;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -18,11 +20,13 @@ import java.util.function.Predicate;
 class SettingsPage extends Page {
 
     private static final int HEAD = 20;
-    private static final int GAP = 2;
-    private static final int TALLEST_STRIDE = 28;
-    private static final int RESET_HEIGHT = 20;
+    private static final int GAP = 5;
+    private static final int TALLEST_STRIDE = 33;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int BUTTON_GAP = 8;
 
     private static final List<Option> OPTIONS = List.of(
+            new Option("screen.coi.setting_key_hud", settings -> settings.showAbilityHud, (settings, on) -> settings.showAbilityHud = on),
             new Option("screen.coi.setting_title_screen", settings -> settings.coiTitleScreen, (settings, on) -> settings.coiTitleScreen = on),
             new Option("screen.coi.setting_whispers", settings -> settings.enableHallucinations, (settings, on) -> settings.enableHallucinations = on),
             new Option("screen.coi.setting_calm", settings -> settings.epilepsyMode, (settings, on) -> settings.epilepsyMode = on),
@@ -35,13 +39,18 @@ class SettingsPage extends Page {
 
     @Override
     void addWidgets() {
-        Component label = Component.translatable("screen.coi.reset_defaults");
-        int buttonWidth = font.width(label) + 20;
-        screen.add(new ControlsButton(x + (width - buttonWidth) / 2, y + height - RESET_HEIGHT - 7, buttonWidth, RESET_HEIGHT, label, this::reset));
+        Component move = Component.translatable("screen.coi.move_keys");
+        Component reset = Component.translatable("screen.coi.reset_defaults");
+        int moveWidth = font.width(move) + 20;
+        int resetWidth = font.width(reset) + 20;
+        int left = x + (width - moveWidth - BUTTON_GAP - resetWidth) / 2;
+        int top = y + height - BUTTON_HEIGHT - 7;
+        screen.add(new ControlsButton(left, top, moveWidth, BUTTON_HEIGHT, move, () -> Minecraft.getInstance().gui.setScreen(new KeyHudScreen(screen))));
+        screen.add(new ControlsButton(left + moveWidth + BUTTON_GAP, top, resetWidth, BUTTON_HEIGHT, reset, this::reset));
     }
 
-    private ScreenRectangle row(int index) {
-        int stride = Math.min(TALLEST_STRIDE, (height - HEAD - RESET_HEIGHT - 11) / OPTIONS.size());
+    ScreenRectangle row(int index) {
+        int stride = Math.min(TALLEST_STRIDE, (height - HEAD - BUTTON_HEIGHT - 11) / OPTIONS.size());
         return new ScreenRectangle(x + 6, y + HEAD + index * stride, width - 12, stride - GAP);
     }
 

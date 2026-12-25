@@ -5,7 +5,8 @@ You can play without it. With it, casting is easier and you see more.
 
 ## What you get
 
-- **Ability keys**: put up to 16 abilities on your own keys.
+- **Ability keys**: put up to 16 abilities on your own keys. They are shown on the screen with their cooldown;
+  move and resize them with "Move ability keys" in the settings (the gear in the **K** window), or turn them off there.
 - **Ability wheel**: hold a key, point at an ability, let go to cast. You can walk while it is open.
 - **Drawing**: hold a key and draw a shape to cast the ability you gave it. There are nine shapes.
 - **Passive switches**: turn passive abilities on and off, one by one or all at once.
@@ -14,7 +15,7 @@ You can play without it. With it, casting is easier and you see more.
 - **Mysterria title screen**, the server in your server list, and a Discord status. The title screen and
   the Discord status can be turned off.
 
-The HUD, the menus and the screen effects come from the server, so you have them without the mod too.
+The rest of the HUD, the menus and the screen effects come from the server, so you have them without the mod too.
 
 ## Install
 

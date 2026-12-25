@@ -24,17 +24,17 @@ import java.util.List;
 
 public class ControlsScreen extends Screen {
 
-    private static final int WIDEST = 460;
-    private static final int TALLEST = 258;
+    private static final int WIDEST = 600;
+    private static final int TALLEST = 340;
     private static final int EDGE = 8;
-    private static final int HEAD = 34;
+    private static final int HEAD = 38;
     private static final int FOOT = 24;
 
     private static final int BUTTON_Y = 6;
     private static final int BUTTON_HEIGHT = 24;
     private static final int SQUARE = 21;
-    private static final int GAP = 3;
-    private static final int WIDEST_TAB_GAP = 4;
+    private static final int GAP = 6;
+    private static final int WIDEST_TAB_GAP = 8;
     private static final int TIGHTEST_TAB_GAP = 2;
     private static final int WIDEST_PADDING = 10;
     private static final int TIGHTEST_PADDING = 3;

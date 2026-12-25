@@ -12,6 +12,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
 import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.gametest.ScreenTest;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
+import dev.ua.ikeepcalm.coi.ui.KeyName;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -310,7 +311,10 @@ public class ControlsScreenTest extends ScreenTest {
     private void settings() {
         click(button("Settings"), LEFT);
         received.clear();
-        click(new double[]{960 / 4.0, 135 - 129 + 34 + 20 + 2 * 28 + 12}, LEFT);
+        click(context.computeOnClient(client -> {
+            ScreenRectangle row = ((SettingsPage) ((ControlsScreen) client.gui.screen()).page).row(3);
+            return new double[]{row.left() + 20, row.top() + row.height() / 2};
+        }), LEFT);
         check(ModConfig.getSettings().epilepsyMode && last("hello").get("calm").getAsBoolean(), "calm is told to the server");
         shot("controls_settings");
         click(button("Reset"), LEFT);
@@ -425,7 +429,7 @@ public class ControlsScreenTest extends ScreenTest {
     }
 
     private String capText(int slot) {
-        return context.computeOnClient(client -> ((ControlsScreen) client.gui.screen()).keyCaps.text(CoiKeyBindings.abilityKey(slot)));
+        return context.computeOnClient(client -> KeyName.of(CoiKeyBindings.abilityKey(slot)));
     }
 
     private String hint(double[] place) {
@@ -511,7 +515,7 @@ public class ControlsScreenTest extends ScreenTest {
     }
 
     private double[] outside() {
-        return context.computeOnClient(client -> new double[]{client.gui.screen().width / 2.0 - 30, client.gui.screen().height / 2.0 - 129 + 40});
+        return context.computeOnClient(client -> new double[]{client.gui.screen().width / 2.0, client.gui.screen().height - 10});
     }
 
     private AbstractWidget widget(String name) {

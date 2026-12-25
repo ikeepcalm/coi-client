@@ -8,6 +8,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
+import dev.ua.ikeepcalm.coi.hud.KeyHud;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.ServerCapabilities;
@@ -64,6 +65,7 @@ public class CoiClient implements ClientModInitializer {
         ServerCapabilities.reset();
         AbilityRegistry.reset();
         PassiveSwitches.reset();
+        KeyHud.reset();
         IconModels.clearCache();
         MythicalFormManager.clearAll();
     }
@@ -91,6 +93,7 @@ public class CoiClient implements ClientModInitializer {
         AbilityBindings.load(FabricLoader.getInstance().getConfigDir().resolve("coi_abilities.json"));
         CoiNetworking.registerPayloads();
         CoiKeyBindings.registerKeybindings();
+        KeyHud.register();
         registerTickHandlers();
         registerConnectionEvents();
 

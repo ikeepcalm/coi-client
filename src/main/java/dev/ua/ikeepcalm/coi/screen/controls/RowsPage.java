@@ -10,10 +10,10 @@ import net.minecraft.client.input.MouseButtonEvent;
 
 abstract class RowsPage extends BoardPage {
 
-    private static final int GAP = 2;
+    private static final int GAP = 5;
     private static final int NARROWEST_COLUMN = 90;
-    private static final int TALLEST_STRIDE = 40;
-    private static final int SHORTEST_STRIDE = 24;
+    private static final int TALLEST_STRIDE = 45;
+    private static final int SHORTEST_STRIDE = 29;
 
     private final ScrollArea rows = new ScrollArea();
     private final int emblemWidth;

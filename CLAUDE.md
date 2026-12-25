@@ -6,8 +6,8 @@ The map. Detail lives in `docs/`: read the one file your task touches.
 
 COI Client is a **client-only** Fabric mod for the Mysterria server and its Paper plugin
 CircleOfImagination. It does what a server cannot: cast abilities by key, wheel and drawing, switch
-passives, draw body looks and mythical forms on players, replace the title screen, add the server to
-the server list and show a Discord status. The HUD, the menus and the screen effects belong to the
+passives, show the bound keys on the screen, draw body looks and mythical forms on players, replace the title screen, add the server to
+the server list and show a Discord status. All other HUD, the menus and the screen effects belong to the
 server; do not add them here.
 
 **Java 25 · one jar for Minecraft 26.4 and 26.4.1 · Fabric.** Versions are in `gradle.properties`,
@@ -33,6 +33,7 @@ One source root, `src/main/java/dev/ua/ikeepcalm/coi/`, with the entry point `Co
 | `config/`  | the settings and the remembered state on disk                                                           |
 | `network/` | the wire: channels, the one JSON payload, the handshake                                                 |
 | `domain/`  | what the mod knows: `ability` `appearance` `beyonder` `form` `gesture`                                  |
+| `hud/`     | the bound keys on the screen (`KeyHud`) and the screen that moves them (`KeyHudScreen`)                 |
 | `input/`   | the keymappings and what pressing one does                                                              |
 | `screen/`  | `controls/` (the K window), `ability/` (the held wheel), `GestureScreen`, `title/`, `debug/`            |
 | `ui/`      | drawing shared by the screens: `ControlsArt` (sprites, text colours, tooltip), `AbilityIcons`, `WheelRing`  |

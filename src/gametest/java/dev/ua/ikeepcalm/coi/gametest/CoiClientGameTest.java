@@ -11,6 +11,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
+import dev.ua.ikeepcalm.coi.hud.KeyHudTest;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
 import dev.ua.ikeepcalm.coi.network.payload.JsonPayload;
@@ -74,6 +75,8 @@ public class CoiClientGameTest implements FabricClientGameTest {
             screens();
             body();
             new HeldScreensTest(context, this::send, received).run();
+            greet();
+            new KeyHudTest(context, this::send, received).run();
             greet();
             new ControlsScreenTest(context, this::send, received).run();
         }

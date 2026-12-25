@@ -20,9 +20,9 @@ import java.util.Map;
 class PassivesPage extends Page {
 
     private static final int HEAD = 28;
-    private static final int STRIDE = 28;
-    private static final int GAP = 2;
-    private static final int COLUMN_GAP = 5;
+    private static final int STRIDE = 31;
+    private static final int GAP = 5;
+    private static final int COLUMN_GAP = 7;
     private static final int WIDEST_SEARCH = 150;
     private static final int TILE = 20;
 

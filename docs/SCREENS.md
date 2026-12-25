@@ -41,6 +41,16 @@ What a change must keep:
 - **It fits** 1920x1080 at gui scale 2, 3 and 4, 1280x720 at 3 and a window of 320x240 gui pixels. The game test
   photographs these, and 1280x720 in Ukrainian too; look at the pictures.
 
+## The keys on the screen (`hud/`)
+
+`KeyHud` draws every bound key of the chosen set: tile, icon, key name, cooldown, lock and lamp (`AbilityIcons`). The
+tile is gold while the key is down and for a moment when a cooldown ends (not under calm effects). Nothing is drawn
+under F1 or while the server has sent no abilities. The keys stand in one block, by default in the lower right corner
+beside the hotbar, where the server's HUD draws nothing. A slot keeps its place when another one is empty.
+
+`KeyHudScreen` (gear, "Move ability keys") drags the block, with Shift one key alone, and scrolls the size. Both ask
+`KeyHud.place` where a slot is.
+
 ## The wheel and the drawing screen
 
 Both close and cast when their key is released, read the key from the hardware (`CoiKeyBindings.isKeyDown`) and keep

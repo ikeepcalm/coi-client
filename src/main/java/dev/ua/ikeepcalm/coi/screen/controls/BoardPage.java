@@ -27,14 +27,13 @@ import java.util.stream.Collectors;
 abstract class BoardPage extends Page {
 
     static final int TILE = BindingRow.TILE;
-    private static final int TILE_STRIDE = 22;
-    private static final int GROUP_HEAD = 10;
-    private static final int GROUP_GAP = 2;
-    private static final int STRIP = 46;
-    private static final int WIDEST_BOARD = 249;
+    private static final int TILE_STRIDE = 25;
+    private static final int GROUP_HEAD = 12;
+    private static final int GROUP_GAP = 5;
+    private static final int STRIP = 50;
     private static final int NARROWEST_SHELF = 136;
-    private static final int GAP = 2;
-    private static final int PAD = 5;
+    private static final int GAP = 5;
+    private static final int PAD = 6;
     private static final int CHOICE_HEIGHT = 15;
     private static final int LONGEST_CHOICE = 90;
     static final int COUNTER_WIDTH = 20;
@@ -72,8 +71,8 @@ abstract class BoardPage extends Page {
 
     @Override
     void addWidgets() {
-        leftWidth = Math.max(NARROWEST_SHELF, width - WIDEST_BOARD);
-        boardX = x + leftWidth + 4;
+        leftWidth = Math.max(NARROWEST_SHELF, width * 2 / 5);
+        boardX = x + leftWidth + GAP;
         boardWidth = x + width - boardX;
         shelf.place(x + PAD, y + 23, leftWidth - 2 * PAD, height - STRIP - GAP - 23 - PAD);
         addSearch(x + PAD, y + 5, leftWidth - 2 * PAD, 16, "screen.coi.search_abilities");
@@ -250,7 +249,7 @@ abstract class BoardPage extends Page {
             ScreenRectangle place = new ScreenRectangle(choiceX, choiceY, choiceWidth, CHOICE_HEIGHT);
             ControlsArt.choice(graphics, font, text, place, choice.equals(subject), place.containsPoint(mouseX, mouseY));
             choices.put(place, choice);
-            choiceX += choiceWidth + 3;
+            choiceX += choiceWidth + 5;
         }
         nextChoice = next == all.size() ? 0 : next;
         if (nextChoice == firstChoice) return;

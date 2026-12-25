@@ -29,6 +29,10 @@ The name is from the time of the HUD and stays, so that old settings keep workin
 
 | Key                     | Default | In the settings                 |
 |-------------------------|---------|---------------------------------|
+| `showAbilityHud`        | `true`  | Show ability keys on the screen |
+| `keysX`, `keysY`        | `1`     | place of the key block (Move ability keys) |
+| `keysScale`             | `1`     | its size, 0.75 to 2             |
+| `keysAlone`             | `{}`    | slots moved alone: slot, then x and y |
 | `coiTitleScreen`        | `true`  | Mysterria title screen          |
 | `enableHallucinations`  | `true`  | Whispers on the title screen    |
 | `epilepsyMode`          | `false` | Calm effects                    |
@@ -36,6 +40,8 @@ The name is from the time of the HUD and stays, so that old settings keep workin
 | `presenceShowMadness`   | `true`  | Show madness in Discord         |
 | `activeAbilitySlots`    | `6`     | number of keys, 1 to 16 (Keys)  |
 | `wheelSlots`            | `8`     | number of slots, 2 to 16 (Wheel) |
+
+Places are saved from 0 to 1, as a share of the free room, so they hold at any window size.
 
 A new switch is a field in `ModConfig.Settings`, an `Option` in `SettingsPage` and a lang key.
 

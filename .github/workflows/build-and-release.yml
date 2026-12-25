@@ -82,10 +82,10 @@ jobs:
             For [Mysterria](https://mysterria.net), Minecraft 26.4 and 26.4.1. One file works for both.
             
             ### What the mod does
-            - Up to 16 ability keys, an ability wheel and drawing shapes to cast.
+            - Up to 16 ability keys, shown on the screen with their cooldown, an ability wheel and drawing shapes to cast.
             - One window for all controls (**K**), with three sets and switches for passive abilities.
             - Body looks and mythical forms on players, the Mysterria title screen and a Discord status.
-            - The HUD, the menus and the screen effects come from the server, not from the mod.
+            - The rest of the HUD, the menus and the screen effects come from the server, not from the mod.
             
             ### Default keys
             - **K**: the controls window

@@ -2,8 +2,8 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.ua.ikeepcalm.coi.ui.ControlsArt;
+import dev.ua.ikeepcalm.coi.ui.KeyName;
 import lombok.RequiredArgsConstructor;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /** Keymappings as keys of a keyboard; a clicked one waits for the key to change to. */
 @RequiredArgsConstructor
@@ -25,7 +24,6 @@ class KeyCaps {
 
     static final int WIDTH = 22;
     static final int HEIGHT = 20;
-    private static final int TEXT_WIDTH = 16;
 
     private final ControlsScreen screen;
     private final Font font = Minecraft.getInstance().font;
@@ -59,7 +57,7 @@ class KeyCaps {
         List<Component> clashes = clashes(key);
         boolean red = key.isUnbound() || !clashes.isEmpty();
         ControlsArt.sprite(graphics, red ? "key_clash" : hovered ? "key_hover" : "key", cap.left(), cap.top(), WIDTH, HEIGHT);
-        String text = text(key);
+        String text = KeyName.of(key);
         graphics.text(font, text, cap.left() + (WIDTH - font.width(text) + 1) / 2, cap.top() + 4, ControlsArt.CREAM, false);
         if (hovered && !isWaiting()) drawTip(graphics, key, clashes);
     }
@@ -82,26 +80,6 @@ class KeyCaps {
                 .filter(other -> other.getCategory() != KeyMapping.Category.DEBUG || other == Minecraft.getInstance().options.keyDebugModifier)
                 .<Component>map(other -> Component.translatable(other.getName()))
                 .toList();
-    }
-
-    String text(KeyMapping mapping) {
-        if (mapping.isUnbound()) return "?";
-        InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(mapping);
-        if (key.getType() == InputConstants.Type.MOUSE) return mouseText(key.getValue());
-        String name = key.getDisplayName().getString();
-        if (font.width(name) <= TEXT_WIDTH) return name;
-        String[] words = name.split(" ");
-        return words.length == 1 ? font.plainSubstrByWidth(name, TEXT_WIDTH)
-                : Arrays.stream(words).map(word -> word.substring(0, 1)).collect(Collectors.joining());
-    }
-
-    // the game counts the middle button before the right one, players do not
-    private static String mouseText(int button) {
-        return switch (button) {
-            case InputConstants.MOUSE_BUTTON_MIDDLE -> Component.translatable("screen.coi.mouse_middle").getString();
-            case InputConstants.MOUSE_BUTTON_RIGHT -> Component.translatable("screen.coi.mouse_right").getString();
-            default -> "M" + button;
-        };
     }
 
     boolean mouseClicked(MouseButtonEvent event) {
