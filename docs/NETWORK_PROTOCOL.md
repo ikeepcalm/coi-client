@@ -9,7 +9,7 @@ and dropped, the connection stays.
 
 | Channel          | Read or sent by                                                                     |
 |------------------|-------------------------------------------------------------------------------------|
-| C→S `hello`      | `ClientFeatures.helloJson`: version, protocol, features, `calm`                     |
+| C→S `hello`      | `ClientFeatures.helloJson`: version, protocol, features, `calm`, `hair`             |
 | C→S `request`    | `CoiNetworking.requestAbilitiesFromServer`: on join, after `server`, on opening K   |
 | C→S `use`        | `CoiKeyBindings.useAbility` (cast), `CoiNetworking.switchPassive` (passive switch)  |
 | S→C `server`     | `ServerCapabilities`, or a greeting, see below                                      |
@@ -23,6 +23,8 @@ and dropped, the connection stays.
 - **Order**: `hello` always goes before the first `request`, so the server knows what to send.
 - **`server` with `greet`**: the proxy can move a player to another server without a join event. The new server
   then asks for a hello; the client drops everything it knew about the old one and sends `hello`.
+- **`hair`**: up to three `<skin path>:<mask>`, the pixels marked in "My hair". The server returns them among the traits
+  as `hair:<skin path>:<mask>`; one counts only for the skin it names. Without one every client guesses the same pixels.
 - **Passives**: `use` carries the wanted state in `active`, so a repeated packet cannot flip it back. The server
   always answers with `state`. `PassiveSwitches` sends one every two ticks, because the server drops more than
   20 uses a second without a word, and gives up waiting for an answer after two seconds.

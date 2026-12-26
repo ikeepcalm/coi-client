@@ -2,12 +2,17 @@ package dev.ua.ikeepcalm.coi.domain.appearance;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
+import dev.ua.ikeepcalm.coi.domain.hair.Hair;
+import dev.ua.ikeepcalm.coi.domain.hair.HairColour;
 import dev.ua.ikeepcalm.coi.util.duck.AvatarRenderStateAccessor;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
@@ -21,16 +26,7 @@ import java.util.Set;
 public class AppearanceTraitLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** The models of {@code tools/forms/traits.py}. */
-    public static final List<String> MODELS = List.of("red_hair", "blue_hair", "silver_hair", "black_hair", "long_black_hair", "long_brown_hair",
-            "horns", "mushroom", "moon_traits", "corrosive_claws", "mother_traits", "abyss_flames", "gorgon_snakes", "wolf_traits",
-            "death_feathers", "door_stars", "emperor_crown", "time_worm", "fool_tentacles", "fortune_wheel", "giant_eye", "hanged_flesh",
-            "hermit_eyes", "brass_plates", "civilisation_scroll", "calamity_flames", "sun_feathers", "book_eyes", "tyrant_tentacles",
-            "dragon_scales", "mummy_bandages");
-
-    /** Snakes grow where the ears and the hair were. */
-    private static final String SNAKES = "gorgon_snakes";
-    private static final Set<String> UNDER_SNAKES = Set.of("demoness_ears", "black_hair", "long_black_hair", "long_brown_hair",
-            "red_hair", "blue_hair", "silver_hair");
+    public static final List<String> MODELS = List.of("horns", "mushroom", "mother_traits", "long_black_hair", "long_brown_hair");
 
     private final Map<String, TraitModel> models = new HashMap<>();
     private final SkinTraits skinTraits = new SkinTraits();
@@ -46,8 +42,16 @@ public class AppearanceTraitLayer extends RenderLayer<AvatarRenderState, PlayerM
         if (playerUuid == null || state.isInvisible) return;
 
         Set<String> traits = AppearanceState.traits(playerUuid);
+        HairColour colour = Hair.colour(playerUuid, traits);
+        Identifier hair = colour == null ? null : Hair.texture(playerUuid, state.skin.body().texturePath(), colour, traits);
+        if (hair != null) {
+            // the skin itself is translucent, and a cutout would be drawn before it and vanish under it
+            collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.entityTranslucent(hair), state.lightCoords,
+                    LivingEntityRenderer.getOverlayCoords(state, 0), -1, null, 0);
+        }
         for (String trait : traits) {
-            if (traits.contains(SNAKES) && UNDER_SNAKES.contains(trait)) continue;
+            // who marked no hair gets no long hair either
+            if (hair == null && HairColour.isTrait(trait)) continue;
             TraitModel model = models.get(trait);
             if (model != null) model.submit(state, poseStack, collector);
             else skinTraits.submit(trait, poseStack, collector, state, getParentModel());

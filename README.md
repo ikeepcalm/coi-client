@@ -11,7 +11,9 @@ You can play without it. With it, casting is easier and you see more.
 - **Drawing**: hold a key and draw a shape to cast the ability you gave it. There are nine shapes.
 - **Passive switches**: turn passive abilities on and off, one by one or all at once.
 - **Three sets**: keep three different layouts and change between them at any time.
-- **Body looks**: see hair, horns, scales, tentacles and other signs of a pathway, and mythical forms, on yourself and on other players.
+- **Body looks**: see the hair colour, horns and other signs of a pathway, and mythical forms, on yourself and on other players.
+- **My hair**: a pathway recolours the hair of your own skin. If the mod picks the wrong pixels, mark them yourself in the
+  settings (the gear in the **K** window).
 - **Mysterria title screen**, the server in your server list, and a Discord status. The title screen and
   the Discord status can be turned off.
 

@@ -89,20 +89,16 @@ public class FormGallery implements FabricClientGameTest {
         command("gamemode spectator @a");
     }
 
-    /** What each pathway wears at Sequence 4, from the front and from behind. */
+    /** Every bodily change, from the front and from behind, on the default skins. */
     private void traits() {
-        List<List<String>> worn = List.of(List.of("fool_tentacles"), List.of("time_worm"), List.of("door_stars"), List.of("dragon_scales"),
-                List.of("sun_feathers"), List.of("blue_hair", "tyrant_tentacles"), List.of("book_eyes"), List.of("hanged_flesh"),
-                List.of("long_black_hair", "wolf_traits"), List.of("death_feathers"), List.of("giant_eye"),
-                List.of("female_traits", "demoness_ears", "gorgon_snakes"), List.of("red_hair", "calamity_flames"), List.of("hermit_eyes"),
-                List.of("civilisation_scroll"), List.of("silver_hair", "fortune_wheel"), List.of("long_brown_hair", "mushroom", "mother_traits"),
-                List.of("black_hair", "moon_traits", "corrosive_claws"), List.of("horns", "abyss_flames"), List.of("mummy_bandages"),
-                List.of("emperor_crown"), List.of("brass_plates"));
+        List<List<String>> worn = List.of(List.of("red_hair"), List.of("blue_hair"), List.of("silver_hair"), List.of("black_hair"),
+                List.of("long_black_hair"), List.of("horns"), List.of("female_traits", "demoness_ears"),
+                List.of("long_brown_hair", "mushroom", "mother_traits"));
         for (int first = 0; first < worn.size(); first += 6) {
             List<List<String>> group = worn.subList(first, Math.min(first + 6, worn.size()));
             for (int i = 0; i < group.size(); i++) {
                 for (int row = 0; row < 2; row++) {
-                    String id = summon((i - 2.5) * 2, row * 4, row == 0 ? 180 : 0, "");
+                    String id = summon((i - 2.5) * 2, row * 6, row == 0 ? 180 : 0, "");
                     JsonObject json = new JsonObject();
                     json.addProperty("owner", id);
                     JsonArray traits = new JsonArray();
@@ -112,8 +108,9 @@ public class FormGallery implements FabricClientGameTest {
                 }
             }
             shoot("traits_" + first / 6 + "_front", 0, 1.6, -6.5, 0, 0);
-            shoot("traits_" + first / 6 + "_back", 0, 1.6, -2.5, 0, 0);
+            shoot("traits_" + first / 6 + "_back", 0, 1.6, .5, 0, 0);
             command("kill @e[type=mannequin]");
+            context.waitTicks(30);
         }
     }
 

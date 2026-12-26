@@ -15,6 +15,7 @@
     "LoadingOverlayMixin",
     "LogoRendererMixin",
     "OnlineServerEntryMixin",
+    "SkinTextureDownloaderMixin",
     "SplashRendererMixin",
     "TitleScreenMixin"
   ],

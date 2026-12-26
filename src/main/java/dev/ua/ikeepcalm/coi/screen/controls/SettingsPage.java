@@ -4,11 +4,13 @@ import dev.ua.ikeepcalm.coi.config.ModConfig;
 import dev.ua.ikeepcalm.coi.config.ModConfig.Settings;
 import dev.ua.ikeepcalm.coi.hud.KeyHudScreen;
 import dev.ua.ikeepcalm.coi.network.CoiNetworking;
+import dev.ua.ikeepcalm.coi.screen.hair.HairScreen;
 import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 class SettingsPage extends Page {
 
@@ -39,14 +42,20 @@ class SettingsPage extends Page {
 
     @Override
     void addWidgets() {
-        Component move = Component.translatable("screen.coi.move_keys");
-        Component reset = Component.translatable("screen.coi.reset_defaults");
-        int moveWidth = font.width(move) + 20;
-        int resetWidth = font.width(reset) + 20;
-        int left = x + (width - moveWidth - BUTTON_GAP - resetWidth) / 2;
-        int top = y + height - BUTTON_HEIGHT - 7;
-        screen.add(new ControlsButton(left, top, moveWidth, BUTTON_HEIGHT, move, () -> Minecraft.getInstance().gui.setScreen(new KeyHudScreen(screen))));
-        screen.add(new ControlsButton(left + moveWidth + BUTTON_GAP, top, resetWidth, BUTTON_HEIGHT, reset, this::reset));
+        Component[] labels = {Component.translatable("screen.coi.arrange"), Component.translatable("screen.coi.hair"), Component.translatable("screen.coi.reset_defaults")};
+        Runnable[] actions = {() -> open(new KeyHudScreen(screen)), () -> open(new HairScreen(screen)), this::reset};
+        String[] tips = {"screen.coi.move_keys", "screen.coi.hair_tip", null};
+        int all = Stream.of(labels).mapToInt(label -> font.width(label) + 20 + BUTTON_GAP).sum() - BUTTON_GAP;
+        int left = x + (width - all) / 2;
+        for (int i = 0; i < labels.length; i++) {
+            ControlsButton button = new ControlsButton(left, y + height - BUTTON_HEIGHT - 7, font.width(labels[i]) + 20, BUTTON_HEIGHT, labels[i], actions[i]);
+            screen.add(tips[i] == null ? button : button.tip(Component.translatable(tips[i])));
+            left += button.getWidth() + BUTTON_GAP;
+        }
+    }
+
+    private static void open(Screen next) {
+        Minecraft.getInstance().gui.setScreen(next);
     }
 
     ScreenRectangle row(int index) {

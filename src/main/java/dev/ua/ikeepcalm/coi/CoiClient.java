@@ -7,6 +7,7 @@ import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityRegistry;
 import dev.ua.ikeepcalm.coi.domain.ability.service.PassiveSwitches;
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
 import dev.ua.ikeepcalm.coi.domain.beyonder.model.BeyonderState;
+import dev.ua.ikeepcalm.coi.domain.hair.Hair;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
 import dev.ua.ikeepcalm.coi.hud.KeyHud;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
@@ -62,6 +63,7 @@ public class CoiClient implements ClientModInitializer {
         }
         BeyonderState.reset();
         AppearanceState.reset();
+        Hair.reset();
         ServerCapabilities.reset();
         AbilityRegistry.reset();
         PassiveSwitches.reset();

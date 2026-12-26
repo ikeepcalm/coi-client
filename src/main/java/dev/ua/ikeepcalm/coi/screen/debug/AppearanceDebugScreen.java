@@ -23,7 +23,7 @@ public class AppearanceDebugScreen extends Screen {
 
     private static final int COLUMNS = 3;
     private static final int ROW = 17;
-    private static final List<String> TRAITS = Stream.concat(Stream.of("female_traits", "demoness_ears"), AppearanceTraitLayer.MODELS.stream()).toList();
+    private static final List<String> TRAITS = Stream.concat(Stream.of("female_traits", "demoness_ears", "red_hair", "blue_hair", "silver_hair", "black_hair"), AppearanceTraitLayer.MODELS.stream()).toList();
 
     private final Screen parent;
     private int panelX;

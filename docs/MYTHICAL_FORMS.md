@@ -53,11 +53,17 @@ creatures"). After every change of a form write that version, too, and ship plug
 
 ## Bodily changes (traits)
 
-Hair, horns, scales and from Sequence 4 a first piece of the creature, on the player's own body
-(`coi-client:appearance`; the server's `appearance-traits.yml` says from which Sequence). All are written by
-`tools/forms/traits.py` with the same kit: root bones are named like the player's limbs, `idle` always plays, `walk` with the
-speed. `TraitModel` draws them, `JsonModel` is what it shares with `FormModel`. Only `female_traits` and `demoness_ears` are
-cut from the skin (`SkinTraits`).
+Only what the novel's wiki names for a pathway, nothing invented (owner, 2026-12-26): hair of the Priest, Tyrant, Fortune,
+Hanged, Darkness, Moon and Mother, the horns of the Abyss, the Demoness's body and ears, what grows on the Mother. The
+server's `appearance-traits.yml` says from which Sequence (`coi-client:appearance`).
+
+- **Hair** (`domain/hair`) is recoloured on the player's own skin: `HairColour` maps the trait to a ramp and keeps the
+  skin's shading, `HairMask.find` guesses the pixels, and what the player marked in "My hair" wins. It is drawn over the
+  body as `entityTranslucent`, like the body itself; a cutout is drawn first and vanishes under it.
+- **Models** (`AppearanceTraitLayer.MODELS`) are written by `tools/forms/traits.py` with the kit of the forms: root bones
+  are named like the player's limbs, `idle` always plays, `walk` with the speed. `TraitModel` draws them, `JsonModel` is
+  what it shares with `FormModel`.
+- **`female_traits` and `demoness_ears`** are cut from the skin (`SkinTraits`).
 
 ```bash
 .venv/bin/python tools/forms/traits.py sheet.png horns     # writes and pictures it; without an id: all of them
@@ -66,7 +72,7 @@ cut from the skin (`SkinTraits`).
 - A new one also goes into `AppearanceTraitLayer.MODELS` and the server's file. At most 90 cubes: a crowd wears them.
 - Wings of the Moon, limbs of Darkness, werewolf, zombie, wraith and Devil bodies come from the server for everyone; do not
   draw them again.
-- `FormGallery` photographs all pathways (`traits_*`).
+- `FormGallery` photographs all of them (`traits_*`).
 
 ## Rules for a form
 

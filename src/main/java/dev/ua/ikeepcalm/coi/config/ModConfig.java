@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,6 +42,7 @@ public class ModConfig {
         loaded.keysScale = Math.clamp(loaded.keysScale, KeyHud.SMALLEST, KeyHud.LARGEST);
         if (loaded.keysAlone == null) loaded.keysAlone = new HashMap<>();
         loaded.keysAlone.values().removeIf(place -> place == null || place.length < 2);
+        if (loaded.hair == null) loaded.hair = new LinkedHashMap<>();
         if (loaded.keysHidden == null) loaded.keysHidden = new HashSet<>();
         loaded.keysHidden.remove(null);
         loaded.keysPerRow = Math.clamp(loaded.keysPerRow, 0, Board.KEYS.most());
@@ -78,6 +80,8 @@ public class ModConfig {
         public boolean showKeybinds = true;
         public boolean showKeyTime = true;
         public boolean showKeyName = false;
+        /** What the player marked as hair, by skin; a skin that is not here is searched for it. */
+        public Map<String, String> hair = new LinkedHashMap<>();
         public boolean epilepsyMode = false;
         /** The title screen haunting. */
         public boolean enableHallucinations = true;

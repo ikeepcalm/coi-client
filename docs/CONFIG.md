@@ -37,6 +37,7 @@ The name is from the time of the HUD and stays, so that old settings keep workin
 | `keysPerRow`            | `0`     | 0 fits them beside the hotbar   |
 | `keysGap`               | `4`     | space between them, 0 to 16     |
 | `showKeyTile`, `showKeybinds`, `showKeyTime`, `showKeyName` | `true`, `true`, `true`, `false` | parts of a key: frame, letter, cooldown time, ability name |
+| `hair`                  | `{}`    | My hair: skin path to the marked pixels (base64, `HairMask`); empty text is no hair, no entry is automatic |
 | `coiTitleScreen`        | `true`  | Mysterria title screen          |
 | `enableHallucinations`  | `true`  | Whispers on the title screen    |
 | `epilepsyMode`          | `false` | Calm effects                    |

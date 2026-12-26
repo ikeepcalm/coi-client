@@ -53,6 +53,12 @@ mouse wheel resizes it, Shift does either to one key alone, a click hides a key 
 click puts a moved key back. The panel switches the parts of a key and sets keys per row and space. The game and the
 editor both ask `KeyHud.place` where a slot is; a hidden or separate key leaves no hole in the block.
 
+## My hair (`screen/hair/`)
+
+`HairScreen`, from the gear: the player's skin unfolded, head and body, inner and outer layer. Left click or drag marks a
+pixel as hair, right click unmarks it. Auto goes back to the guess, None keeps the hair as it is. The figure shows the
+result. Saved for the skin worn now; Done sends a new `hello`, so that the players around see it.
+
 ## The wheel and the drawing screen
 
 Both close and cast when their key is released, read the key from the hardware (`CoiKeyBindings.isKeyDown`) and keep
