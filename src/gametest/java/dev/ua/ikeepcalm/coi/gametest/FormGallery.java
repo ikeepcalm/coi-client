@@ -1,5 +1,6 @@
 package dev.ua.ikeepcalm.coi.gametest;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
@@ -38,6 +39,7 @@ public class FormGallery implements FabricClientGameTest {
             command("time set 5000");
             context.runOnClient(client -> client.options.fov().set(50));
             context.getInput().pressKey(InputConstants.KEY_F1);
+            traits();
             lineUp(forms);
             String asked = System.getenv().getOrDefault("COI_FORMS", "");
             for (String form : forms) {
@@ -87,7 +89,39 @@ public class FormGallery implements FabricClientGameTest {
         command("gamemode spectator @a");
     }
 
+    /** What each pathway wears at Sequence 4, from the front and from behind. */
+    private void traits() {
+        List<List<String>> worn = List.of(List.of("fool_tentacles"), List.of("time_worm"), List.of("door_stars"), List.of("dragon_scales"),
+                List.of("sun_feathers"), List.of("blue_hair", "tyrant_tentacles"), List.of("book_eyes"), List.of("hanged_flesh"),
+                List.of("long_black_hair", "wolf_traits"), List.of("death_feathers"), List.of("giant_eye"),
+                List.of("female_traits", "demoness_ears", "gorgon_snakes"), List.of("red_hair", "calamity_flames"), List.of("hermit_eyes"),
+                List.of("civilisation_scroll"), List.of("silver_hair", "fortune_wheel"), List.of("long_brown_hair", "mushroom", "mother_traits"),
+                List.of("black_hair", "moon_traits", "corrosive_claws"), List.of("horns", "abyss_flames"), List.of("mummy_bandages"),
+                List.of("emperor_crown"), List.of("brass_plates"));
+        for (int first = 0; first < worn.size(); first += 6) {
+            List<List<String>> group = worn.subList(first, Math.min(first + 6, worn.size()));
+            for (int i = 0; i < group.size(); i++) {
+                for (int row = 0; row < 2; row++) {
+                    String id = summon((i - 2.5) * 2, row * 4, row == 0 ? 180 : 0, "");
+                    JsonObject json = new JsonObject();
+                    json.addProperty("owner", id);
+                    JsonArray traits = new JsonArray();
+                    group.get(i).forEach(traits::add);
+                    json.add("traits", traits);
+                    send("appearance", json);
+                }
+            }
+            shoot("traits_" + first / 6 + "_front", 0, 1.6, -6.5, 0, 0);
+            shoot("traits_" + first / 6 + "_back", 0, 1.6, -2.5, 0, 0);
+            command("kill @e[type=mannequin]");
+        }
+    }
+
     private void stand(String form, double x, double z, int yaw, String held) {
+        send(summon(x, z, yaw, held), form, true);
+    }
+
+    private String summon(double x, double z, int yaw, String held) {
         UUID id = UUID.randomUUID();
         List<String> ints = new ArrayList<>();
         for (long half : new long[]{id.getMostSignificantBits(), id.getLeastSignificantBits()}) {
@@ -97,7 +131,7 @@ public class FormGallery implements FabricClientGameTest {
         command("summon minecraft:mannequin " + x + " " + GROUND + " " + z + " {UUID:[I;" + String.join(",", ints)
                 + "],Rotation:[" + yaw + "f,0f],hide_description:1b"
                 + (held.isEmpty() ? "" : ",equipment:{mainhand:{id:\"" + held + "\"}}") + "}");
-        send(id.toString(), form, true);
+        return id.toString();
     }
 
     private void shoot(String name, double x, double height, double z, int yaw, int pitch) {
@@ -116,8 +150,12 @@ public class FormGallery implements FabricClientGameTest {
         json.addProperty("pathway", pathway);
         json.addProperty("complete", true);
         json.addProperty("active", active);
+        send("mythical", json);
+    }
+
+    private void send(String channel, JsonObject json) {
         world.getServer().runOnServer(server -> ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),
-                new JsonPayload(JsonPayload.channel("mythical"), json.toString())));
+                new JsonPayload(JsonPayload.channel(channel), json.toString())));
     }
 
     private void command(String line) {

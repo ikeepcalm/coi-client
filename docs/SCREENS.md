@@ -48,8 +48,10 @@ tile is gold while the key is down and for a moment when a cooldown ends (not un
 under F1 or while the server has sent no abilities. The keys stand in one block, by default in the lower right corner
 beside the hotbar, where the server's HUD draws nothing. A slot keeps its place when another one is empty.
 
-`KeyHudScreen` (gear, "Move ability keys") drags the block, with Shift one key alone, and scrolls the size. Both ask
-`KeyHud.place` where a slot is.
+`KeyHudScreen` ("Arrange" on the Keys tab, or the gear) works on the keys where they stand: drag moves the block, the
+mouse wheel resizes it, Shift does either to one key alone, a click hides a key (it waits in the panel's tray), a right
+click puts a moved key back. The panel switches the parts of a key and sets keys per row and space. The game and the
+editor both ask `KeyHud.place` where a slot is; a hidden or separate key leaves no hole in the block.
 
 ## The wheel and the drawing screen
 

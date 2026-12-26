@@ -12,7 +12,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The mod's preferences. The file is still {@code coi_hud.json} and the {@link Settings} field
@@ -38,7 +40,11 @@ public class ModConfig {
         loaded.activeAbilitySlots = Math.clamp(loaded.activeAbilitySlots, Board.KEYS.fewest(), Board.KEYS.most());
         loaded.keysScale = Math.clamp(loaded.keysScale, KeyHud.SMALLEST, KeyHud.LARGEST);
         if (loaded.keysAlone == null) loaded.keysAlone = new HashMap<>();
-        loaded.keysAlone.values().removeIf(place -> place == null || place.length != 2);
+        loaded.keysAlone.values().removeIf(place -> place == null || place.length < 2);
+        if (loaded.keysHidden == null) loaded.keysHidden = new HashSet<>();
+        loaded.keysHidden.remove(null);
+        loaded.keysPerRow = Math.clamp(loaded.keysPerRow, 0, Board.KEYS.most());
+        loaded.keysGap = Math.clamp(loaded.keysGap, 0, KeyHud.WIDEST_GAP);
         settings = loaded;
     }
 
@@ -62,8 +68,16 @@ public class ModConfig {
         public double keysX = 1;
         public double keysY = 1;
         public float keysScale = 1;
-        /** Slots the player took out of the block, each with its own x and y. */
+        /** Slots the player took out of the block, each with its own x, y and, once resized, scale. */
         public Map<Integer, double[]> keysAlone = new HashMap<>();
+        public Set<Integer> keysHidden = new HashSet<>();
+        /** 0 takes as many as fit beside the hotbar. */
+        public int keysPerRow = 0;
+        public int keysGap = 4;
+        public boolean showKeyTile = true;
+        public boolean showKeybinds = true;
+        public boolean showKeyTime = true;
+        public boolean showKeyName = false;
         public boolean epilepsyMode = false;
         /** The title screen haunting. */
         public boolean enableHallucinations = true;

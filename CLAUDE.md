@@ -33,7 +33,7 @@ One source root, `src/main/java/dev/ua/ikeepcalm/coi/`, with the entry point `Co
 | `config/`  | the settings and the remembered state on disk                                                           |
 | `network/` | the wire: channels, the one JSON payload, the handshake                                                 |
 | `domain/`  | what the mod knows: `ability` `appearance` `beyonder` `form` `gesture`                                  |
-| `hud/`     | the bound keys on the screen (`KeyHud`) and the screen that moves them (`KeyHudScreen`)                 |
+| `hud/`     | the bound keys on the screen (`KeyHud`) and the screen that arranges them (`KeyHudScreen`)                 |
 | `input/`   | the keymappings and what pressing one does                                                              |
 | `screen/`  | `controls/` (the K window), `ability/` (the held wheel), `GestureScreen`, `title/`, `debug/`            |
 | `ui/`      | drawing shared by the screens: `ControlsArt` (sprites, text colours, tooltip), `AbilityIcons`, `WheelRing`  |

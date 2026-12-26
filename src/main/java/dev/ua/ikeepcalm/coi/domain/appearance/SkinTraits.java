@@ -1,9 +1,7 @@
-package dev.ua.ikeepcalm.coi.domain.appearance.trait;
+package dev.ua.ikeepcalm.coi.domain.appearance;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceTraitRenderer;
-import dev.ua.ikeepcalm.coi.domain.appearance.TraitPrimitives;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,7 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
  * the skin pixel that would have been at that spot on the flat model, so the new geometry
  * inherits whatever skin the player is wearing.
  */
-public class FemaleTraitsRenderer implements AppearanceTraitRenderer, TraitPrimitives {
+class SkinTraits implements TraitPrimitives {
 
     private static final float PIXEL = 1.0f / 16.0f;
     private static final float TEXTURE_SIZE = 64.0f;
@@ -27,23 +25,18 @@ public class FemaleTraitsRenderer implements AppearanceTraitRenderer, TraitPrimi
     private static final float[] CHEST_Y_LIFT = {0.0f, 0.62f, 1.0f, 0.65f, 0.0f};
     private static final float CHEST_DEPTH = 1.35f;
 
-    @Override
-    public String traitId() {
-        return "female_traits";
-    }
-
-    @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector collector, AvatarRenderState state, PlayerModel model) {
+    void submit(String trait, PoseStack poseStack, SubmitNodeCollector collector, AvatarRenderState state, PlayerModel model) {
         RenderType renderType = RenderTypes.entityCutout(state.skin.body().texturePath());
-
         // Chest armor owns the visible torso surface: without this, lifted skin pixels poke
         // through chestplates, elytra and other chest gear
-        if (state.chestEquipment.isEmpty()) {
+        if (trait.equals("female_traits") && state.chestEquipment.isEmpty()) {
             submitOnPart(poseStack, collector, renderType, model.body, state.showJacket,
                     (pose, consumer, overlay) -> drawTorsoBump(pose, consumer, state, overlay));
         }
-        submitOnPart(poseStack, collector, renderType, model.head, state.showHat,
-                (pose, consumer, overlay) -> drawCatEars(pose, consumer, state, overlay));
+        if (trait.equals("demoness_ears")) {
+            submitOnPart(poseStack, collector, renderType, model.head, state.showHat,
+                    (pose, consumer, overlay) -> drawCatEars(pose, consumer, state, overlay));
+        }
     }
 
     /**

@@ -47,13 +47,17 @@ public class AbilityIcons {
 
     /** The icon with everything the server says about it: locked, on, cooling down. */
     public static void draw(GuiGraphicsExtractor graphics, Font font, Binding binding, int x, int y, int size) {
+        draw(graphics, font, binding, x, y, size, true);
+    }
+
+    public static void draw(GuiGraphicsExtractor graphics, Font font, Binding binding, int x, int y, int size, boolean timed) {
         draw(graphics, binding, x, y, size);
         long cooldown = binding.cooldownMillis();
         if (cooldown > 0) {
             int height = Math.max(1, Math.round(size * binding.cooldownShare()));
             graphics.fill(x, y + size - height, x + size, y + size, COOLDOWN_VEIL);
             // a small one may carry its key in the lower corner
-            drawTime(graphics, font, shortTime(cooldown), x + size / 2 + 1, size > 16 ? y + size / 2 - 4 : y + 1);
+            if (timed) drawTime(graphics, font, shortTime(cooldown), x + size / 2 + 1, size > 16 ? y + size / 2 - 4 : y + 1);
         }
         AbilityInfo info = binding.info();
         if (info == null) return;

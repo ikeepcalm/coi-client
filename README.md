@@ -6,12 +6,12 @@ You can play without it. With it, casting is easier and you see more.
 ## What you get
 
 - **Ability keys**: put up to 16 abilities on your own keys. They are shown on the screen with their cooldown;
-  move and resize them with "Move ability keys" in the settings (the gear in the **K** window), or turn them off there.
+  press **Arrange** on the Keys tab of the **K** window to move, resize or hide each of them, or turn them all off in the settings (the gear).
 - **Ability wheel**: hold a key, point at an ability, let go to cast. You can walk while it is open.
 - **Drawing**: hold a key and draw a shape to cast the ability you gave it. There are nine shapes.
 - **Passive switches**: turn passive abilities on and off, one by one or all at once.
 - **Three sets**: keep three different layouts and change between them at any time.
-- **Body looks**: see horns, mushrooms and mythical forms on yourself and on other players.
+- **Body looks**: see hair, horns, scales, tentacles and other signs of a pathway, and mythical forms, on yourself and on other players.
 - **Mysterria title screen**, the server in your server list, and a Discord status. The title screen and
   the Discord status can be turned off.
 

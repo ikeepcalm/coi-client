@@ -34,9 +34,11 @@ def sample(rows, t):
 
 
 class Model:
+    folder = 'forms'
+
     def __init__(self, id):
-        self.id, self.data = id, json.loads((ASSETS / f'forms/{id}.json').read_text())
-        folder = ASSETS / 'textures/entity/forms'
+        self.id, self.data = id, json.loads((ASSETS / f'{self.folder}/{id}.json').read_text())
+        folder = ASSETS / 'textures/entity' / self.folder
         n = self.data['texture'][0]
         self.tex, self.glow, self.base = np.zeros((n, n, 4)), np.zeros((n, n), bool), np.zeros((n, n), bool)
         for layer in self.data['layers']:

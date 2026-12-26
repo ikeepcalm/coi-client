@@ -39,6 +39,15 @@ public class AppearanceState {
         return debugTraits != null && debugTraits.contains(traitId);
     }
 
+    static Set<String> traits(String playerUuid) {
+        Set<String> traits = traitsByUuid.getOrDefault(playerUuid, Set.of());
+        Set<String> debugTraits = debugTraitsByUuid.get(playerUuid);
+        if (debugTraits == null) return traits;
+        Set<String> both = new HashSet<>(traits);
+        both.addAll(debugTraits);
+        return both;
+    }
+
     public static boolean hasDebugTrait(String playerUuid, String traitId) {
         if (playerUuid == null) return false;
         Set<String> traits = debugTraitsByUuid.get(playerUuid);

@@ -1,6 +1,3 @@
-import javax.imageio.ImageIO
-import java.awt.image.BufferedImage
-
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
@@ -117,24 +114,3 @@ publishing {
         // retrieving dependencies.
     }
 }
-
-tasks.register("generateWhiteTexture") {
-    doLast {
-        def dir = file("src/main/resources/assets/coi-client/textures/entity")
-        dir.mkdirs()
-        def img = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB)
-        img.setRGB(0, 0, -1) // white
-        ImageIO.write(img, "png", new File(dir, "white.png"))
-        println("Generated white.png successfully!")
-    }
-}
-
-tasks.named("compileJava").configure {
-    dependsOn("generateWhiteTexture")
-}
-
-
-
-
-
-

@@ -53,9 +53,19 @@ public class KeyHudTest extends ScreenTest {
         check(near(place(2), 200, 20) && near(place(0), 40, 60), "one moved alone");
         drag(2, 300, 30);
         check(near(place(2), 300, 30) && near(place(0), 40, 60), "and stays alone");
+        point(middle(0));
         context.getInput().scroll(2);
         context.waitTicks(2);
-        check(place(0).width() > 20, "scrolling makes them larger");
+        check(place(0).width() > 20 && near(place(0), 40, 60) && place(2).width() == 20, "scrolling makes the block larger where it stands");
+        point(middle(2));
+        context.getInput().holdShift();
+        context.getInput().scroll(2);
+        context.waitTicks(1);
+        context.getInput().scroll(2);
+        context.waitTicks(1);
+        context.getInput().releaseShift();
+        context.waitTicks(2);
+        check(place(2).width() > place(0).width(), "and one alone larger still");
         shot("key_hud_moved");
         drag(0, 2000, 2000);
         check(place(5).right() <= 480 && place(5).bottom() <= 270, "nothing leaves the screen: " + place(5));
@@ -64,7 +74,36 @@ public class KeyHudTest extends ScreenTest {
         context.waitTicks(2);
         check(context.computeOnClient(client -> ModConfig.getSettings().keysAlone.isEmpty()), "a right click puts it back");
 
+        int step = place(1).left() - place(0).left();
+        click(middle(1));
+        check(context.computeOnClient(client -> KeyHud.hidden().equals(List.of(1))), "a click hides a key");
+        check(place(2).left() - place(0).left() == step && place(2).top() == place(0).top(), "the others close up");
+        shot("key_hud_hidden");
+        click(context.computeOnClient(client -> {
+            ScreenRectangle tray = ((KeyHudScreen) client.gui.screen()).trayPlace(0);
+            return new double[]{tray.left() + 10, tray.top() + 10};
+        }));
+        check(context.computeOnClient(client -> KeyHud.hidden().isEmpty()), "and a click in the tray shows it again");
         context.runOnClient(client -> {
+            ModConfig.getSettings().showKeyName = true;
+            ModConfig.getSettings().keysPerRow = 1;
+            ModConfig.getSettings().keysScale = 1;
+            client.gui.setScreen(new KeyHudScreen(null));
+        });
+        shot("key_hud_names");
+        check(place(1).top() == place(0).top() + 24 && place(1).left() == place(0).left(), "one per row");
+        context.runOnClient(client -> {
+            ModConfig.getSettings().showKeyName = false;
+            ModConfig.getSettings().showKeyTile = false;
+            ModConfig.getSettings().showKeybinds = false;
+            client.gui.setScreen(null);
+        });
+        shot("key_hud_bare");
+
+        context.runOnClient(client -> {
+            ModConfig.getSettings().keysPerRow = 0;
+            ModConfig.getSettings().showKeyTile = true;
+            ModConfig.getSettings().showKeybinds = true;
             AbilityBindings.resize(Board.KEYS, 16);
             ModConfig.getSettings().keysScale = 1;
         });
@@ -87,6 +126,12 @@ public class KeyHudTest extends ScreenTest {
     private double[] middle(int slot) {
         ScreenRectangle place = place(slot);
         return new double[]{place.left() + place.width() / 2, place.top() + place.height() / 2};
+    }
+
+    private void click(double[] place) {
+        point(place);
+        context.getInput().pressMouse(LEFT);
+        context.waitTicks(2);
     }
 
     private void drag(int slot, int x, int y) {

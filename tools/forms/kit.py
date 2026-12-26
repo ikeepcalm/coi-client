@@ -318,6 +318,8 @@ def aim(direction, side=(1, 0, 0)):
 # ---------------------------------------------------------------- the model
 
 class Form:
+    folder = 'forms'
+
     def __init__(self, id, scale=1., tag=None, stride=2.4, look=None):
         """`tag`: height of the name tag in blocks (default: the top of the model). `stride`: blocks walked per walk cycle, so
         that feet do not slide. `look`: bone -> share (0..1) of the head's turn it takes, e.g. {'neck': .4, 'head': .6}."""
@@ -421,7 +423,7 @@ class Form:
         base[shines] = atlas[shines]  # but a solid pixel needs its place in the depth of the picture
         glow = atlas.copy()
         glow[~lit] = 0
-        out = ASSETS / 'textures/entity/forms'
+        out = ASSETS / 'textures/entity' / self.folder
         out.mkdir(parents=True, exist_ok=True)
         layers = []
         for layer, picture in (('', base), ('_glow', glow), ('_veil', veil)):
@@ -447,7 +449,7 @@ class Form:
         low, high = self.extent()
         data = dict(texture=[size, size], layers=layers, scale=self.scale, tag=round(self.tag or high[1] * self.scale / 16 + .3, 2), stride=self.stride,
                     look=self.look, items=self.items, bones=bones, animations={n: a.data() for n, a in self.anims.items()})
-        path = ASSETS / 'forms' / f'{self.id}.json'
+        path = ASSETS / self.folder / f'{self.id}.json'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, separators=(',', ':')) + '\n')
         self.lint(low, high, size)
@@ -585,7 +587,7 @@ class Anim:
     def data(self):
         bones = {}
         for (kind, bone), rows in self.tracks.items():
-            if self.loop and max(abs(a - b) for a, b in zip(rows[0][1:], rows[-1][1:])) > .01:
+            if self.loop and max(abs(a - b) % 360 for a, b in zip(rows[0][1:], rows[-1][1:])) > .01:
                 print(f'  !! {self.form.id}: {kind} of {bone} jumps where the loop closes')
             if not self.loop and kind != 'size' and max(map(abs, rows[-1][1:])) > .01:
                 print(f'  !! {self.form.id}: {kind} of {bone} does not end at rest')

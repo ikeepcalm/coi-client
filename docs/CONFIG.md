@@ -30,9 +30,13 @@ The name is from the time of the HUD and stays, so that old settings keep workin
 | Key                     | Default | In the settings                 |
 |-------------------------|---------|---------------------------------|
 | `showAbilityHud`        | `true`  | Show ability keys on the screen |
-| `keysX`, `keysY`        | `1`     | place of the key block (Move ability keys) |
-| `keysScale`             | `1`     | its size, 0.75 to 2             |
-| `keysAlone`             | `{}`    | slots moved alone: slot, then x and y |
+| `keysX`, `keysY`        | `1`     | place of the key block (Arrange ability keys, as all below down to `showKeyName`) |
+| `keysScale`             | `1`     | its size, 0.5 to 3             |
+| `keysAlone`             | `{}`    | slots moved alone: slot, then x, y and, since the size is its own, scale |
+| `keysHidden`            | `[]`    | slots the player hid            |
+| `keysPerRow`            | `0`     | 0 fits them beside the hotbar   |
+| `keysGap`               | `4`     | space between them, 0 to 16     |
+| `showKeyTile`, `showKeybinds`, `showKeyTime`, `showKeyName` | `true`, `true`, `true`, `false` | parts of a key: frame, letter, cooldown time, ability name |
 | `coiTitleScreen`        | `true`  | Mysterria title screen          |
 | `enableHallucinations`  | `true`  | Whispers on the title screen    |
 | `epilepsyMode`          | `false` | Calm effects                    |

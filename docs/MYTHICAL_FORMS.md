@@ -51,6 +51,25 @@ creatures"). After every change of a form write that version, too, and ship plug
 .venv/bin/python tools/forms/meg.py ../CircleOfImagination ../mysterria-resources abyss    # without an id: all of them
 ```
 
+## Bodily changes (traits)
+
+Hair, horns, scales and from Sequence 4 a first piece of the creature, on the player's own body
+(`coi-client:appearance`; the server's `appearance-traits.yml` says from which Sequence). All are written by
+`tools/forms/traits.py` with the same kit: root bones are named like the player's limbs, `idle` always plays, `walk` with the
+speed. `TraitModel` draws them, `JsonModel` is what it shares with `FormModel`. Only `female_traits` and `demoness_ears` are
+cut from the skin (`SkinTraits`).
+
+```bash
+.venv/bin/python tools/forms/traits.py sheet.png horns     # writes and pictures it; without an id: all of them
+```
+
+- A new one also goes into `AppearanceTraitLayer.MODELS` and the server's file. At most 90 cubes: a crowd wears them.
+- Wings of the Moon, limbs of Darkness, werewolf, zombie, wraith and Devil bodies come from the server for everyone; do not
+  draw them again.
+- `FormGallery` photographs all pathways (`traits_*`).
+
+## Rules for a form
+
 - The hitbox stays the player's (0.6 x 1.8 blocks): keep the trunk over the origin, so that hits land where people aim.
 - 2.6 to 4.2 blocks high, trunk up to about 2 blocks wide, wings up to 6, at most 420 cubes, texture at most 512.
 - Every form needs `idle`, `walk`, `air`, `attack`, `look`, and `item()` for both hands, a floating place if it has no hands.

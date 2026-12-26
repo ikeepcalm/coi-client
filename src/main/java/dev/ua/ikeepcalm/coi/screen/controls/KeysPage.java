@@ -3,10 +3,12 @@ package dev.ua.ikeepcalm.coi.screen.controls;
 import dev.ua.ikeepcalm.coi.domain.ability.model.source.Board;
 import dev.ua.ikeepcalm.coi.domain.ability.service.AbilityBindings;
 import dev.ua.ikeepcalm.coi.domain.ability.service.Binding;
+import dev.ua.ikeepcalm.coi.hud.KeyHudScreen;
 import dev.ua.ikeepcalm.coi.input.CoiKeyBindings;
 import dev.ua.ikeepcalm.coi.ui.ControlsArt;
 import dev.ua.ikeepcalm.coi.ui.KeyName;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.KeyEvent;
@@ -16,6 +18,8 @@ import net.minecraft.network.chat.Component;
 import java.util.function.Predicate;
 
 class KeysPage extends RowsPage {
+
+    private static final int ARRANGE_WIDTH = 58;
 
     private int mouseX;
     private int mouseY;
@@ -27,7 +31,10 @@ class KeysPage extends RowsPage {
     @Override
     void addWidgets() {
         super.addWidgets();
-        addCounter(boardX + boardWidth / 2, y + height - COUNTER_HEIGHT - 4, 30);
+        addCounter(boardX + ARRANGE_WIDTH / 2 + boardWidth / 2, y + height - COUNTER_HEIGHT - 4, 30);
+        screen.add(new ControlsButton(boardX + 4, y + height - COUNTER_HEIGHT - 4, ARRANGE_WIDTH, COUNTER_HEIGHT,
+                Component.translatable("screen.coi.arrange"), () -> Minecraft.getInstance().gui.setScreen(new KeyHudScreen(screen)))
+                .tip(Component.translatable("screen.coi.move_keys")));
     }
 
     @Override
@@ -36,7 +43,7 @@ class KeysPage extends RowsPage {
         this.mouseY = mouseY;
         super.drawBoard(graphics, mouseX, mouseY);
         String count = Component.translatable("screen.coi.key_count", AbilityBindings.slots(board)).getString();
-        graphics.text(font, count, boardX + (boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT, ControlsArt.CREAM, false);
+        graphics.text(font, count, boardX + (ARRANGE_WIDTH + boardWidth - font.width(count) + 1) / 2, y + height - COUNTER_HEIGHT, ControlsArt.CREAM, false);
     }
 
     private static ScreenRectangle cap(ScreenRectangle row) {

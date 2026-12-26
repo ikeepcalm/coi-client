@@ -1,6 +1,7 @@
 package dev.ua.ikeepcalm.coi.screen.debug;
 
 import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceState;
+import dev.ua.ikeepcalm.coi.domain.appearance.AppearanceTraitLayer;
 import dev.ua.ikeepcalm.coi.domain.form.MythicalFormManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,8 +11,8 @@ import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class AppearanceDebugScreen extends Screen {
 
@@ -20,14 +21,11 @@ public class AppearanceDebugScreen extends Screen {
     private static final int BUTTON_W = 140;
     private static final int BUTTON_H = 22;
 
-    private static final List<DebugTrait> TRAITS = List.of(
-            new DebugTrait("female_traits", "Female Traits"),
-            new DebugTrait("horns", "Abyss Horns"),
-            new DebugTrait("mushroom", "Head Mushroom")
-    );
+    private static final int COLUMNS = 3;
+    private static final int ROW = 17;
+    private static final List<String> TRAITS = Stream.concat(Stream.of("female_traits", "demoness_ears"), AppearanceTraitLayer.MODELS.stream()).toList();
 
     private final Screen parent;
-    private final List<TraitButton> traitButtons = new ArrayList<>();
     private int panelX;
     private int panelY;
 
@@ -38,7 +36,6 @@ public class AppearanceDebugScreen extends Screen {
 
     @Override
     protected void init() {
-        traitButtons.clear();
         panelX = (width - PANEL_W) / 2;
         panelY = Math.max(16, (height - PANEL_H) / 2);
 
@@ -47,25 +44,13 @@ public class AppearanceDebugScreen extends Screen {
         int controlsY = panelY + 54;
 
         for (int index = 0; index < TRAITS.size(); index++) {
-            DebugTrait trait = TRAITS.get(index);
-            int column = index % 2;
-            int row = index / 2;
-            int x = controlsX + column * (BUTTON_W + 12);
-            int y = controlsY + row * 44;
-            boolean enabled = AppearanceState.hasDebugTrait(playerUuid, trait.id());
-
-            Button button = Button.builder(buttonLabel(trait, enabled), clicked -> {
-                String uuid = localPlayerUuid();
-                boolean nowEnabled = AppearanceState.toggleDebugTrait(uuid, trait.id());
-                clicked.setMessage(buttonLabel(trait, nowEnabled));
-            }).bounds(x, y, BUTTON_W, BUTTON_H).build();
-
-            addRenderableWidget(button);
-            traitButtons.add(new TraitButton(trait, x, y));
+            String trait = TRAITS.get(index);
+            addRenderableWidget(Button.builder(buttonLabel(trait, AppearanceState.hasDebugTrait(playerUuid, trait)),
+                    clicked -> clicked.setMessage(buttonLabel(trait, AppearanceState.toggleDebugTrait(localPlayerUuid(), trait)))
+            ).bounds(controlsX + index % COLUMNS * 100, controlsY + index / COLUMNS * ROW, 98, ROW - 1).build());
         }
 
-        int traitRows = (TRAITS.size() + 1) / 2;
-        int actionY = controlsY + traitRows * 44 + 12;
+        int actionY = controlsY + Math.ceilDiv(TRAITS.size(), COLUMNS) * ROW + 8;
         addRenderableWidget(Button.builder(
                 Component.literal("Clear All Traits").withStyle(ChatFormatting.RED),
                 clicked -> {
@@ -79,7 +64,7 @@ public class AppearanceDebugScreen extends Screen {
                 clicked -> onClose()
         ).bounds(controlsX + BUTTON_W + 12, actionY, BUTTON_W, BUTTON_H).build());
 
-        addFormRow(controlsX, actionY + 44);
+        addFormRow(controlsX, actionY + 26);
     }
 
     private void addFormRow(int x, int y) {
@@ -143,16 +128,6 @@ public class AppearanceDebugScreen extends Screen {
                 panelY + 36,
                 0xFFFFFFFF
         );
-
-        for (TraitButton entry : traitButtons) {
-            graphics.text(
-                    font,
-                    Component.literal(entry.trait().id()).withStyle(ChatFormatting.DARK_GRAY),
-                    entry.x() + 3,
-                    entry.y() + BUTTON_H + 2,
-                    0xFF777777
-            );
-        }
     }
 
     @Override
@@ -171,14 +146,7 @@ public class AppearanceDebugScreen extends Screen {
                 : null;
     }
 
-    private static Component buttonLabel(DebugTrait trait, boolean enabled) {
-        return Component.literal((enabled ? "ON  " : "OFF  ") + trait.displayName())
-                .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.GRAY);
-    }
-
-    private record DebugTrait(String id, String displayName) {
-    }
-
-    private record TraitButton(DebugTrait trait, int x, int y) {
+    private static Component buttonLabel(String trait, boolean enabled) {
+        return Component.literal(trait).withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.GRAY);
     }
 }
